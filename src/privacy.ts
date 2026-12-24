@@ -43,6 +43,10 @@ const group = (words: string[]) =>
   `<p>${words.map((w) => (w.startsWith("~") ? `<s>${w.slice(1)}</s>` : `<span>${w}</span>`)).join(" ")}</p>`;
 const bars = `<p>${levels.map((l) => `<i style="height:${Math.round(l * 100)}%"></i>`).join("")}</p>`;
 
+const way = `<svg class="way" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg>`;
+/** How long a sentence takes from one side of its lane to the other. */
+const crossing = 7000;
+
 export function privacy() {
   const map = $("#map");
   map.setAttribute("role", "img");
@@ -51,8 +55,9 @@ export function privacy() {
     <i class="band"></i><i class="band"></i>
     <span class="here">Your computer</span><span class="world">The internet</span>
     <div class="lane voice-lane"><div>${bars.repeat(9)}</div></div>
-    <div class="lane heard"><div>${group(heard).repeat(5)}</div></div>
-    <div class="lane kept"><div>${group(kept).repeat(9)}</div></div>
+    <div class="lane heard"><div>${group(heard)}</div></div>
+    <div class="lane kept"><div>${group(kept)}</div></div>
+    ${way}${way}${way}
     <p class="typed">Running late. Start without me.</p>
     <div class="node" data-node="mic"><i><svg class="icon"><use href="#mic"/></svg></i><span>You</span></div>
     <div class="node" data-node="write"><i></i><span>Speech to text</span></div>
@@ -65,34 +70,38 @@ export function privacy() {
   const logo = (src: string) => `<img src="${src}" alt="">`;
   const icon = (id: string) => `<svg class="icon"><use href="#${id}"/></svg>`;
 
-  /** Each lane repeats one group, so moving by a group's width goes on forever. */
+  /** The voice never ends: its lane repeats one group, and moves by a group's width. */
+  const voice = { el: $(".voice-lane > div", map), period: 1 };
+  /** The words go one sentence at a time, and slow down in the middle to be read. */
   const lanes = [
-    { el: $(".voice-lane > div", map), way: 1, speed: 0.09, period: 1, width: 1 },
-    { el: $(".heard > div", map), way: 1, speed: 0.075, period: 1, width: 1 },
-    { el: $(".kept > div", map), way: -1, speed: 0.1, period: 1, width: 1 },
+    { el: $(".heard > div", map), way: 1, late: 0, width: 1, room: 1 },
+    { el: $(".kept > div", map), way: -1, late: 0.15, width: 1, room: 1 },
   ];
   const noise = $$(".heard s", map).map((el) => ({ el, at: 0 }));
 
   let mode: Mode = "claude";
-  let travelled = 3200;
+  let travelled = crossing * 0.5;
   const measure = () => {
+    voice.period = (voice.el.firstElementChild as HTMLElement).offsetWidth || 1;
     for (const lane of lanes) {
-      lane.period = (lane.el.firstElementChild as HTMLElement).offsetWidth || 1;
-      lane.width = lane.el.parentElement?.clientWidth || 1;
+      lane.width = lane.el.offsetWidth;
+      lane.room = lane.el.parentElement?.clientWidth || 1;
     }
     for (const one of noise) one.at = one.el.offsetLeft + one.el.offsetWidth / 2;
   };
   const flow = () => {
-    for (const { el, way, speed, period } of lanes) {
-      const gone = (travelled * speed) % period;
-      el.style.transform = `translateX(${way > 0 ? gone - period : -gone}px)`;
-    }
-    const lane = lanes[1];
-    if (!lane) return;
-    const moved = ((travelled * lane.speed) % lane.period) - lane.period;
-    for (const { el, at } of noise) {
-      const part = (at + moved) / lane.width;
-      el.style.setProperty("--struck", String(Math.min(1, Math.max(0, (part - 0.25) * 6))));
+    voice.el.style.transform = `translateX(${((travelled * 0.09) % voice.period) - voice.period}px)`;
+    for (const { el, way, late, width, room } of lanes) {
+      const part = (travelled / crossing + 1 - late) % 1;
+      const eased = part + (0.62 * Math.sin(2 * Math.PI * part)) / (2 * Math.PI);
+      const x = (way > 0 ? eased : 1 - eased) * (room + width) - width;
+      el.style.transform = `translateX(${x}px)`;
+      if (way < 0) continue;
+      for (const one of noise) {
+        // Cleanup crosses them out, so that happens at its door.
+        const inside = (one.at + x - (room - 170)) / 70;
+        one.el.style.setProperty("--struck", String(Math.min(1, Math.max(0, inside))));
+      }
     }
   };
 
@@ -138,7 +147,7 @@ export function privacy() {
     clearTimeout(timer);
     if (running) {
       answer.classList.add("changing");
-      timer = window.setTimeout(write, 260);
+      timer = window.setTimeout(write, 110);
     } else write();
     const looks: [HTMLElement, boolean, string][] = [
       [nodes.write, out[0], out[0] ? logo(openai) : icon("wave")],
@@ -179,10 +188,31 @@ export function privacy() {
     });
   });
 
+  // The longest answer decides the height, so that nothing moves when it changes.
+  const settle = () => {
+    const shown = modes[mode];
+    answer.style.minHeight = "0";
+    const heights = Object.values(modes).map(({ what, price, need }) => {
+      $("#mode-what").textContent = what;
+      $("#mode-price").textContent = price;
+      $("#mode-need").textContent = need;
+      return answer.offsetHeight;
+    });
+    $("#mode-what").textContent = shown.what;
+    $("#mode-price").textContent = shown.price;
+    $("#mode-need").textContent = shown.need;
+    answer.style.minHeight = `${Math.max(...heights)}px`;
+  };
   new ResizeObserver(() => {
     measure();
     flow();
+    settle();
   }).observe(map);
+  // Everything is yours until it's seen. Then the line comes in to where Claude starts.
+  if (!calm()) {
+    map.classList.add("waiting");
+    watch(map, (seen) => seen && map.classList.remove("waiting"), 0.6);
+  }
   watch(map, (now) => {
     visible = now;
     if (visible && !running && !calm()) {

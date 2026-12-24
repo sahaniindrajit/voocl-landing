@@ -25,6 +25,7 @@ SITE=https://example.com npm run build
 | The sentence that cleans itself up | `src/kinetic.ts`, `src/hero.ts`, `src/clean.ts` |
 | App demos                          | `src/apps.ts`                                   |
 | The map of who hears you           | `src/privacy.ts`                                |
+| The app window and the tray        | `src/compare.ts`                                |
 | Downloads and the warning dialogs  | `src/platform.ts`, `src/download.ts`            |
 | Colors and type                    | `src/styles/base.css`                           |
 

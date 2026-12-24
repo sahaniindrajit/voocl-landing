@@ -121,7 +121,7 @@
           <a href="#clean">What it does</a>
           <a href="#privacy">Privacy</a>
           <a class="source" href="https://github.com/sahaniindrajit/voocl"
-            ><svg class="icon"><use href="#github" /></svg>Source</a
+            ><svg class="icon" aria-hidden="true"><use href="#github" /></svg>Source</a
           >
           <a class="small-button" href="#download">Download</a>
         </nav>
@@ -135,6 +135,13 @@
           <div id="headline" aria-hidden="true"></div>
         </div>
         <div class="hero-row">
+          <div class="try script">
+            <p id="try-text">Hold these keys, or press here</p>
+            <button id="hold" type="button" aria-label="Ctrl Alt, hold to try a dictation">
+              <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
+            </button>
+            <p class="sr" id="hold-text" role="status"></p>
+          </div>
           <div class="pitch">
             <p>
               Voocl is free, open-source dictation for Windows, macOS and Linux. Hold a key, speak
@@ -143,7 +150,8 @@
             </p>
             <div class="actions">
               <a class="button" id="get" href="#download"
-                ><svg class="icon"><use href="#down" /></svg><span>Download</span></a
+                ><svg class="icon" aria-hidden="true"><use href="#down" /></svg
+                ><span>Download</span></a
               >
               <a class="quiet" href="#download" id="others">Windows, macOS and Linux</a>
             </div>
@@ -151,13 +159,6 @@
               <span>It isn’t signed, so your computer will warn you.</span>
               <a href="#warning">Here’s why</a>
             </p>
-          </div>
-          <div class="try script">
-            <p id="try-text">Hold these keys, or press here</p>
-            <button id="hold" type="button" aria-label="Ctrl Alt, hold to try a dictation">
-              <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
-            </button>
-            <p class="sr" id="hold-text" role="status"></p>
           </div>
         </div>
         <div class="voice" aria-hidden="true">
@@ -186,7 +187,7 @@
                   ><data></data>
                 </button>
                 <button type="button" aria-pressed="false" data-style="2">
-                  <strong>Formal</strong><span>Rewritten in complete, professional sentences.</span
+                  <strong>Formal</strong><span>Professional sentences. Needs a key.</span
                   ><data></data>
                 </button>
               </div>
@@ -226,7 +227,7 @@
           <div class="dock script">
             <div id="dock" role="group" aria-label="Choose an app"></div>
             <button type="button" class="round" id="pause" aria-label="Pause the app demo">
-              <svg class="icon"><use href="#pause-icon" /></svg>
+              <svg class="icon" aria-hidden="true"><use href="#pause-icon" /></svg>
             </button>
           </div>
           <p class="fine">
@@ -236,13 +237,13 @@
         </section>
       </div>
 
-      <div class="join mint">
+      <div class="join level mint">
         <section class="privacy" id="privacy" aria-labelledby="privacy-title">
           <div class="privacy-head">
             <h2 id="privacy-title">You decide who hears you.</h2>
             <div class="choice script">
               <button type="button" class="round" id="still" aria-label="Pause the picture">
-                <svg class="icon"><use href="#pause-icon" /></svg>
+                <svg class="icon" aria-hidden="true"><use href="#pause-icon" /></svg>
               </button>
               <div class="modes" role="radiogroup" aria-label="Where your speech goes">
                 <button type="button" role="radio" data-mode="openai">OpenAI</button>
@@ -268,15 +269,15 @@
             </div>
           </div>
           <ul class="facts">
-            <li>Recordings are <strong>never saved to disk.</strong></li>
+            <li><strong>No recordings kept</strong> Your voice is never saved to disk.</li>
             <li>
-              Your history is text, on your computer, and <strong>gone after 30 days</strong> unless
-              you change that.
+              <strong>History for 30 days</strong> Text only, on your computer. You can change how
+              long.
             </li>
-            <li>API keys stay in <strong>your system’s own keychain,</strong> not in a file.</li>
+            <li><strong>Keys in the keychain</strong> Your system’s own, never a file.</li>
             <li>
-              Once a day, Voocl <strong>counts its installs:</strong> a random ID, its version and
-              your system’s. You can switch that off.
+              <strong>It checks for updates</strong> On GitHub. Once a day it also counts installs,
+              with a random ID and versions. You can switch that off.
             </li>
           </ul>
         </section>
@@ -309,7 +310,7 @@
             <dl>
               <div>
                 <dt>of memory while it waits, measured on Windows</dt>
-                <dd>35 MB</dd>
+                <dd><span>35</span> <span>MB</span></dd>
               </div>
               <div>
                 <dt>subscriptions and word limits</dt>
@@ -395,12 +396,13 @@
               at all. English only for now.
             </p>
             <a class="button" id="send-page" href="#top" hidden
-              ><svg class="icon"><use href="#send" /></svg><span>Send to my computer</span></a
+              ><svg class="icon" aria-hidden="true"><use href="#send" /></svg
+              ><span>Share the link</span></a
             >
           </div>
           <div class="systems">
             <article data-system="windows">
-              <svg class="icon"><use href="#windows" /></svg>
+              <svg class="icon" aria-hidden="true"><use href="#windows" /></svg>
               <h3>Windows</h3>
               <p>Windows 10 (1809) or newer</p>
               <div class="files">
@@ -411,13 +413,19 @@
                   ><span>Download .exe</span><small>18 MB</small></a
                 >
               </div>
-              <p class="hint">
-                Windows will warn you.
-                <a href="#warning" data-guide="windows">See what to press</a>
-              </p>
+              <div class="rest">
+                <p class="hint">
+                  This file doesn’t update itself.
+                  <a href="#command" data-guide="windows">Install by command, and it does</a>
+                </p>
+                <p class="hint">
+                  Windows will warn you.
+                  <a href="#warning" data-guide="windows">See what to press</a>
+                </p>
+              </div>
             </article>
             <article data-system="macos">
-              <svg class="icon"><use href="#macos" /></svg>
+              <svg class="icon" aria-hidden="true"><use href="#macos" /></svg>
               <h3>macOS</h3>
               <p>macOS 12 or newer, any Mac</p>
               <div class="files">
@@ -428,15 +436,21 @@
                   ><span>Download .zip</span><small>15 MB</small></a
                 >
               </div>
-              <p class="hint">
-                macOS blocks it once.
-                <a href="#warning" data-guide="macos"
-                  >See what to do<span class="sr"> on macOS</span></a
-                >
-              </p>
+              <div class="rest">
+                <p class="hint">
+                  Know the Terminal?
+                  <a href="#command" data-guide="macos">One command skips the block</a>
+                </p>
+                <p class="hint">
+                  macOS blocks it once.
+                  <a href="#warning" data-guide="macos"
+                    >See what to do<span class="sr"> on macOS</span></a
+                  >
+                </p>
+              </div>
             </article>
             <article data-system="linux">
-              <svg class="icon"><use href="#linux" /></svg>
+              <svg class="icon" aria-hidden="true"><use href="#linux" /></svg>
               <h3>Linux</h3>
               <p>
                 Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD. Before GNOME 48 or
@@ -493,7 +507,7 @@
               <a href="https://github.com/sahaniindrajit/voocl">The code is public</a>, and every
               file has a checksum that you can compare.
             </p>
-            <div class="line">
+            <div class="line" id="command">
               <h3 id="line-title">Or install it with one command</h3>
               <p class="nojs">Windows, in PowerShell:</p>
               <div class="nojs command">
@@ -529,6 +543,10 @@
                   >. Capitals don’t matter. A match means that the file arrived unchanged. To judge
                   the app itself, read the code.
                 </p>
+              </details>
+              <details class="script">
+                <summary>Updates and removal</summary>
+                <p id="later"></p>
               </details>
             </div>
           </div>

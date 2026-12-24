@@ -32,6 +32,9 @@ const person = (name: string, hue: string) =>
 const message = (name: string, hue: string, time: string, text: string, extra = "") =>
   `<p class="${extra}">${person(name, hue)}<span><strong>${name} <small>${time}</small></strong>${text}</span></p>`;
 
+const line = (path: string) =>
+  `<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+
 const scenes: Scene[] = [
   {
     name: "Slack",
@@ -62,10 +65,12 @@ const scenes: Scene[] = [
     said: "~Yeah, ~so, the numbers work, can you, ~uh, send the final thing by Friday?",
     what: "Formal here, casual there",
     why: "Every app can have a style of its own, so email reads like email.",
-    view: `<div class="mail"><header>Proposal</header>
+    view: `<div class="mail"><aside><b>Compose</b><p class="on">Inbox <small>4</small></p><p>Starred</p><p>Sent</p><p>Drafts</p></aside><div>
+      <header>Proposal <small>Inbox</small></header>
       <div class="letter">${person("Priya", "#7a4fb5")}<div><strong>Priya <small>to me, 2:10 PM</small></strong>
         <p>Hi Sam,</p><p>Here’s the proposal with the new numbers. Does this work for you?</p><p>Priya</p></div></div>
-      <div class="reply"><p class="to">Reply to Priya</p><p><q data-out></q></p><b>Send</b></div></div>`,
+      <div class="reply"><p class="to">Reply to Priya</p><p class="body"><q data-out></q></p>
+        <div class="tools"><b>Send</b><i>B</i><i>I</i><i>U</i>${line("M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1")}${line("M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13")}</div></div></div></div>`,
     out: "The numbers work for us. Could you please send the final version by Friday?",
   },
   {
@@ -98,8 +103,10 @@ const scenes: Scene[] = [
     said: "Make this shorter.",
     what: "Select text and say what to change",
     why: "“Turn this into a list.” “Translate it into French.” The new text takes its place.",
-    view: `<div class="note"><h4>Launch notes</h4><p class="lead"><q data-out data-before="We had originally been planning to launch on Tuesday, but after talking it over with the team we decided that it would be better to wait until Thursday."></q></p>
-      <ul><li class="tick">Final build</li><li class="tick">Release notes</li><li>Tell the beta testers</li><li>Post the video</li><li>Thank everyone who helped</li></ul></div>`,
+    view: `<div class="note"><aside><h5>Northside</h5><p>Home</p><p class="on">Launch notes</p><p>Roadmap</p><p>Meetings</p><p>Team</p></aside><div>
+      <header>Northside <small>/</small> Launch notes</header>
+      <div class="sheet"><h4>Launch notes</h4><p class="lead"><q data-out data-before="We had originally been planning to launch on Tuesday, but after talking it over with the team we decided that it would be better to wait until Thursday."></q></p>
+      <ul><li class="tick">Final build</li><li class="tick">Release notes</li><li>Tell the beta testers</li><li>Post the video</li><li>Thank everyone who helped</li></ul></div></div></div>`,
     out: "We moved the launch from Tuesday to Thursday.",
   },
   {
@@ -110,8 +117,9 @@ const scenes: Scene[] = [
     what: "Speak English, send Spanish",
     why: "Switch on translation, and every dictation arrives in the language you picked.",
     view: `<div class="talk"><header>${person("Lucía", "#b5486b")}<strong>Lucía</strong></header><div>
-      <p>¡Hola! ¿Qué tal el viaje?</p><p class="me">Muy bien, ya estoy en casa.</p>
-      <p class="me">¡Feliz cumpleaños! 🎉</p><p>¡Gracias! Cenamos en casa de Marta.</p><p>¿Vienes esta noche?</p><p class="me new"><q data-out></q></p></div></div>`,
+      <p>¡Hola! ¿Qué tal el viaje? <small>18:02</small></p><p class="me">Muy bien, ya estoy en casa. <small>18:05</small></p>
+      <p class="me">¡Feliz cumpleaños! 🎉 <small>18:05</small></p><p>¡Gracias! Cenamos en casa de Marta. <small>18:09</small></p><p>¿Vienes esta noche? <small>18:09</small></p></div>
+      <div class="field"><q data-out></q><span>Message</span>${line("M5 12L20 5l-5 15-3-6zM12 14l8-9")}</div></div>`,
     out: "Llego a las siete. ¿Me guardas un sitio?",
   },
 ];

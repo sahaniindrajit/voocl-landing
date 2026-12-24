@@ -35,8 +35,7 @@ export function styles() {
   let at = calm() ? 1 : 0;
   let goal = -1;
   let moving = false;
-  /** Clean is the default style, so it stays for a moment before Formal follows. */
-  let wait = 0;
+  let chosen = false;
   const draw = () => {
     const from = Math.min(1, Math.floor(at));
     kinetic.morph(from, from + 1, at - from);
@@ -58,18 +57,11 @@ export function styles() {
     let before = performance.now();
     const step = (now: number) => {
       const far = goal - at;
-      const move = ((now - before) / 1400) * Math.max(1, Math.abs(far) * 1.3);
+      const move = ((now - before) / (at < 1 ? 1400 : 1000)) * Math.max(1, Math.abs(far) * 1.3);
       before = now;
-      if (now < wait) {
-        requestAnimationFrame(step);
-        return;
-      }
       const was = at;
       at = Math.abs(far) <= move ? goal : at + Math.sign(far) * move;
-      if (was < 1 && at >= 1) {
-        if (goal === 2) at = 1;
-        wait = now + 250;
-      }
+      if (was < 1 && at > 1) at = 1;
       draw();
       if (at !== goal) {
         requestAnimationFrame(step);
@@ -86,10 +78,15 @@ export function styles() {
   const pinned = () =>
     !calm() && !section.classList.contains("loose") && room() > innerHeight * 0.4;
   const onScroll = () => {
-    if (!pinned()) return;
+    if (!pinned()) {
+      // Without room to scroll through, it cleans itself up once it's in view.
+      const { top } = $(".clean-grid", section).getBoundingClientRect();
+      if (!calm() && goal === 0 && !chosen && top < innerHeight * 0.4) go(1);
+      return;
+    }
     const part = -section.getBoundingClientRect().top / room();
     if (part > 1.4 && at !== 2) at = 2; // it has left, so nobody is watching
-    go(part < 0.12 ? 0 : part < 0.55 ? 1 : 2);
+    go(part < 0.1 ? 0 : part < 0.42 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -97,9 +94,10 @@ export function styles() {
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
       if (pinned()) {
-        const part = [0.03, 0.33, 0.8][i] ?? 0;
+        const part = [0.03, 0.26, 0.75][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });
       }
+      chosen = true;
       go(i);
       spokenText.textContent = said(sources[i] ?? "");
     });

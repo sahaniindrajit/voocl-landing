@@ -26,14 +26,15 @@ type Guide = {
   read: string;
   /** The command for a checksum, before the file's name. */
   sum: string;
-  /** What to know when something is missing, and how it's updated and removed. */
+  /** What to know when something is missing. */
   aside: string[];
+  /** How it's updated and removed. */
+  later: string;
   /** What happens once it runs. */
   next: string;
 };
 
-const again =
-  "<strong>Updates and removal:</strong> run the command again to update. To remove Voocl, add <code>-s -- --uninstall</code> to its end.";
+const again = `To update, run the command again. To remove Voocl, run <code>${shell.replaceAll("/", "/<wbr>")} -s -- --uninstall</code>`;
 
 const guides: Record<System, Guide> = {
   windows: {
@@ -68,8 +69,9 @@ const guides: Record<System, Guide> = {
     sum: "Get-FileHash",
     aside: [
       "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
-      "<strong>Updates and removal:</strong> this copy doesn’t update itself, but the one from the command does. To remove it, quit Voocl and delete the file. The other one is in Settings, Apps.",
     ],
+    later:
+      "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It updates itself. To remove it, open Settings, Apps.",
     next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
@@ -105,12 +107,13 @@ const guides: Record<System, Guide> = {
     brief:
       "macOS will block it once. Go to System Settings, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.",
     title: "Or skip the block with one command",
-    does: "It downloads and checks Voocl, puts it in Applications and starts it.",
+    does: "It checks the download, puts Voocl in Applications, takes off the mark that makes macOS block it, and starts it.",
     where: "Open Terminal, in Applications, Utilities, and paste this:",
     line: shell,
     read: "install.sh",
     sum: "shasum -a 256",
-    aside: [`${again} A Mac forgets the Accessibility switch then, so you’ll switch it on again.`],
+    aside: [],
+    later: `${again}<br>After an update, a Mac asks for Accessibility again.`,
     next: "Next, test your microphone and pick a mode. Voocl then waits in the menu bar, not in the Dock.",
   },
   linux: {
@@ -146,8 +149,8 @@ const guides: Record<System, Guide> = {
     aside: [
       "<strong>Older than GNOME 48 or Plasma 6,</strong> like Ubuntu 24.04? Sign out and choose the session with Xorg or X11 in its name, or the shortcut can’t work.",
       "<strong>On newer Wayland desktops</strong> you confirm the shortcut, Alt+Shift+D, and allow pasting. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu has.",
-      again,
     ],
+    later: again,
     next: "Next, test your microphone and pick a mode. Voocl then waits in the tray.",
   },
 };
@@ -172,10 +175,7 @@ const appImage: Guide = {
     },
   ],
   brief: "Right-click it, open <strong>Properties</strong> and allow it to run as a program.",
-  aside: [
-    ...guides.linux.aside.slice(0, 2),
-    "<strong>Updates and removal:</strong> it updates itself. To remove it, quit Voocl and delete the file.",
-  ],
+  later: "An AppImage updates itself. To remove it, quit Voocl and delete the file.",
 };
 
 export function download() {
@@ -282,6 +282,7 @@ export function download() {
     $("#line-does").textContent = guide.does;
     $("#check").textContent = `${guide.sum} ${name}`;
     $("#aside").innerHTML = guide.aside.map((text) => `<p>${text}</p>`).join("");
+    $("#later").innerHTML = guide.later;
     $("#reason").textContent = systems[now].reason;
     $("#will").textContent = now === "linux" ? "may" : "will";
     $<HTMLAnchorElement>("#read").href =
@@ -293,7 +294,8 @@ export function download() {
   for (const tab of tabs) tab.addEventListener("click", () => choose(tab.dataset.tab as System));
 
   for (const link of $$<HTMLAnchorElement>("[data-guide]")) {
-    link.href = "#practice"; // without the script there's only the text
+    // Without the script there's only the text.
+    if (link.hash === "#warning") link.href = "#practice";
     link.addEventListener("click", () => choose(link.dataset.guide as System));
   }
 

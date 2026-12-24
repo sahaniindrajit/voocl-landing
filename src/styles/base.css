@@ -15,8 +15,6 @@
   --gap: clamp(24px, 3.4vw, 64px);
   /* Where the second column of a section starts. */
   --side: calc((100vw - 2 * var(--gutter)) * 0.385);
-  /* The smaller of the two sizes for headings. */
-  --second: clamp(2.25rem, 4vw, 4.25rem);
   --display: "Funnel Display Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
   --text: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -74,7 +72,7 @@ h2 {
   text-wrap: balance;
 }
 h2 {
-  font-size: clamp(2.5rem, 5.1vw, 5.75rem);
+  font-size: clamp(2.5rem, 4.5vw, 5rem);
 }
 strong {
   font-weight: 640;
@@ -377,18 +375,12 @@ kbd {
 
 /* Between a phone and a desktop, headings keep their weight. */
 @media (min-width: 601px) and (max-width: 900px) {
-  :root {
-    --second: clamp(3rem, 6.6vw, 3.5rem);
-  }
   h2 {
-    font-size: clamp(3.25rem, 7.8vw, 4.25rem);
+    font-size: clamp(3rem, 7vw, 3.75rem);
   }
 }
 @media (max-width: 600px) {
-  :root {
-    --second: min(2.25rem, 11vw);
-  }
   h2 {
-    font-size: min(2.625rem, 12vw);
+    font-size: min(2.5rem, 11.4vw);
   }
 }

@@ -27,7 +27,8 @@ export function hero() {
   const keys = mac ? "Control + Option" : "Ctrl + Alt";
   $('[data-key="ctrl"]').textContent = mac ? "Control" : "Ctrl";
   $('[data-key="alt"]').textContent = mac ? "Option" : "Alt";
-  if (handheld) button.innerHTML = `<kbd>Hold to talk</kbd>`;
+  if (handheld)
+    button.innerHTML = `<kbd><svg class="icon" aria-hidden="true"><use href="#mic"/></svg>Hold to talk</kbd>`;
   // Its name starts with what can be read on it, for people who control the page by voice.
   button.setAttribute(
     "aria-label",
@@ -39,8 +40,8 @@ export function hero() {
   const get = $<HTMLAnchorElement>("#get");
   const others = $("#others");
   if (handheld) {
-    // There's nothing to run here, so the page can go to a computer instead.
-    $("span", get).textContent = "Send to my computer";
+    // There's nothing to run here, so the link can go to a computer instead.
+    $("span", get).textContent = "Share the link";
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
     $("#why span").textContent = "It isn’t signed, so expect a warning.";
@@ -93,9 +94,9 @@ export function hero() {
     kinetic.say(0, 0);
     if (index === 0) {
       // The first time the keys go down by themselves, to show what makes it type.
-      await sleep(350, signal);
+      await sleep(120, signal);
       button.classList.add("down");
-      await sleep(180, signal);
+      await sleep(100, signal);
     }
     pill.show("listening");
     wave.parted = true;
@@ -107,7 +108,7 @@ export function hero() {
     pill.show("processing");
     let shown = false;
     await tween(
-      1700,
+      1450,
       (t) => {
         kinetic.morph(0, 1, t);
         if (shown || t < cutAt) return;
