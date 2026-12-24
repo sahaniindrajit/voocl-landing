@@ -93,6 +93,12 @@
           d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"
         />
       </symbol>
+      <symbol id="strike" viewBox="0 0 256 256">
+        <path
+          d="M52 62h152a12 12 0 0 1 0 24H52a12 12 0 0 1 0-24zM52 170h96a12 12 0 0 1 0 24H52a12 12 0 0 1 0-24z"
+        />
+        <path d="M52 116h152a12 12 0 0 1 0 24H52a12 12 0 0 1 0-24z" fill="#86e3b4" />
+      </symbol>
       <symbol id="wave" viewBox="0 0 256 256">
         <path
           d="M60,96v64a12,12,0,0,1-24,0V96a12,12,0,0,1,24,0ZM88,20A12,12,0,0,0,76,32V224a12,12,0,0,0,24,0V32A12,12,0,0,0,88,20Zm40,32a12,12,0,0,0-12,12V192a12,12,0,0,0,24,0V64A12,12,0,0,0,128,52Zm40,32a12,12,0,0,0-12,12v64a12,12,0,0,0,24,0V96A12,12,0,0,0,168,84Zm40-16a12,12,0,0,0-12,12v96a12,12,0,0,0,24,0V80A12,12,0,0,0,208,68Z"
@@ -136,18 +142,15 @@
           <p class="cuts" id="cuts" aria-hidden="true"></p>
         </div>
         <div class="hero-row">
-          <div class="try script">
-            <p id="try-text">Hold these keys, or press here</p>
-            <button id="hold" type="button" aria-label="Ctrl Alt, hold to try a dictation">
-              <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
-            </button>
-            <p class="sr" id="hold-text" role="status"></p>
-          </div>
           <div class="pitch">
             <p>
-              Free, open-source dictation for Windows, macOS and Linux. Hold two keys, speak
-              English, and clean text lands in any app. Run it offline, or connect OpenAI or Claude
-              with an API key, typically under $1 a month.
+              Free, open-source dictation for Windows, macOS and Linux.
+              <span class="wide"
+                >Hold two keys, speak English, and clean text lands in any app.</span
+              >
+              Run it offline, or connect OpenAI or Claude with an API key<span class="wide"
+                >, typically under $1 a month</span
+              >.
             </p>
             <div class="actions">
               <a class="button" id="get" href="#download"
@@ -160,6 +163,13 @@
               <span>It isn’t signed, so your computer will warn you.</span>
               <a href="#warning">Here’s why</a>
             </p>
+          </div>
+          <div class="try script">
+            <p id="try-text">Hold these keys, or press here</p>
+            <button id="hold" type="button" aria-label="Ctrl Alt, hold to try a dictation">
+              <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
+            </button>
+            <p class="sr" id="hold-text" role="status"></p>
           </div>
         </div>
         <div class="voice" aria-hidden="true">
@@ -179,6 +189,7 @@
                 what you said in complete, professional sentences.
               </p>
               <div id="morph" aria-hidden="true"></div>
+              <p class="dropped script" id="dropped" aria-hidden="true"></p>
               <div class="styles script">
                 <button type="button" aria-pressed="false" data-style="0">
                   <strong>Raw</strong><span>Every word, exactly as you said it.</span><data></data>
@@ -264,7 +275,7 @@
           <div class="mode-text" aria-live="polite">
             <p id="mode-what">OpenAI, Claude, or nobody at all.</p>
             <div>
-              <p id="mode-price">Free, or under $1 a month</p>
+              <p id="mode-price">Free, or under $1 a month</p>
               <p id="mode-need">
                 Use your own OpenAI or Anthropic key and pay them directly, or run everything on
                 your computer.
@@ -286,7 +297,7 @@
         </section>
       </div>
 
-      <div class="join level deep">
+      <div class="join deep">
         <section class="app" id="app" aria-labelledby="app-title">
           <div class="app-pin">
             <div class="app-text">
@@ -314,7 +325,7 @@
             </div>
             <dl>
               <div>
-                <dt>of memory while it waits, measured on Windows</dt>
+                <dt><b>of memory while it waits</b> measured on Windows</dt>
                 <dd><span>35</span> <span>MB</span></dd>
               </div>
               <div>
@@ -397,8 +408,8 @@
           <div class="download-head">
             <h2 id="download-title">Download Voocl</h2>
             <p>
-              Free and open source. Offline it needs no key, just a 670 MB speech model once. With
-              an OpenAI or Claude key, typical use costs under $1 a month. English only for now.
+              Free and open source. Offline it needs no key, just a 670 MB speech model once. With
+              an OpenAI or Claude key, typical use costs under $1 a month. English only for now.
             </p>
             <a class="button" id="send-page" href="#top" hidden
               ><svg class="icon" aria-hidden="true"><use href="#send" /></svg
@@ -421,15 +432,13 @@
               <div class="rest">
                 <div class="files more script">
                   <button type="button" class="button" data-copy="windows">
-                    <span>Copy install command</span>
+                    <span>Copy command<span class="sr"> to install on Windows</span></span
+                    ><small>Updates itself</small>
                   </button>
                 </div>
                 <p class="hint">
-                  The command usually gets no warning, and updates itself.
-                  <a class="nojs" href="#command">See the command</a>
-                </p>
-                <p class="hint">
-                  <strong>Windows will warn you</strong> about the file.
+                  <strong>Windows will warn you</strong> about the file, and rarely about the
+                  command. With Smart App Control on, neither runs.
                   <a href="#warning" data-guide="windows">See what to press</a>
                 </p>
               </div>
@@ -449,15 +458,12 @@
               <div class="rest">
                 <div class="files more script">
                   <button type="button" class="button" data-copy="macos">
-                    <span>Copy install command</span>
+                    <span>Copy command<span class="sr"> to install on macOS</span></span
+                    ><small>No block</small>
                   </button>
                 </div>
                 <p class="hint">
-                  The command goes into Terminal, and gets no block.
-                  <a class="nojs" href="#command">See the command</a>
-                </p>
-                <p class="hint">
-                  <strong>macOS blocks the file once.</strong>
+                  <strong>macOS blocks the file once.</strong> The command goes into Terminal.
                   <a href="#warning" data-guide="macos"
                     >See what to do<span class="sr"> on macOS</span></a
                   >
@@ -492,14 +498,15 @@
                   >
                 </div>
                 <p class="hint">
-                  Not sure which?
-                  <a href="#command" data-guide="linux">One command picks it</a>
-                </p>
-                <p class="hint">
-                  <strong>You may get a warning,</strong> and Ubuntu 24.04 needs one more step.
+                  <strong>You may get a warning,</strong> and Ubuntu 24.04 has to be signed in with
+                  Xorg.
                   <a href="#warning" data-guide="linux"
                     >See what to do<span class="sr"> on Linux</span></a
                   >
+                </p>
+                <p class="hint">
+                  Not sure which file?
+                  <a href="#command" data-guide="linux">One command picks it</a>
                 </p>
               </div>
             </article>
@@ -507,7 +514,7 @@
         </section>
       </div>
 
-      <div class="join level forest">
+      <div class="join forest">
         <section class="warning" id="warning" aria-labelledby="warning-title">
           <div class="warning-text">
             <h2 id="warning-title">
@@ -550,7 +557,7 @@
                 >
               </p>
               <details>
-                <summary>Check a file yourself</summary>
+                <summary>Check, update or remove</summary>
                 <p>
                   Run <code id="check">sha256sum voocl-linux-amd64.deb</code> where you saved it.
                   The result has to be the one next to the file’s name in
@@ -560,10 +567,7 @@
                   >. Capitals don’t matter. A match means that the file arrived unchanged. To judge
                   the app itself, read the code.
                 </p>
-              </details>
-              <details class="script">
-                <summary>Updates and removal</summary>
-                <p id="later"></p>
+                <p id="later" class="script"></p>
               </details>
             </div>
           </div>
@@ -614,7 +618,7 @@
       </div>
     </aside>
 
-    <div class="join level page">
+    <div class="join page">
       <footer>
         <div class="foot-links">
           <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">User guide</a>

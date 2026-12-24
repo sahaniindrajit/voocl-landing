@@ -1,3 +1,4 @@
+import { cut, keep } from "./cuts";
 import { cutAt, Kinetic, sentence, type State } from "./kinetic";
 import { Pill } from "./pill";
 import { handheld, system, systems, file } from "./platform";
@@ -22,6 +23,10 @@ export function hero() {
   const wave = new Wave($<HTMLCanvasElement>("#voice"));
   const pill = new Pill($("#hero-pill"));
   const button = $("#hold");
+  // On a phone the wave is far down, so what Voocl is doing shows on the button itself.
+  const narrow = matchMedia("(max-width: 37.5em)");
+  const settle = () => (narrow.matches ? button : $(".voice")).append($("#hero-pill"));
+  narrow.addEventListener("change", settle);
   const hint = $("#try-text");
   const mac = system === "macos";
   const keys = mac ? "Control + Option" : "Ctrl + Alt";
@@ -29,6 +34,7 @@ export function hero() {
   $('[data-key="alt"]').textContent = mac ? "Option" : "Alt";
   if (handheld)
     button.innerHTML = `<kbd><svg class="icon" aria-hidden="true"><use href="#mic"/></svg>Hold to talk</kbd>`;
+  settle();
   // Its name starts with what can be read on it, for people who control the page by voice.
   button.setAttribute(
     "aria-label",
@@ -36,7 +42,7 @@ export function hero() {
   );
   const atRest = handheld
     ? "A demo, no microphone. Hold, then let go."
-    : `Hold ${keys}, or press here`;
+    : `A demo, no microphone. Hold ${keys}, or press here.${system === "linux" ? " On Wayland: Alt\u00a0+\u00a0Shift\u00a0+\u00a0D." : ""}`;
   hint.textContent = atRest;
 
   const get = $<HTMLAnchorElement>("#get");
@@ -47,7 +53,7 @@ export function hero() {
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
     $("#why span").textContent = "It isn’t signed, so expect a warning.";
-    shares(get, $("#why span"));
+    shares(get);
   } else {
     const { name, warns } = systems[system];
     get.href = file(systems[system].file);
@@ -63,28 +69,10 @@ export function hero() {
     $("#why span").textContent = warns;
   }
 
-  /** What was cut stays above the clean text, small, as the app's history shows it. */
+  /** What was cut stays above the clean text, small. */
   const cuts = $("#cuts");
-  const show = ([raw, clean]: [State, State]) => {
-    const stays = new Set(clean.words.flatMap((w) => (typeof w === "string" ? [] : [w.id])));
-    const gone: string[] = [];
-    let open = false;
-    for (const word of raw.words) {
-      if (typeof word === "string") continue;
-      const cut = !stays.has(word.id);
-      if (cut && open) gone.push(`${gone.pop() ?? ""} ${word.text}`);
-      else if (cut) gone.push(word.text);
-      open = cut;
-    }
-    cuts.replaceChildren(
-      ...gone.map((words) => {
-        const el = document.createElement("s");
-        el.textContent = words.replace(/,$/, "");
-        return el;
-      }),
-    );
-    cuts.classList.add("on");
-  };
+  const show = ([raw, clean]: [State, State], fly = false) =>
+    keep(cuts, cut(raw, clean), kinetic, fly);
 
   let turn = 0;
   let held = false;
@@ -148,11 +136,11 @@ export function hero() {
         if (shown || t < cutAt) return;
         shown = true;
         pill.show("done");
+        show(phrase, true);
       },
       signal,
     );
     kinetic.busy(false);
-    show(phrase);
     await sleep(700, signal);
     pill.show("idle");
     wave.parted = false;
@@ -210,13 +198,33 @@ export function hero() {
     hint.textContent = atRest;
   };
 
+  let touched = 0;
   button.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     button.setPointerCapture(e.pointerId);
-    start(true);
+    if (e.pointerType !== "touch") {
+      start(true);
+      return;
+    }
+    // A finger may only be on its way down the page.
+    touched = window.setTimeout(() => {
+      touched = 0;
+      start(true);
+    }, 120);
   });
-  for (const end of ["pointerup", "pointercancel", "lostpointercapture"])
-    button.addEventListener(end, stop);
+  button.addEventListener("pointerup", () => {
+    if (touched) {
+      start(true);
+      setTimeout(stop, 60);
+    } else stop();
+    clearTimeout(touched);
+    touched = 0;
+  });
+  button.addEventListener("pointercancel", () => {
+    clearTimeout(touched);
+    touched = 0;
+    stop();
+  });
   button.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // The same shortcut as in the app. Space and Enter work on the button.

@@ -111,17 +111,30 @@ export function compare() {
   };
 
   // A click glides there, dragging follows the pointer.
-  let pressed = false;
-  range.addEventListener("pointerdown", () => (pressed = true));
+  let pressed = "";
+  let begun = rest;
+  let waits = 0;
+  range.addEventListener("pointerdown", (e) => {
+    pressed = e.pointerType;
+    begun = at;
+  });
+  // A finger that goes on to scroll the page leaves everything as it was.
+  range.addEventListener("pointercancel", () => {
+    clearTimeout(waits);
+    range.value = String(begun);
+    glide(begun, 200);
+  });
   range.addEventListener("input", () => {
     const value = Number(range.value);
     range.setAttribute("aria-valuetext", `${value}% light, ${100 - value}% dark`);
-    if (pressed && !calm()) glide(value, 300);
+    clearTimeout(waits);
+    if (pressed === "touch") waits = window.setTimeout(() => glide(value, 300), 90);
+    else if (pressed && !calm()) glide(value, 300);
     else {
       moving.abort();
       show(value);
     }
-    pressed = false;
+    pressed = "";
   });
   range.setAttribute("aria-valuetext", `${rest}% light, ${100 - rest}% dark`);
   show(rest);

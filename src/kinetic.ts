@@ -148,6 +148,14 @@ export class Kinetic {
     return this.layouts[state]?.order.length ?? 0;
   }
 
+  /** Where a word of a state stands on the screen. */
+  placeOf(state: number, id: string) {
+    const box = this.layouts[state]?.boxes.get(id);
+    if (!box) return undefined;
+    const { left, top } = this.stage.getBoundingClientRect();
+    return { left: left + box.x, top: top + box.y, size: box.size };
+  }
+
   /** Whether text is on its way. The caret only blinks when it isn't. */
   busy(on: boolean) {
     this.stage.classList.toggle("busy", on);

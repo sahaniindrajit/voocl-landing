@@ -1,4 +1,5 @@
-import { Kinetic, type State } from "./kinetic";
+import { cut, keep } from "./cuts";
+import { cutAt, Kinetic, type State } from "./kinetic";
 import { $, $$, calm } from "./util";
 
 /** One dictation in the three styles. Words with the same id stay from one to the next. */
@@ -27,7 +28,7 @@ const read = (source: string): State => ({
 const said = (source: string) => source.replace(/\b\w:/g, "").replace(/\| /g, "");
 
 export function styles() {
-  const phone = matchMedia("(max-width: 600px)");
+  const phone = matchMedia("(max-width: 37.5em)");
   const long = [spoken, clean, formal];
   let sources = phone.matches ? short : long;
   const kinetic = new Kinetic($("#morph"));
@@ -45,14 +46,37 @@ export function styles() {
   let goal = -1;
   let moving = false;
   let chosen = false;
+  const line = $("#dropped");
+  let dropped = false;
+  const nothing = () => {
+    line.innerHTML = "<span>0 words cut</span>";
+    line.classList.add("on");
+  };
   const draw = () => {
     const from = Math.min(1, Math.floor(at));
     kinetic.morph(from, from + 1, at - from);
+    // What goes drops below the sentence, and stays there.
+    const now = at >= cutAt;
+    if (now === dropped) return;
+    dropped = now;
+    if (!now) {
+      nothing();
+      return;
+    }
+    const [raw, tidy] = sources.map(read);
+    if (!raw || !tidy) return;
+    const gone = cut(raw, tidy);
+    keep(line, gone, kinetic, moving, true);
+    const count = document.createElement("span");
+    count.textContent = `${gone.reduce((sum, { count }) => sum + count, 0)} words cut`;
+    line.prepend(count);
   };
 
   phone.addEventListener("change", () => {
     sources = phone.matches ? short : long;
     kinetic.load(sources.map(read));
+    dropped = false;
+    nothing();
     draw();
   });
 
@@ -106,7 +130,7 @@ export function styles() {
     }
     const part = -section.getBoundingClientRect().top / room();
     if (part > 1 + innerHeight / room() && at !== 2) at = 2; // it has left, so nobody is watching
-    go(part < 0.1 ? 0 : part < 0.5 ? 1 : 2);
+    go(part < 0.14 ? 0 : part < 0.56 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -114,7 +138,7 @@ export function styles() {
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
       if (pinned()) {
-        const part = [0.03, 0.3, 0.8][i] ?? 0;
+        const part = [0.04, 0.35, 0.85][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });
       }
       chosen = true;
@@ -128,6 +152,7 @@ export function styles() {
     section.classList.toggle("loose", pin.offsetHeight > innerHeight + 2),
   ).observe(pin);
 
+  nothing();
   draw();
   go(calm() ? 1 : 0);
   onScroll();

@@ -133,7 +133,17 @@
   display: none;
 }
 .sent .new {
-  animation: rise 0.35s var(--out);
+  animation:
+    rise 0.35s var(--out),
+    mark 1.6s;
+}
+/* The color that the app marks new text with. */
+@keyframes mark {
+  from,
+  40% {
+    background: #bfe8d2;
+    box-shadow: 0 0 0 8px #bfe8d2;
+  }
 }
 @keyframes rise {
   from {
@@ -435,10 +445,12 @@
   container-type: inline-size;
   display: grid;
   place-items: center;
+  position: relative;
   min-height: clamp(320px, 42vh, 460px);
   padding: 52px 24px;
   border-radius: 24px;
-  background: var(--forest);
+  background: var(--mint);
+  overflow: clip;
 }
 .dialog {
   display: grid;
@@ -488,14 +500,16 @@
   border-radius: 8px;
   background: #e4e9e5;
 }
-.dialog .go {
-  box-shadow: 0 0 0 3px var(--mint);
+.dialog .go,
+.desk[data-system="windows"] .browser .go {
+  background: var(--leaf);
+  color: white;
   font-weight: 640;
   animation: here 1.4s ease-in-out infinite;
 }
 @keyframes here {
   50% {
-    box-shadow: 0 0 0 7px rgb(134 227 180 / 0.45);
+    box-shadow: 0 0 0 6px rgb(127 160 147 / 0.35);
   }
 }
 .dialog .link {
@@ -512,8 +526,15 @@
   border-radius: 2px;
   background: rgb(255 255 255 / 0.16);
 }
-.desk[data-system="windows"] .dialog .link {
+.desk[data-system="windows"] .dialog:not(.browser) .go {
+  background: white;
+  color: #0a5fa8;
+}
+.desk[data-system="windows"] .dialog:not(.browser) .link {
   background: none;
+  color: white;
+  outline: 2px solid white;
+  outline-offset: -2px;
 }
 .desk[data-system="macos"] .dialog {
   width: min(100%, max(350px, 46cqw));
@@ -537,8 +558,8 @@
   display: grid;
   justify-items: center;
   gap: 12px;
-  color: var(--mint);
-  --focus: white;
+  color: #06281f;
+  --focus: #06281f;
   animation: pop 0.35s var(--out);
 }
 .ready img {
@@ -552,14 +573,46 @@
 .ready small {
   max-width: 24em;
   padding-inline: 16px;
-  color: white;
   font-size: 1rem;
   text-align: center;
   text-wrap: balance;
 }
 .ready button {
-  background: rgb(255 255 255 / 0.14);
-  color: white;
+  background: rgb(6 40 31 / 0.12);
+}
+.ready > :not(.bars) {
+  position: relative;
+}
+/* The voice from the top of the page, once more. */
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+}
+.bars i {
+  width: 5px;
+  height: var(--high);
+  border-radius: 3px;
+  background: var(--strike);
+  animation: speak 1.5s calc(var(--turn) * 14ms) ease-in-out both;
+}
+@keyframes speak {
+  from,
+  to {
+    transform: scaleY(0.02);
+    opacity: 0;
+  }
+  20%,
+  60% {
+    transform: none;
+    opacity: 0.55;
+  }
+  40% {
+    transform: scaleY(0.45);
+  }
 }
 
 .desk[data-system="windows"] .browser {
@@ -579,12 +632,12 @@
   flex: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .window {
     font-size: 1.0625rem;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .chat,
   .code,
   .mail,
@@ -592,7 +645,7 @@
     grid-template-columns: 150px 1fr;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .chat,
   .code,
   .mail,
@@ -636,7 +689,7 @@
     font-size: 1.1875rem;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 26.25em) {
   .msgs p:nth-child(-n + 3) {
     display: none;
   }

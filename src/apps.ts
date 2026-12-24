@@ -44,7 +44,7 @@ const scenes: Scene[] = [
     keys: dictate,
     said: "~Um, running ten minutes late, start without me. ~Press ~enter.",
     what: "Say “press enter” and it’s sent",
-    why: "Switch on the voice command and your hands never touch the keyboard.",
+    why: "Switch on the voice command, and the message sends itself.",
     view: `<div class="chat">
       <aside><h5>Northside</h5><p>general</p><p class="on">launch</p><p>design</p><p>support</p><p>random</p></aside>
       <div><header># launch</header>

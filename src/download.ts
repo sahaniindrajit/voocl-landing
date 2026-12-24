@@ -62,7 +62,7 @@ const guides: Record<System, Guide> = {
       },
     ],
     brief:
-      "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
+      "If your browser holds the file back, choose <strong>Keep</strong>. Then open it, and click <strong>More info</strong> and <strong>Run anyway</strong>.",
     paste:
       "Now press the Windows key, type <strong>PowerShell</strong>, press Enter and paste it there.",
     title: "Or use one command, and get updates",
@@ -72,7 +72,7 @@ const guides: Record<System, Guide> = {
     read: "install.ps1",
     sum: "Get-FileHash",
     aside: [
-      "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
+      "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it, however you install it.",
     ],
     later:
       "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It updates itself. To remove it, open Settings, Apps.",
@@ -194,6 +194,12 @@ const appImage: Guide = {
   later: "An AppImage updates itself. To remove it, quit Voocl and delete the file.",
 };
 
+/** The voice from the top of the page, once more when everything is done. */
+const bars = Array.from({ length: 48 }, (_, i) => {
+  const high = 14 + 74 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + 0.6));
+  return `<i style="--high:${Math.round(high)}%;--turn:${i}"></i>`;
+}).join("");
+
 export function download() {
   if (!handheld) {
     document.documentElement.dataset.system = system;
@@ -213,7 +219,7 @@ export function download() {
     document.documentElement.classList.add("handheld");
     const send = $("#send-page");
     send.hidden = false;
-    shares(send, $(".download-head p"));
+    shares(send);
   }
   $("#free-keys").textContent = system === "macos" ? "Control+Option+Space" : "Ctrl+Alt+Space";
 
@@ -235,7 +241,7 @@ export function download() {
     desk.replaceChildren(box);
     if (!d) {
       box.className = "ready";
-      box.innerHTML = `<img src="./icon.svg" width="96" height="96" alt="Voocl’s icon"><p>Voocl is running</p><small>${guide.next}</small><button type="button">Practice again</button>`;
+      box.innerHTML = `<span class="bars">${bars}</span><img src="./icon.svg" width="96" height="96" alt="Voocl’s icon"><p>Voocl is running</p><small>${guide.next}</small><button type="button">Practice again</button>`;
       const again = $("button", box);
       again.addEventListener("click", () => dialog(0, true));
       if (focus) again.focus({ preventScroll: true });

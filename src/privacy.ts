@@ -10,22 +10,22 @@ const modes: Record<
 > = {
   openai: {
     what: "OpenAI writes it down and cleans it up.",
-    price: "Under $1 a month",
+    price: "Under $1 a month",
     need: "Typical use, paid straight to OpenAI. You need an API key: a password for apps that you create on OpenAI’s site.",
     out: [true, true],
     alt: "Your audio goes to OpenAI, and clean text comes back.",
   },
   claude: {
     what: "Your voice stays here. Claude only sees the text.",
-    price: "Under $1 a month",
-    need: "Typical use, paid straight to Anthropic, with an API key from their site. It may get the text so far when you pause. Downloads a 670 MB speech model once.",
+    price: "Under $1 a month",
+    need: "Typical use, paid straight to Anthropic, with an API key from their site. It may get the text so far when you pause. Downloads a 670 MB speech model once.",
     out: [false, true],
     alt: "Audio becomes text on your computer. The text goes to Claude, and clean text comes back.",
   },
   local: {
     what: "Your words never leave. It even works offline.",
     price: "Free",
-    need: "No key. Downloads a 670 MB speech model once. Cleanup follows fixed rules instead of AI, so no rewriting.",
+    need: "No key. Downloads a 670 MB speech model once. Cleanup follows fixed rules instead of AI, so no rewriting.",
     out: [false, false],
     alt: "Audio becomes clean text on your computer, and nothing leaves it.",
   },
@@ -35,17 +35,27 @@ const modes: Record<
  * What travels: your voice until it's text, then the words, with the noise
  * crossed out on its way to cleanup and gone after it.
  */
-const heard = ["~Um,", "running", "late,", "~uh,", "start", "without,", "~like,", "me."];
+const heard = ["~Um,", "running", "late,", "~uh,", "start", "without", "me."];
 const kept = ["Running", "late.", "Start", "without", "me."];
 const levels = [0.5, 0.9, 0.35, 0.7, 1, 0.55, 0.25, 0.8, 0.45, 0.95, 0.6, 0.3];
 
+/** What a narrow lane leaves out. */
+const extra = (word: string) => /uh|start|without|me/i.test(word);
 const group = (words: string[]) =>
-  `<p>${words.map((w) => (w.startsWith("~") ? `<s>${w.slice(1)}</s>` : `<span>${w}</span>`)).join(" ")}</p>`;
+  `<p>${words
+    .map((word) => {
+      const tag = word.startsWith("~") ? "s" : "span";
+      return `<${tag}${extra(word) ? ' class="extra"' : ""}>${word.replace("~", "")}</${tag}>`;
+    })
+    .join(" ")}</p>`;
 const bars = `<p>${levels.map((l) => `<i style="height:${Math.round(l * 100)}%"></i>`).join("")}</p>`;
 
 const way = `<svg class="way" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg>`;
-/** One round: a sentence goes in, and then it comes out clean. */
-const round = 11000;
+/** One round: you speak, the sentence goes in, and then it comes out clean. */
+const round = 9000;
+const part = (now: number, from: number, to: number) =>
+  Math.min(1, Math.max(0, (now - from) / (to - from)));
+const slowly = (t: number) => 1 - (1 - t) ** 3;
 
 export function privacy() {
   const map = $("#map");
@@ -67,6 +77,7 @@ export function privacy() {
   const nodes = {
     write: $('[data-node="write"]', map),
     tidy: $('[data-node="tidy"]', map),
+    app: $('[data-node="app"]', map),
   };
   const logo = (src: string) => `<img src="${src}" alt="">`;
   const icon = (id: string) => `<svg class="icon"><use href="#${id}"/></svg>`;
@@ -75,43 +86,45 @@ export function privacy() {
   const voice = { el: $(".voice-lane > div", map), period: 1 };
   /** The words go one sentence at a time, and slow down in the middle to be read. */
   const lanes = [
-    { el: $(".heard > div", map), way: 1, from: 0, to: 0.52, width: 1, room: 1 },
-    { el: $(".kept > div", map), way: -1, from: 0.48, to: 1, width: 1, room: 1 },
-  ];
-  const noise = $$(".heard s", map).map((el) => ({ el, at: 0 }));
+    { el: $(".heard > div", map), way: 1, comes: [0.15, 0.28], goes: [0.47, 0.56] },
+    { el: $(".kept > div", map), way: -1, comes: [0.6, 0.71], goes: [0.85, 0.92] },
+  ].map((lane) => ({ ...lane, box: lane.el.parentElement ?? map, width: 1, room: 1, scale: 1 }));
+  const noise = $$(".heard s", map);
 
   let mode: Mode = "claude";
-  let travelled = round * 0.2;
+  let travelled = round * 0.3;
   const measure = () => {
     voice.period = (voice.el.firstElementChild as HTMLElement).offsetWidth || 1;
+    // It rests in the middle of its lane, and all of it can be read there.
+    const room = Math.min(...lanes.map(({ box }) => box.clientWidth)) - 48;
+    map.classList.remove("short");
+    if (Math.max(...lanes.map(({ el }) => el.offsetWidth)) * 0.72 > room)
+      map.classList.add("short");
     for (const lane of lanes) {
       lane.width = lane.el.offsetWidth;
-      lane.room = lane.el.parentElement?.clientWidth || 1;
+      lane.room = lane.box.clientWidth;
+      lane.scale = Math.min(1, room / lane.width);
     }
-    for (const one of noise) one.at = one.el.offsetLeft + one.el.offsetWidth / 2;
   };
   const flow = () => {
-    voice.el.style.transform = `translateX(${((travelled * 0.09) % voice.period) - voice.period}px)`;
-    const now = (travelled / round) % 1;
-    nodes.tidy.classList.toggle("works", !calm() && now > 0.4 && now < 0.56);
-    for (const { el, way, from, to, width, room } of lanes) {
-      if (calm()) {
-        // Without motion: all of it, with the noise crossed out.
-        const scale = Math.min(1, (room - 20) / width);
-        el.style.transform = `translateX(${(room - width * scale) / 2}px) scale(${scale})`;
-        for (const one of noise) one.el.style.setProperty("--struck", "1");
-        continue;
-      }
-      const part = Math.min(1, Math.max(0, (now - from) / (to - from)));
-      const eased = part + (0.62 * Math.sin(2 * Math.PI * part)) / (2 * Math.PI);
-      const x = (way > 0 ? eased : 1 - eased) * (room + width) - width;
-      el.style.transform = `translateX(${x}px)`;
-      if (way < 0) continue;
-      for (const one of noise) {
-        // Cleanup crosses them out, so that happens at its door.
-        const inside = (one.at + x - (room - 170)) / 70;
-        one.el.style.setProperty("--struck", String(Math.min(1, Math.max(0, inside))));
-      }
+    const now = calm() ? 0.44 : (travelled / round) % 1;
+    const loud = calm() ? 1 : 1 - part(now, 0.17, 0.24) + part(now, 0.96, 1);
+    voice.el.style.transform = `translateX(${((travelled * 0.09) % voice.period) - voice.period}px) scaleY(${0.12 + 0.88 * loud})`;
+    noise.forEach((el, i) =>
+      el.style.setProperty("--struck", String(slowly(part(now, 0.34 + i * 0.04, 0.38 + i * 0.04)))),
+    );
+    nodes.tidy.classList.toggle("works", now > 0.54 && now < 0.62);
+    nodes.app.classList.toggle("works", now > 0.9 && now < 0.98);
+    map.classList.toggle("landed", calm() || now > 0.91);
+    for (const { el, box, way, comes, goes, width, room, scale } of lanes) {
+      const wide = width * scale;
+      const middle = (room - wide) / 2;
+      const come = calm() ? 1 : slowly(part(now, comes[0] ?? 0, comes[1] ?? 0));
+      const go = calm() ? 0 : part(now, goes[0] ?? 0, goes[1] ?? 0) ** 2;
+      const [from, to] = way > 0 ? [-wide, room] : [room, -wide];
+      const x = go > 0 ? middle + (to - middle) * go : from + (middle - from) * come;
+      el.style.transform = `translateX(${x}px) scale(${scale})`;
+      box.classList.toggle("empty", come === 0 || go === 1);
     }
   };
 
@@ -161,7 +174,7 @@ export function privacy() {
     } else write();
     const looks: [HTMLElement, boolean, string][] = [
       [nodes.write, out[0], out[0] ? logo(openai) : icon("wave")],
-      [nodes.tidy, out[1], out[1] ? logo(mode === "openai" ? openai : claude) : icon("sparkle")],
+      [nodes.tidy, out[1], out[1] ? logo(mode === "openai" ? openai : claude) : icon("strike")],
     ];
     for (const [node, away, look] of looks) {
       const tile = $("i", node);
