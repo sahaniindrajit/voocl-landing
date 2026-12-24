@@ -19,11 +19,21 @@ SITE=https://example.com npm run build
 
 ## Where things are
 
-| Part                                       | File            |
-| ------------------------------------------ | --------------- |
-| Text, drawings and download links          | `index.html`    |
-| Colors, type and layout                    | `src/style.css` |
-| The first button, for the visitor's system | `src/main.ts`   |
+Everything big on the page is made of upright bars: centered they're a voice, cut in pieces they're letters. Voice is mint, text is black.
+
+| Part                                                       | File                             |
+| ---------------------------------------------------------- | -------------------------------- |
+| Text, structure and download links                         | `index.html`                     |
+| Colors, type and layout                                    | `src/style.css`                  |
+| The bars: cutting shapes into them, their springs          | `src/bars.ts`                    |
+| A canvas that listens, writes and gives way to the pointer | `src/board.ts`                   |
+| The first screen, its lines and the microphone             | `src/hero.ts`                    |
+| The sentence that cleans itself up                         | `src/sentence.ts`                |
+| The same sentence in every app                             | `src/apps.ts`                    |
+| Where a voice goes in each mode                            | `src/flow.ts`                    |
+| The visitor's own words, and pictures to keep              | `src/yours.ts`, `src/picture.ts` |
+
+The microphone is only used after a click, only measured for its loudness, and nothing is recorded or sent.
 
 ## Downloads
 

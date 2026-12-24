@@ -6,14 +6,14 @@
     <title>Voocl: just talk, it’s typed</title>
     <meta
       name="description"
-      content="Free, open-source voice dictation for Windows, macOS and Linux. Hold a key, speak, and clean text appears in any app."
+      content="Free, open-source voice dictation for Windows, macOS and Linux. Hold two keys, speak, and clean text appears in any app."
     />
     <meta name="theme-color" content="#ffffff" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Voocl: just talk, it’s typed" />
     <meta
       property="og:description"
-      content="Free, open-source voice dictation for Windows, macOS and Linux. Hold a key, speak, and clean text appears in any app."
+      content="Free, open-source voice dictation for Windows, macOS and Linux. Hold two keys, speak, and clean text appears in any app."
     />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link
@@ -21,16 +21,24 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-      href="/node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2"
+      href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2"
     />
     <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      // The bars take over from the plain headline, unless the script never arrives.
+      document.documentElement.classList.add("js");
+      setTimeout(() => document.documentElement.classList.remove("js"), 4000);
+    </script>
+    <noscript>
+      <style>
+        .play,
+        .yours,
+        .flow canvas,
+        [data-mark] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -74,150 +82,257 @@
         />
       </symbol>
     </svg>
-
-    <header>
-      <div>
-        <a class="logo" href="#top" aria-label="Voocl"
-          ><svg aria-hidden="true"><use href="#lockup" /></svg
-        ></a>
-        <nav>
-          <a href="#questions">Questions</a
-          ><a href="https://github.com/sahaniindrajit/voocl">GitHub</a
-          ><a class="button" href="#download">Download</a>
-        </nav>
-      </div>
-    </header>
-    <main id="top">
-      <section class="hero">
-        <h1>Just talk. <br />It’s typed.</h1>
-        <p>Hold a key and speak. Voocl drops the ums and slips, and puts clean text in any app.</p>
-        <div class="actions">
-          <a class="button" id="get" href="#download">Download</a
-          ><a class="button plain" href="https://github.com/sahaniindrajit/voocl">View on GitHub</a>
+    <main>
+      <section class="hero" id="top">
+        <header>
+          <a class="logo" href="#top" aria-label="Voocl"
+            ><svg aria-hidden="true"><use href="#lockup" /></svg
+          ></a>
+          <nav>
+            <a href="https://github.com/sahaniindrajit/voocl">GitHub</a
+            ><a href="#download">Download</a>
+          </nav>
+        </header>
+        <div class="stage">
+          <h1>Just talk. It’s typed.</h1>
+          <canvas id="stage" aria-hidden="true"></canvas>
         </div>
-        <small>Free and open source, for Windows, macOS and Linux</small>
+        <div class="dock">
+          <div class="pitch">
+            <p>Voice dictation for any app, without the ums. <br />Free and open source.</p>
+            <div class="files">
+              <a class="button" id="get" href="#download">Download</a
+              ><a id="also" href="#download" hidden>Other systems</a>
+            </div>
+          </div>
+          <div class="play">
+            <div class="say">
+              <p id="status" role="status">Hold the keys, speak, let go.</p>
+              <button id="mic" type="button" aria-pressed="false"><i></i>Use my mic</button
+              ><button id="mine" type="button" hidden>Keep your voice</button>
+            </div>
+            <button id="hold" type="button" aria-label="Hold to speak">
+              <kbd id="ctrl">Ctrl</kbd><kbd id="alt">Alt</kbd><kbd id="one">Hold and talk</kbd>
+            </button>
+          </div>
+        </div>
       </section>
-      <div class="story">
-        <div class="said">
-          <svg
-            class="wave"
-            viewBox="0 0 552 140"
-            preserveAspectRatio="xMaxYMid slice"
-            aria-hidden="true"
-          >
-            <path
-              d="M6 67.0V73.0M18 64.3V75.7M30 62.4V77.6M42 64.1V75.9M54 66.2V73.8M66 63.2V76.8M78 57.2V82.8M90 61.9V78.1M102 59.3V80.7M114 60.0V80.0M126 58.5V81.5M138 49.2V90.8M150 48.0V92.0M162 46.6V93.4M174 59.3V80.7M186 43.8V96.2M198 30.0V110.0M210 50.2V89.8M222 64.3V75.7M234 65.1V74.9M246 66.6V73.4M258 64.1V75.9M270 42.3V97.7M282 30.7V109.3M294 63.6V76.4M306 27.5V112.5M318 21.2V118.8M330 34.9V105.1M342 45.2V94.8M354 65.3V74.7M366 37.7V102.3M378 49.6V90.4M390 46.5V93.5M402 42.2V97.8M414 61.9V78.1M426 41.8V98.2M438 31.4V108.6M450 17.8V122.2M462 31.6V108.4M474 52.7V87.3M486 29.2V110.8M498 48.2V91.8M510 65.1V74.9M522 66.6V73.4M534 65.7V74.3M546 66.5V73.5"
-            />
-          </svg>
-          <p><s>Um,</s> hey Sam, can we move the launch to <s>Tuesday, no wait,</s> Thursday?</p>
-        </div>
-        <svg class="slash" viewBox="0 0 90 200" aria-hidden="true"><path d="M78 12L12 188" /></svg>
-        <div class="typed">
-          <i></i>
-          <p>Hey Sam, can we move the launch to Thursday?</p>
-        </div>
-      </div>
 
-      <section>
-        <div class="head">
-          <h2>It types where <br />you already type</h2>
-          <p>No new app to learn. Click into any text field, hold two keys and talk.</p>
+      <section id="clean">
+        <div>
+          <div class="top">
+            <h2>Ramble. It won’t show.</h2>
+            <p class="aside">Slips go. Every other word stays yours.</p>
+          </div>
+          <p id="sentence">
+            Hey Sam, <s>um,&nbsp;</s>can we <s>can we&nbsp;</s>move the launch to
+            <s>Tuesday,&nbsp;</s><s data-with>no wait,&nbsp;</s>Thursday? <s>Uh,&nbsp;</s>Priya has
+            the <s>the&nbsp;</s>demo.
+          </p>
         </div>
-        <ul class="cards">
+      </section>
+
+      <section class="apps">
+        <div class="top">
+          <h2>Casual in Slack. <br />Proper in Gmail.</h2>
+          <p>The same words, in the style you gave each app.</p>
+        </div>
+        <div class="switch">
+          <div role="tablist" aria-orientation="vertical" aria-label="Where it’s typed">
+            <button type="button" role="tab" id="tab-0" aria-controls="as-0" aria-selected="true">
+              <span>Slack</span><small>Raw, word for word</small></button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-1"
+              aria-controls="as-1"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <span>WhatsApp</span><small>Clean, without the slips</small></button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-2"
+              aria-controls="as-2"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <span>Gmail</span><small>Formal, in full sentences</small></button
+            ><button
+              type="button"
+              role="tab"
+              id="tab-3"
+              aria-controls="as-3"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              <span>In Spanish</span><small>With translation switched on</small>
+            </button>
+          </div>
+          <div class="window">
+            <div role="tabpanel" id="as-0" aria-labelledby="tab-0">
+              <img src="/src/assets/apps/slack.svg" alt="" width="44" height="44" />
+              <p>Thanks Sam, um, can you send the contract by Friday?<i class="caret"></i></p>
+            </div>
+            <div role="tabpanel" id="as-1" aria-labelledby="tab-1" inert>
+              <img src="/src/assets/apps/whatsapp.svg" alt="" width="44" height="44" />
+              <p>Thanks Sam, can you send the contract by Friday?<i class="caret"></i></p>
+            </div>
+            <div role="tabpanel" id="as-2" aria-labelledby="tab-2" inert>
+              <img src="/src/assets/apps/gmail.svg" alt="" width="44" height="44" />
+              <p>
+                Thank you, Sam. Could you please send the contract by Friday?<i class="caret"></i>
+              </p>
+            </div>
+            <div role="tabpanel" id="as-3" aria-labelledby="tab-3" inert>
+              <p lang="es">
+                Gracias, Sam. ¿Puedes enviar el contrato para el viernes?<i class="caret"></i>
+              </p>
+            </div>
+          </div>
+        </div>
+        <p class="fine">
+          Styles for single apps, Formal and translation need an OpenAI or Claude key. On Linux with
+          Wayland, all apps share one style.
+        </p>
+      </section>
+
+      <section class="ways">
+        <div class="legend">
+          <h2>You decide <br />who’s listening.</h2>
+          <p>Who else gets it</p>
+        </div>
+        <ul>
           <li>
-            <svg viewBox="0 0 280 170" aria-hidden="true">
-              <g class="line">
-                <rect x="92" y="18" width="150" height="98" rx="8" />
-                <path d="M92 38h150M104 28h.1M112 28h.1M120 28h.1" />
-                <rect x="66" y="38" width="150" height="98" rx="8" />
-                <path d="M66 58h150M78 48h.1M86 48h.1M94 48h.1" />
-                <rect x="40" y="58" width="150" height="98" rx="8" />
-                <path d="M40 78h150M52 68h.1M60 68h.1M68 68h.1" />
-              </g>
-              <path class="soft" d="M58 98h84M58 114h108M58 130h40" />
-              <path class="mint" d="M116 121l-6 18" />
-            </svg>
-            <h3>Works in any app</h3>
-            <p>Email, chat, documents or code.</p>
+            <div>
+              <h3>Local</h3>
+              <p>Nothing you say leaves. It even works on a plane.</p>
+            </div>
+            <div class="flow">
+              <canvas data-flow="local" aria-hidden="true"></canvas
+              ><span class="out none">Nobody</span>
+            </div>
+            <p class="cost">Free, no account</p>
           </li>
           <li>
-            <svg viewBox="0 0 280 170" aria-hidden="true">
-              <g class="line">
-                <rect x="66" y="26" width="148" height="100" rx="8" />
-                <path d="M44 134h192l-8 14a6 6 0 0 1-5 3H57a6 6 0 0 1-5-3z" />
-              </g>
-              <path class="soft" d="M66 112h148" />
-              <path
-                class="mint"
-                d="M104 66v12M116 56v32M128 62v20M140 48v48M152 60v24M164 54v36M176 66v12"
-              />
-            </svg>
-            <h3>Can run offline</h3>
-            <p>In Local mode your voice never leaves your computer.</p>
+            <div>
+              <h3>Claude</h3>
+              <p>Your computer listens. Claude tidies the text.</p>
+            </div>
+            <div class="flow">
+              <canvas data-flow="claude" aria-hidden="true"></canvas
+              ><span class="out"
+                ><img src="/src/assets/apps/claude.svg" alt="" width="22" height="22" />Claude reads
+                it</span
+              >
+            </div>
+            <p class="cost">Your own key, typically under $1&nbsp;a&nbsp;month</p>
           </li>
           <li>
-            <svg viewBox="0 0 280 170" aria-hidden="true">
-              <g class="line">
-                <circle cx="98" cy="86" r="36" />
-                <circle cx="88" cy="86" r="9" />
-                <path d="M133 78h92l12 11-12 11h-12l-8-8-8 8-8-8-8 8h-43" />
-              </g>
-              <path class="mint" d="M150 86h52" />
-            </svg>
-            <h3>No subscription</h3>
-            <p>
-              Local mode is free. Or use your own OpenAI or Claude key, typically under
-              $1&nbsp;a&nbsp;month.
-            </p>
+            <div>
+              <h3>OpenAI</h3>
+              <p>OpenAI listens and tidies. No model to download.</p>
+            </div>
+            <div class="flow">
+              <canvas data-flow="openai" aria-hidden="true"></canvas
+              ><span class="out"
+                ><img src="/src/assets/apps/openai.svg" alt="" width="22" height="22" />OpenAI hears
+                it</span
+              >
+            </div>
+            <p class="cost">Your own key, typically under $1&nbsp;a&nbsp;month</p>
           </li>
         </ul>
-        <img
-          class="window"
-          src="/src/assets/window.webp"
-          width="2080"
-          height="1440"
-          loading="lazy"
-          alt="Voocl’s window, with a list of today’s dictations"
-        />
+        <p class="fine">
+          Recordings are never saved to disk. Local and Claude download a 670&nbsp;MB speech model
+          once. Voocl looks for updates and counts its installs, never with your words, and you can
+          switch the count off.
+        </p>
       </section>
 
-      <section id="download">
-        <div class="head">
-          <h2>Download Voocl</h2>
-          <p>English only for now.</p>
+      <section class="app">
+        <div id="split">
+          <img
+            src="/src/assets/window-light.webp"
+            width="2080"
+            height="1440"
+            loading="lazy"
+            alt="Voocl’s window: a list of today’s dictations with the app each one went to"
+          />
+          <div class="dark">
+            <img
+              src="/src/assets/window-dark.webp"
+              width="2080"
+              height="1440"
+              loading="lazy"
+              alt=""
+            />
+          </div>
+          <i></i>
         </div>
-        <ul class="systems">
+        <div class="caption">
+          <h2>In light or dark, it’s only yours.</h2>
+          <p>Search what you said in the last 30 days. It’s stored on your computer, as text.</p>
+        </div>
+      </section>
+
+      <section class="download" id="download">
+        <div class="head">
+          <h2>Free, open <br />and unsigned.</h2>
+          <p>
+            Signing an app costs money every year, and Voocl is made by one person. So your computer
+            will warn you, and here’s what to click. The
+            <a href="https://github.com/sahaniindrajit/voocl">code is public</a>, and every file has
+            a
+            <a href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
+              >checksum</a
+            >.
+          </p>
+        </div>
+        <ul>
           <li data-system="windows">
-            <svg class="icon" aria-hidden="true"><use href="#windows" /></svg>
+            <canvas data-mark="windows" aria-hidden="true"></canvas>
             <h3>Windows</h3>
-            <p>Windows 10 or newer</p>
-            <a
-              class="button"
-              href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-windows-amd64.exe"
-              >Download .exe</a
-            >
+            <p>10 or newer</p>
+            <div class="files">
+              <a
+                class="button"
+                href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-windows-amd64.exe"
+                >Download .exe</a
+              >
+            </div>
+            <p class="step">
+              Click <b>More info</b>, then <b>Run anyway</b>. No such button? Smart App Control is
+              on, and Voocl can’t run with it.
+            </p>
           </li>
           <li data-system="macos">
-            <svg class="icon" aria-hidden="true"><use href="#macos" /></svg>
+            <canvas data-mark="macos" aria-hidden="true"></canvas>
             <h3>macOS</h3>
-            <p>macOS 12 or newer, any Mac</p>
-            <a
-              class="button"
-              href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-macos.zip"
-              >Download .zip</a
-            >
+            <p>12 or newer, any Mac</p>
+            <div class="files">
+              <a
+                class="button"
+                href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-macos.zip"
+                >Download .zip</a
+              >
+            </div>
+            <p class="step">
+              Open it once. Then in System Settings, <b>Privacy &amp; Security</b>, click
+              <b>Open Anyway</b>.
+            </p>
           </li>
           <li data-system="linux">
-            <svg class="icon" aria-hidden="true"><use href="#linux" /></svg>
+            <canvas data-mark="linux" aria-hidden="true"></canvas>
             <h3>Linux</h3>
             <p>Ubuntu 24.04, Debian 13, Fedora 40 or newer</p>
-            <a
-              class="button"
-              href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.deb"
-              >Download .deb</a
-            >
-            <div class="more">
+            <div class="files">
               <a
+                class="button"
+                href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.deb"
+                >Download .deb</a
+              ><a
                 href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.rpm"
                 >.rpm</a
               ><a
@@ -225,88 +340,39 @@
                 >.AppImage</a
               >
             </div>
+            <p class="step">If your software center calls it unsafe, click <b>Install</b>.</p>
           </li>
         </ul>
-        <div class="warning" id="warning">
-          <div>
-            <h3>Your computer will warn you</h3>
-            <p>
-              Signing an app costs money every year. Voocl is free and made by one person, so it
-              isn’t signed. The code is public, and every file has a
-              <a
-                href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
-                >checksum</a
-              >.
-            </p>
-          </div>
-          <dl>
-            <div>
-              <dt>Windows</dt>
-              <dd>Click <b>More info</b>, then <b>Run anyway</b>.</dd>
-            </div>
-            <div>
-              <dt>macOS</dt>
-              <dd>
-                Open it once. Then in System Settings, <b>Privacy &amp; Security</b>, click
-                <b>Open Anyway</b>.
-              </dd>
-            </div>
-            <div>
-              <dt>Linux</dt>
-              <dd>If your software center calls it unsafe, click <b>Install</b>.</dd>
-            </div>
-          </dl>
-        </div>
+        <p class="fine">
+          You dictate in English for now. The Linux version needs a 64-bit Intel or AMD processor,
+          and on Wayland GNOME&nbsp;48 or Plasma&nbsp;6.
+        </p>
       </section>
 
-      <section class="questions" id="questions">
-        <div>
-          <h2>Questions</h2>
-          <p>
-            The
-            <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">user guide</a>
-            has the long answers.
-          </p>
+      <section class="yours">
+        <div class="bar">
+          <h2>Your turn.</h2>
+          <label for="words">Type anything</label
+          ><input
+            id="words"
+            type="text"
+            maxlength="28"
+            autocomplete="off"
+            spellcheck="false"
+            value="Say hello"
+          /><button class="button plain" id="speak" type="button">Say it</button
+          ><button class="button" id="keep" type="button">Keep the picture</button>
         </div>
-        <div>
-          <details>
-            <summary>Where does my voice go?</summary>
-            <p>
-              You choose. In Local mode it stays on your computer. In Claude mode only the text goes
-              to Anthropic. In OpenAI mode your audio goes to OpenAI. Voocl never saves recordings
-              to disk.
-            </p>
-          </details>
-          <details>
-            <summary>Do I need an API key?</summary>
-            <p>
-              Not for Local mode. OpenAI and Claude modes need a key from their site, which a
-              ChatGPT or Claude subscription doesn’t include. Local and Claude modes download a
-              670&nbsp;MB speech model once.
-            </p>
-          </details>
-          <details>
-            <summary>What can’t Local mode do?</summary>
-            <p>
-              It cuts ums, repeats and slips, but there’s no AI. Formal text, translation and
-              editing by voice need OpenAI or Claude mode.
-            </p>
-          </details>
-          <details>
-            <summary>Windows doesn’t show “Run anyway”</summary>
-            <p>
-              Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run
-              with it.
-            </p>
-          </details>
-        </div>
+        <canvas id="yours" aria-hidden="true"></canvas>
       </section>
     </main>
     <footer>
       <span>Made by <a href="https://github.com/sahaniindrajit">Indrajit Sahani</a></span>
       <nav>
-        <a href="https://github.com/sahaniindrajit/voocl/issues">Report a problem</a
-        ><a href="https://github.com/sahaniindrajit/voocl/blob/main/LICENSE">GPL-3.0</a>
+        <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">User guide</a
+        ><a href="https://github.com/sahaniindrajit/voocl/issues">Report a problem</a
+        ><a href="https://github.com/sahaniindrajit/voocl/blob/main/LICENSE">GPL-3.0</a
+        ><a href="#top">Back to the top</a>
       </nav>
     </footer>
   </body>
