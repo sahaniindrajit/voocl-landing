@@ -45,6 +45,7 @@ export function keep(
   line.classList.add("on");
   if (!fly || calm()) return;
   const size = parseFloat(getComputedStyle(line).fontSize);
+  const top = kinetic.placeOf(0, groups[0]?.first ?? "")?.top ?? 0;
   words.forEach((el, i) => {
     const from = kinetic.placeOf(0, groups[i]?.first ?? "");
     if (!from) return;
@@ -52,13 +53,28 @@ export function keep(
     const scale = from.size / size;
     const x = from.left - to.left;
     const y = from.top + from.size * 0.5 - to.top - (to.height * scale) / 2;
+    const start = `translate(${x}px, ${y}px) scale(${scale})`;
+    // The first line has nothing above it. What comes from below it can't be seen on the way.
+    const free = !through && Math.abs(from.top - top) < from.size * 0.5;
     el.animate(
-      [
-        { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: through ? 0 : 0.5 },
-        ...(through ? [{ opacity: 0, offset: 0.6 }] : []),
-        { transform: "none", opacity: 1 },
-      ],
-      { duration: 620, delay: i * 40, easing: "cubic-bezier(0.5, 0, 0.1, 1)", fill: "backwards" },
+      free
+        ? [
+            { transform: start, opacity: 0.72 },
+            { transform: `translate(${x}px, 0) scale(${1 + (scale - 1) * 0.35})`, offset: 0.4 },
+            { transform: "none", opacity: 1 },
+          ]
+        : [
+            { transform: start, opacity: through ? 0 : 0.72 },
+            { opacity: 0, offset: through ? 0.6 : 0.2 },
+            { opacity: 0, offset: 0.6 },
+            { transform: "none", opacity: 1 },
+          ],
+      {
+        duration: 560,
+        delay: through ? i * 40 : 0,
+        easing: "cubic-bezier(0.3, 0, 0.1, 1)",
+        fill: "backwards",
+      },
     );
   });
 }

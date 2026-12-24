@@ -19,8 +19,9 @@ type Guide = {
   dialogs: Dialog[];
   /** What to do, in one line, for the note after a download starts. */
   brief: string;
-  /** And after the command is copied. */
+  /** And after the command is copied, with what to do then. */
   paste?: string;
+  command?: Dialog[];
   title: string;
   does: string;
   where: string;
@@ -37,6 +38,14 @@ type Guide = {
 };
 
 const again = `To update, run the command again. To remove Voocl, run <code>${shell.replaceAll("/", "/<wbr>")} -s -- --uninstall</code>`;
+
+const accessibility: Dialog = {
+  step: "Allow <strong>Accessibility</strong>, so Voocl can notice your shortcut and paste.",
+  title: "Accessibility",
+  text: "Allow the applications below to control your computer.",
+  look: "settings",
+  buttons: [{ label: "Switch on Voocl", go: true }],
+};
 
 const guides: Record<System, Guide> = {
   windows: {
@@ -62,11 +71,27 @@ const guides: Record<System, Guide> = {
       },
     ],
     brief:
-      "If your browser holds the file back, choose <strong>Keep</strong>. Then open it, and click <strong>More info</strong> and <strong>Run anyway</strong>.",
+      "If your browser holds the file back, choose <strong>Keep</strong>. Move it out of Downloads, open it, and click <strong>More info</strong> and <strong>Run anyway</strong>.",
+    command: [
+      {
+        step: "Press the Windows key, type <strong>PowerShell</strong> and press Enter.",
+        title: "PowerShell",
+        text: "App",
+        look: "settings",
+        buttons: [{ label: "Open", go: true }],
+      },
+      {
+        step: "Paste the command with <strong>Ctrl+V</strong> and press Enter.",
+        title: "PowerShell",
+        text: `PS> irm ${script}.ps1 | iex`,
+        look: "terminal",
+        buttons: [{ label: "Enter", go: true }],
+      },
+    ],
     paste:
       "Now press the Windows key, type <strong>PowerShell</strong>, press Enter and paste it there.",
     title: "Or use one command, and get updates",
-    does: "Windows usually doesn’t warn about this way. Voocl then updates itself and is in your Start menu.",
+    does: "Windows usually doesn’t warn about this way. Voocl then downloads its own updates and is in your Start menu.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
     line: `irm ${script}.ps1 | iex`,
     read: "install.ps1",
@@ -75,7 +100,7 @@ const guides: Record<System, Guide> = {
       "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it, however you install it.",
     ],
     later:
-      "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It updates itself. To remove it, open Settings, Apps.",
+      "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It downloads updates, and <strong>Restart to update</strong> in its tray menu installs them. To remove it, open Settings, Apps.",
     next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
@@ -100,19 +125,31 @@ const guides: Record<System, Guide> = {
         text: "Apple is not able to verify that it is free from malware.",
         buttons: [{ label: "Open Anyway", go: true }, { label: "Done" }],
       },
-      {
-        step: "Allow <strong>Accessibility</strong>, so Voocl can notice your shortcut and paste.",
-        title: "Accessibility",
-        text: "Allow the applications below to control your computer.",
-        look: "settings",
-        buttons: [{ label: "Switch on Voocl", go: true }],
-      },
+      accessibility,
     ],
     brief:
       "macOS will block it once. Go to System Settings, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.",
-    paste: "Now open <strong>Terminal</strong>, in Applications, Utilities, and paste it there.",
+    paste:
+      "Now open <strong>Terminal</strong>, in Applications, Utilities, and paste it there. Then allow Accessibility when Voocl asks.",
+    command: [
+      {
+        step: "Open <strong>Terminal</strong>, in Applications, Utilities.",
+        title: "Terminal",
+        text: "Application",
+        look: "settings",
+        buttons: [{ label: "Open", go: true }],
+      },
+      {
+        step: "Paste the command with <strong>Command+V</strong> and press Return.",
+        title: "Terminal",
+        text: `% ${shell}`,
+        look: "terminal",
+        buttons: [{ label: "Return", go: true }],
+      },
+      accessibility,
+    ],
     title: "Or skip the block with one command",
-    does: "It checks the download, puts Voocl in Applications, takes off the mark that makes macOS block it, and starts it.",
+    does: "It checks the download, puts Voocl in Applications, takes off the mark that makes macOS block it, and starts it. Then allow Accessibility, so it can paste.",
     where: "Open Terminal, in Applications, Utilities, and paste this:",
     line: shell,
     read: "install.sh",
@@ -194,6 +231,9 @@ const appImage: Guide = {
   later: "An AppImage updates itself. To remove it, quit Voocl and delete the file.",
 };
 
+/** The logo as it is on a dark background. */
+const mark = `<span class="mark"><svg viewBox="0 0 89 74" role="img" aria-label="Voocl’s logo"><path transform="translate(87.5 -12.5) matrix(-1 0 0 1 0 0)" class="quote" d="M54.5 29A16.5 16.5 0 1 1 87.5 29C87.5 44 78.5 59.5 59.4 83.2A4.8 4.8 0 0 1 51.1 78.6C57.6 67.5 63.4 57 65 45.4A16.5 16.5 0 0 1 54.5 29Z"/><path d="M71.5 7L50 65.5" class="cursor"/></svg></span>`;
+
 /** The voice from the top of the page, once more when everything is done. */
 const bars = Array.from({ length: 48 }, (_, i) => {
   const high = 14 + 74 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.23 + 0.6));
@@ -241,7 +281,7 @@ export function download() {
     desk.replaceChildren(box);
     if (!d) {
       box.className = "ready";
-      box.innerHTML = `<span class="bars">${bars}</span><img src="./icon.svg" width="96" height="96" alt="Voocl’s icon"><p>Voocl is running</p><small>${guide.next}</small><button type="button">Practice again</button>`;
+      box.innerHTML = `<span class="bars">${bars}</span>${mark}<p>That’s all. Now Voocl would run.</p><small>${guide.next}</small><button type="button">Practice again</button>`;
       const again = $("button", box);
       again.addEventListener("click", () => dialog(0, true));
       if (focus) again.focus({ preventScroll: true });
@@ -290,9 +330,10 @@ export function download() {
     });
   }
 
-  function choose(next: System, name = systems[next].file) {
+  function choose(next: System, name = systems[next].file, pasted = false) {
     now = next;
     guide = name.endsWith("AppImage") ? appImage : guides[now];
+    if (pasted && guide.command) guide = { ...guide, dialogs: guide.command };
     desk.dataset.system = now;
     steps.innerHTML = guide.dialogs.map((d) => `<li><span>${d.step}</span></li>`).join("");
     $("#line-text").textContent = guide.where;
@@ -324,7 +365,6 @@ export function download() {
   // A download leaves the page as it is, so a note says what comes next.
   const note = $("#note");
   const title = $(".note-title");
-  let shows = "#practice";
   let opener: HTMLElement | undefined;
   let openedAt = 0;
   const close = () => {
@@ -335,8 +375,8 @@ export function download() {
   $("#note-close").addEventListener("click", close);
   $("#note-show").addEventListener("click", () => {
     close();
-    $(shows).scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
-    $(shows === "#practice" ? "#practice-title" : "#line").focus({ preventScroll: true });
+    $("#practice").scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+    $("#practice-title").focus({ preventScroll: true });
   });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
@@ -350,10 +390,9 @@ export function download() {
     { passive: true },
   );
   watch($("#practice"), (seen) => seen && note.classList.remove("open"), 0.3);
-  const tell = (from: HTMLElement, head: string, text: string, to: string) => {
+  const tell = (from: HTMLElement, head: string, text: string) => {
     title.textContent = head;
     $("#note-text").innerHTML = text;
-    shows = to;
     opener = from;
     note.classList.remove("small");
     note.classList.add("open");
@@ -369,14 +408,14 @@ export function download() {
     const from = link.dataset.start ?? link.closest<HTMLElement>("[data-system]")?.dataset.system;
     const name = link.href.split("/").pop() ?? "";
     choose((from ?? system) as System, name);
-    tell(link, `Downloading ${name}`, guide.brief, "#practice");
+    tell(link, `Downloading ${name}`, guide.brief);
   });
 
   for (const button of $$("[data-copy]"))
     button.addEventListener("click", () => {
-      choose(button.dataset.copy as System);
+      choose(button.dataset.copy as System, undefined, true);
       navigator.clipboard.writeText(guide.line).then(
-        () => tell(button, "Command copied", guide.paste ?? "", "#command"),
+        () => tell(button, "Command copied", guide.paste ?? ""),
         // Not allowed to? Then it's there to select.
         () => $("#command").scrollIntoView({ behavior: calm() ? "auto" : "smooth" }),
       );

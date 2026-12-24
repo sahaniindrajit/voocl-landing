@@ -195,6 +195,9 @@ export class Kinetic {
     if (on) this.placeCaret({ ...on, right: mix(on.x, on.right, left < 1 ? left : left % 1 || 1) });
   }
 
+  /** Set where the words that go fly on as others (cuts.ts), so none is seen twice. */
+  handsOver = false;
+
   /** Shows a moment, from 0 to 1, of one state becoming another. */
   morph(from: number, to: number, t: number) {
     const state = t < 0.5 ? from : to;
@@ -226,7 +229,8 @@ export class Kinetic {
           if (changed) this.shift(el, (before.wide - after.wide) * before.size * (1 - slide));
         } else if (before && t < phase.fallen) {
           const order = (cuts.indexOf(id) / cuts.length) * (phase.struck - 0.1);
-          this.look(el, 1 - leave, after ? 0 : between(t, order, order + 0.1));
+          const gone = !after && this.handsOver && t >= phase.fall;
+          this.look(el, gone ? 0 : 1 - leave, after ? 0 : between(t, order, order + 0.1));
           this.place(el, before, down(before, after ? 0 : 0.3), leave, before.text);
         } else if (after) {
           const order = (b.order.indexOf(id) / b.order.length) * 0.1;
@@ -429,7 +433,9 @@ export class Kinetic {
   private layout(state: State, width: number, height: number): Layout {
     const spans = new Map<string, HTMLSpanElement>();
     const words: Word[] = [];
-    const wide = state.lines === "always" || width > Math.max(600, height * 1.5);
+    const wide =
+      state.lines === "always" ||
+      (state.words.includes("br") && width > Math.max(600, height * 1.5));
     const breaks = state.words.includes("narrow");
     this.ghost.replaceChildren();
     for (const word of state.words) {

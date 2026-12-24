@@ -71,6 +71,7 @@ export function hero() {
 
   /** What was cut stays above the clean text, small. */
   const cuts = $("#cuts");
+  kinetic.handsOver = true;
   const show = ([raw, clean]: [State, State], fly = false) =>
     keep(cuts, cut(raw, clean), kinetic, fly);
 

@@ -536,6 +536,21 @@
   outline: 2px solid white;
   outline-offset: -2px;
 }
+.desk[data-system="macos"] {
+  min-height: 26rem;
+}
+.dialog.terminal p {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--night);
+  color: white;
+  font:
+    0.875rem/1.5 ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+}
 .desk[data-system="macos"] .dialog {
   width: min(100%, max(350px, 46cqw));
   border-radius: 22px;
@@ -562,9 +577,17 @@
   --focus: var(--on-light);
   animation: pop 0.35s var(--out);
 }
-.ready img {
+.mark {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
   border-radius: 23%;
-  box-shadow: 0 12px 34px rgb(0 0 0 / 0.35);
+  background: var(--night);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.25);
+}
+.mark svg {
+  width: 58px;
 }
 .ready p {
   font: 640 1.75rem/1 var(--display);
@@ -591,6 +614,19 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 14px;
+  /* Beside the words, never through them. */
+  mask: linear-gradient(
+    90deg,
+    #000 calc(50% - 250px),
+    transparent calc(50% - 200px) calc(50% + 200px),
+    #000 calc(50% + 250px)
+  );
+}
+@container (max-width: 30rem) {
+  .bars {
+    opacity: 0.25;
+    mask: none;
+  }
 }
 .bars i {
   width: 5px;

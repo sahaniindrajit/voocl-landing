@@ -104,8 +104,8 @@ export function styles() {
       before = now;
       const was = at;
       at = Math.abs(far) <= move ? goal : at + Math.sign(far) * move;
-      if (was < 1 && at > 1) at = 1;
-      if (at === 1) mark(goal);
+      if ((was < 1 && at > 1) || (was > 1 && at < 1)) at = 1;
+      if (at === 1 || at === goal) mark(goal);
       draw();
       if (at !== goal) {
         requestAnimationFrame(step);

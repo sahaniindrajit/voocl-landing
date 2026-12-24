@@ -153,6 +153,7 @@ export function apps() {
       // Only a choice is read out, not every turn of the loop.
       $("#app-result").setAttribute("aria-live", "polite");
       setPlaying(false);
+      label(visible && !calm());
       open(i);
     });
     dock.append(button);
@@ -252,7 +253,10 @@ export function apps() {
   async function loop(signal: AbortSignal) {
     for (;;) {
       await play(signal);
-      if (!playing) return;
+      if (!playing) {
+        label(false);
+        return;
+      }
       await swap((index + 1) % scenes.length, signal);
     }
   }
@@ -294,6 +298,7 @@ export function apps() {
     const { signal } = run;
     leaving(false);
     if (!visible || calm()) {
+      label(playing);
       rest();
       set(i);
       return;
@@ -303,14 +308,20 @@ export function apps() {
       .catch(ignoreStop);
   }
 
-  function setPlaying(on: boolean) {
-    playing = on;
+  /** One app that was asked for still plays to its end, and can be stopped too. */
+  let moves = playing;
+  function label(on: boolean) {
+    moves = on;
     pause.setAttribute("aria-label", on ? "Pause the app demo" : "Play the app demo");
     $("use", pause).setAttribute("href", on ? "#pause-icon" : "#play-icon");
   }
+  function setPlaying(on: boolean) {
+    playing = on;
+    label(on);
+  }
   pause.addEventListener("click", () => {
     $("#app-result").setAttribute("aria-live", "off");
-    setPlaying(!playing);
+    setPlaying(!moves);
     if (playing) open(index);
     else {
       run.abort();

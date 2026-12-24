@@ -16,6 +16,20 @@
       content="Free, open-source voice dictation for Windows, macOS and Linux. Hold a key, speak, and clean text appears in any app."
     />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2"
+    />
     <script>
       // The moving headline takes over from the plain one, unless the script never arrives.
       document.documentElement.classList.add("js");
@@ -283,7 +297,10 @@
             </div>
           </div>
           <ul class="facts">
-            <li><strong>No recordings kept</strong> Your voice is never saved to disk.</li>
+            <li>
+              <strong>No recordings kept</strong> Never saved to disk. If a dictation fails, it
+              waits in memory for another try.
+            </li>
             <li>
               <strong>History for 30 days</strong> Text only, on your computer. You can change how
               long.
@@ -333,7 +350,7 @@
                 <dd>0</dd>
               </div>
               <div>
-                <dt id="app-for">to download</dt>
+                <dt id="app-for">download</dt>
                 <dd id="app-size">18 MB</dd>
               </div>
             </dl>
@@ -437,8 +454,10 @@
                   </button>
                 </div>
                 <p class="hint">
-                  <strong>Windows will warn you</strong> about the file, and rarely about the
-                  command. With Smart App Control on, neither runs.
+                  <strong>Windows will warn you<span class="script"> about the file</span></strong
+                  ><span class="script"
+                    >, and rarely about the command. With Smart App Control on, neither runs</span
+                  >.
                   <a href="#warning" data-guide="windows">See what to press</a>
                 </p>
               </div>
@@ -463,7 +482,8 @@
                   </button>
                 </div>
                 <p class="hint">
-                  <strong>macOS blocks the file once.</strong> The command goes into Terminal.
+                  <strong>macOS blocks the file once.</strong
+                  ><span class="script"> The command goes into Terminal.</span>
                   <a href="#warning" data-guide="macos"
                     >See what to do<span class="sr"> on macOS</span></a
                   >
@@ -511,6 +531,13 @@
               </div>
             </article>
           </div>
+          <p class="proof">
+            <a href="https://github.com/sahaniindrajit/voocl/releases/latest">Release notes</a>
+            <a href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
+              >Checksums</a
+            >
+            <a href="https://github.com/sahaniindrajit/voocl">Source code</a>
+          </p>
         </section>
       </div>
 

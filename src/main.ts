@@ -70,4 +70,5 @@ void document.fonts.load('640 100px "Funnel Display Variable"').finally(() => {
   styles();
   apps();
   privacy();
+  document.documentElement.classList.add("started");
 });
