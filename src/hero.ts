@@ -265,4 +265,20 @@ export function hero() {
   });
 
   dictate(0, 115).catch(ignoreStop);
+
+  // A few times, until someone tries them, the keys show that they can be pressed.
+  if (calm()) return;
+  let nudges = 0;
+  const nudge = window.setInterval(() => {
+    if (turn > 0 || nudges >= 3) clearInterval(nudge);
+    else if (inView && !held && !document.hidden) {
+      nudges++;
+      button.classList.add("nudge");
+      wave.level = 0.45;
+      setTimeout(() => {
+        button.classList.remove("nudge");
+        if (!held) wave.level = 0;
+      }, 260);
+    }
+  }, 8000);
 }

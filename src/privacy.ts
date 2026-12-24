@@ -11,14 +11,14 @@ const modes: Record<
   openai: {
     what: "OpenAI writes it down and cleans it up.",
     price: "Under $1 a month",
-    need: "Typical use, paid straight to OpenAI. It needs an API key, a password for apps that you create on their site. No key? Choose Local.",
+    need: "Typical use, paid straight to OpenAI. You need an API key from their site, which a ChatGPT subscription doesn’t include. No key? Choose Local.",
     out: [true, true],
     alt: "Your audio goes to OpenAI, and clean text comes back.",
   },
   claude: {
     what: "Your voice stays here. Claude only sees the text.",
     price: "Under $1 a month",
-    need: "Typical use, paid straight to Anthropic. It needs an API key, a password for apps that you create on their site. When you pause, Claude may already get what you’ve said. No key? Choose Local.",
+    need: "Typical use, paid straight to Anthropic. You need an API key from their site, which a Claude subscription doesn’t include, and a 670 MB speech model that downloads once. When you pause, Claude may already get what you’ve said.",
     out: [false, true],
     alt: "Audio becomes text on your computer. The text goes to Claude, and clean text comes back.",
   },
@@ -52,7 +52,7 @@ const bars = `<p>${levels.map((l) => `<i style="height:${Math.round(l * 100)}%">
 
 const way = `<svg class="way" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg>`;
 /** One round: you speak, the sentence goes in, and then it comes out clean. */
-const round = 9000;
+const round = 7800;
 const part = (now: number, from: number, to: number) =>
   Math.min(1, Math.max(0, (now - from) / (to - from)));
 const slowly = (t: number) => 1 - (1 - t) ** 3;
@@ -87,7 +87,7 @@ export function privacy() {
   /** The words go one sentence at a time, and slow down in the middle to be read. */
   const lanes = [
     { el: $(".heard > div", map), way: 1, comes: [0.15, 0.28], goes: [0.47, 0.56] },
-    { el: $(".kept > div", map), way: -1, comes: [0.6, 0.71], goes: [0.85, 0.92] },
+    { el: $(".kept > div", map), way: -1, comes: [0.57, 0.68], goes: [0.85, 0.92] },
   ].map((lane) => ({ ...lane, box: lane.el.parentElement ?? map, width: 1, room: 1, scale: 1 }));
   const noise = $$(".heard s", map);
 
@@ -155,6 +155,7 @@ export function privacy() {
   const selector = $(".modes");
   const answer = $(".mode-text");
   let timer = 0;
+  let restart = 0;
   const choose = (next: Mode) => {
     mode = next;
     const { what, price, need, alt, out } = modes[mode];
@@ -192,7 +193,12 @@ export function privacy() {
     }
   };
   radios.forEach((radio, i) => {
-    radio.addEventListener("click", () => choose(radio.dataset.mode as Mode));
+    radio.addEventListener("click", () => {
+      choose(radio.dataset.mode as Mode);
+      // The story starts over, so the choice is seen from the first word.
+      clearTimeout(restart);
+      if (!paused) restart = window.setTimeout(() => (travelled = 0), 350);
+    });
     radio.addEventListener("keydown", (e) => {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!step) return;

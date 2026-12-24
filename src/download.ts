@@ -22,6 +22,8 @@ type Guide = {
   /** And after the command is copied, with what to do then. */
   paste?: string;
   command?: Dialog[];
+  /** What to know when the command is the way in. */
+  commandAside?: string[];
   title: string;
   does: string;
   where: string;
@@ -90,6 +92,9 @@ const guides: Record<System, Guide> = {
     ],
     paste:
       "Now press the Windows key, type <strong>PowerShell</strong>, press Enter and paste it there.",
+    commandAside: [
+      "<strong>Is Smart App Control on?</strong> It blocks every app it doesn’t know, so Voocl can’t run this way either.",
+    ],
     title: "Or use one command, and get updates",
     does: "Windows usually doesn’t warn about this way. Voocl then downloads its own updates and is in your Start menu.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
@@ -100,7 +105,7 @@ const guides: Record<System, Guide> = {
       "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it, however you install it.",
     ],
     later:
-      "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It downloads updates, and <strong>Restart to update</strong> in its tray menu installs them. To remove it, open Settings, Apps.",
+      "<strong>Downloaded the .exe?</strong> It doesn’t update itself. To remove it, quit Voocl and delete the file.<br><strong>Used the command?</strong> It downloads updates, and <strong>Restart to update</strong> in its tray menu installs them. To remove it, open Settings, Apps.<br>Voocl needs Microsoft WebView2, which Windows 11 and up-to-date Windows 10 have.",
     next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
@@ -155,7 +160,7 @@ const guides: Record<System, Guide> = {
     read: "install.sh",
     sum: "shasum -a 256",
     aside: [],
-    later: `${again}<br>After an update, a Mac asks for Accessibility again.`,
+    later: `${again}<br>After an update, macOS asks for Accessibility again.`,
     next: "Next, test your microphone and pick a mode. Voocl then waits in the menu bar, not in the Dock.",
   },
   linux: {
@@ -228,11 +233,12 @@ const appImage: Guide = {
     ...guides.linux.aside,
   ],
   brief: "Right-click it, open <strong>Properties</strong> and allow it to run as a program.",
-  later: "An AppImage updates itself. To remove it, quit Voocl and delete the file.",
+  later:
+    "An AppImage needs FUSE to run, and updates itself. To remove it, quit Voocl and delete the file.",
 };
 
-/** The logo as it is on a dark background. */
-const mark = `<span class="mark"><svg viewBox="0 0 89 74" role="img" aria-label="Voocl’s logo"><path transform="translate(87.5 -12.5) matrix(-1 0 0 1 0 0)" class="quote" d="M54.5 29A16.5 16.5 0 1 1 87.5 29C87.5 44 78.5 59.5 59.4 83.2A4.8 4.8 0 0 1 51.1 78.6C57.6 67.5 63.4 57 65 45.4A16.5 16.5 0 0 1 54.5 29Z"/><path d="M71.5 7L50 65.5" class="cursor"/></svg></span>`;
+/** The icon that the app has, wherever it can be seen. */
+const icon = `<img src="./icon.svg" width="52" height="52" alt="">`;
 
 /** The voice from the top of the page, once more when everything is done. */
 const bars = Array.from({ length: 48 }, (_, i) => {
@@ -281,7 +287,7 @@ export function download() {
     desk.replaceChildren(box);
     if (!d) {
       box.className = "ready";
-      box.innerHTML = `<span class="bars">${bars}</span>${mark}<p>That’s all. Now Voocl would run.</p><small>${guide.next}</small><button type="button">Practice again</button>`;
+      box.innerHTML = `<span class="bars">${bars}</span>${icon}<p>That’s all. Now Voocl would run.</p><small>${guide.next}</small><button type="button">Practice again</button>`;
       const again = $("button", box);
       again.addEventListener("click", () => dialog(0, true));
       if (focus) again.focus({ preventScroll: true });
@@ -298,11 +304,7 @@ export function download() {
       box.setAttribute("aria-labelledby", title.id);
       box.setAttribute("aria-describedby", text.id);
       box.append(title, text, row);
-      if (d.icon)
-        title.insertAdjacentHTML(
-          "beforebegin",
-          `<img src="./icon.svg" width="52" height="52" alt="">`,
-        );
+      if (d.icon) title.insertAdjacentHTML("beforebegin", icon);
       for (const b of d.buttons) {
         const button = document.createElement("button");
         button.type = "button";
@@ -333,7 +335,8 @@ export function download() {
   function choose(next: System, name = systems[next].file, pasted = false) {
     now = next;
     guide = name.endsWith("AppImage") ? appImage : guides[now];
-    if (pasted && guide.command) guide = { ...guide, dialogs: guide.command };
+    if (pasted && guide.command)
+      guide = { ...guide, dialogs: guide.command, aside: guide.commandAside ?? [] };
     desk.dataset.system = now;
     steps.innerHTML = guide.dialogs.map((d) => `<li><span>${d.step}</span></li>`).join("");
     $("#line-text").textContent = guide.where;
@@ -345,7 +348,10 @@ export function download() {
     $("#line-does").textContent = guide.does;
     $("#check").textContent = `${guide.sum} ${name}`;
     $("#aside").innerHTML = guide.aside.map((text) => `<p>${text}</p>`).join("");
-    $("#later").innerHTML = guide.later;
+    $("#later").innerHTML = guide.later
+      .split("<br>")
+      .map((text) => `<p>${text}</p>`)
+      .join("");
     $("#reason").innerHTML = systems[now].reason;
     $("#will").textContent = now === "linux" ? "may" : "will";
     $<HTMLAnchorElement>("#read").href =
@@ -438,4 +444,21 @@ export function download() {
     }, 2000);
   });
   choose(system);
+
+  // Where everything is in one column, what comes first also comes first for the Tab key.
+  const narrow = matchMedia("(max-width: 56.25em)");
+  const attempt = $(".try");
+  const row = $(".hero-row");
+  const practice = $("#practice");
+  const arrange = () => {
+    if (narrow.matches) {
+      row.prepend(attempt);
+      $("#warning-title").after(practice);
+    } else {
+      row.append(attempt);
+      $("#warning").append(practice);
+    }
+  };
+  narrow.addEventListener("change", arrange);
+  arrange();
 }

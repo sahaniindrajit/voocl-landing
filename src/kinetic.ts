@@ -230,7 +230,11 @@ export class Kinetic {
         } else if (before && t < phase.fallen) {
           const order = (cuts.indexOf(id) / cuts.length) * (phase.struck - 0.1);
           const gone = !after && this.handsOver && t >= phase.fall;
-          this.look(el, gone ? 0 : 1 - leave, after ? 0 : between(t, order, order + 0.1));
+          // Only what the first cleanup takes out is struck. A word that another replaces just goes.
+          const struck = after || from > 0 ? 0 : between(t, order, order + 0.1);
+          // One that comes back somewhere else waits until the struck ones have left.
+          const fade = after ? between(t, 0.48, phase.fallen) : leave;
+          this.look(el, gone ? 0 : 1 - fade, struck);
           this.place(el, before, down(before, after ? 0 : 0.3), leave, before.text);
         } else if (after) {
           const order = (b.order.indexOf(id) / b.order.length) * 0.1;

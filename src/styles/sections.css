@@ -138,12 +138,12 @@
 /* What was cut, as the app's history shows it. */
 .cuts {
   position: absolute;
-  bottom: calc(100% + min(1.4vw + 10px, 3.7svh));
+  bottom: calc(100% + min(1.9vw + 9px, 4.2svh));
   left: 0;
   display: flex;
   gap: 1em;
   color: rgb(255 255 255 / 0.76);
-  font: 540 clamp(1.0625rem, 1.5vw, 1.375rem) / 1.3 var(--display);
+  font: 540 clamp(1.0625rem, 1.75vw, 1.875rem) / 1.3 var(--display);
   white-space: nowrap;
 }
 :is(.cuts, .dropped):not(.on) {
@@ -170,6 +170,9 @@
 .lead,
 .download-head p {
   font-size: 1.1875rem;
+}
+.slim {
+  display: none;
 }
 .why {
   margin-top: 14px;
@@ -222,7 +225,7 @@
   height: clamp(96px, 20svh, 230px);
   padding: 16px 20px;
   border-radius: 18px;
-  background: #2d2d2b;
+  background: #363634;
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.16),
     0 8px #0a0a09;
@@ -230,10 +233,17 @@
   transition:
     transform 0.12s,
     box-shadow 0.12s,
-    background 0.12s;
+    background 0.12s,
+    color 0.12s;
 }
 #hold:hover kbd {
-  background: #383836;
+  background: #454542;
+}
+#hold.nudge kbd {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.3),
+    0 4px #0a0a09;
 }
 #hold.down kbd,
 #hold kbd.lit {
@@ -345,8 +355,7 @@
 }
 .dropped span {
   color: var(--accent);
-  font: 640 1.0625rem/1.3 var(--text);
-  letter-spacing: 0;
+  font: 640 clamp(1.0625rem, 1.95vw, 2.25rem) / 1.3 var(--display);
   white-space: nowrap;
 }
 .styles {
@@ -364,6 +373,11 @@
   gap: 4px 12px;
   padding: 14px 0;
   text-align: left;
+  border-top: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.styles button[aria-pressed="true"] {
+  border-color: var(--on-light);
 }
 .styles button::before {
   content: "";
@@ -447,7 +461,7 @@
 }
 .said {
   margin-top: 12px;
-  font: 600 clamp(1.5rem, min(2.65vw, 4.5vh), 2.875rem) / 1.14 var(--display);
+  font: 600 clamp(1.5rem, min(3.15vw, 5.2vh), 3.5rem) / 1.1 var(--display);
   letter-spacing: -0.02em;
   text-wrap: pretty;
 }
@@ -579,6 +593,7 @@
   background: white;
 }
 #dock img {
+  flex: none;
   width: 2.25rem;
   height: 2.25rem;
   padding: 0.44rem;
@@ -768,7 +783,7 @@ html:not(.js) .compare :is(.grip, input) {
   --pad: 32px;
   --speech: calc(50% + (var(--gap) + var(--tile)) / 2);
   --lean: calc(var(--high) * 0.182);
-  --at: 68%;
+  --at: 67%;
   position: relative;
   height: var(--high);
   border-radius: 24px;
@@ -798,16 +813,16 @@ html:not(.js) .compare :is(.grip, input) {
   position: absolute;
   left: var(--at);
   top: -5%;
-  width: 7px;
+  width: 10px;
   height: 110%;
   background: var(--mint);
   transform: translateX(-50%) rotate(20deg);
   /* Open where the words pass, or it would strike them out. */
   mask: linear-gradient(
-    #000 calc(40.9% - 1.3rem),
-    transparent 0 calc(40.9% + 1.3rem),
-    #000 0 calc(73.6% - 1.3rem),
-    transparent 0 calc(73.6% + 1.3rem),
+    #000 calc(40.3% - 1.3rem),
+    transparent 0 calc(40.3% + 1.3rem),
+    #000 0 calc(75.2% - 1.3rem),
+    transparent 0 calc(75.2% + 1.3rem),
     #000 0
   );
 }
@@ -816,8 +831,8 @@ html:not(.js) .compare :is(.grip, input) {
   position: absolute;
   top: 18px;
   left: var(--pad);
-  font: 640 1.375rem/1.2 var(--display);
-  letter-spacing: -0.015em;
+  font: 640 max(1.375rem, 1.75vw) / 1.2 var(--display);
+  letter-spacing: -0.02em;
 }
 .world {
   left: auto;
@@ -879,7 +894,7 @@ html:not(.js) .compare :is(.grip, input) {
   align-items: center;
   height: 100%;
   gap: 0.28em;
-  font: 600 clamp(1.1875rem, 1.75vw, 1.875rem) / 1 var(--display);
+  font: 600 clamp(1.1875rem, 1.95vw, 2.25rem) / 1 var(--display);
   letter-spacing: -0.018em;
   white-space: nowrap;
 }
@@ -1204,7 +1219,7 @@ html:not(.js) .compare :is(.grip, input) {
 /* "pinned" is set while everything fits the window (compare.ts). */
 @supports (animation-timeline: view()) {
   .pinned .app {
-    height: 210vh;
+    height: 195vh;
     view-timeline: --app block;
   }
   .pinned .app-pin {
@@ -1233,7 +1248,7 @@ html:not(.js) .compare :is(.grip, input) {
   .pinned[data-system="macos"] .app-text > p {
     animation: aside linear both;
     animation-timeline: --app;
-    animation-range: contain 8% contain 66%;
+    animation-range: contain 6% contain 74%;
   }
   @keyframes aside {
     20%,
@@ -1247,7 +1262,7 @@ html:not(.js) .compare :is(.grip, input) {
     height: 100%;
     animation: away ease-in both;
     animation-timeline: --app;
-    animation-range: contain 8% contain 58%;
+    animation-range: contain 6% contain 64%;
   }
   @keyframes away {
     60% {
@@ -1272,7 +1287,7 @@ html:not(.js) .compare :is(.grip, input) {
     pointer-events: none;
     animation: darken linear both;
     animation-timeline: --app;
-    animation-range: contain 48% contain 56%;
+    animation-range: contain 52% contain 61%;
   }
   @keyframes darken {
     from {
@@ -1282,7 +1297,7 @@ html:not(.js) .compare :is(.grip, input) {
   .pinned .tray-voocl {
     animation: arrived linear both;
     animation-timeline: --app;
-    animation-range: contain 55% contain 69%;
+    animation-range: contain 61% contain 77%;
   }
   @keyframes arrived {
     40% {
@@ -1295,7 +1310,7 @@ html:not(.js) .compare :is(.grip, input) {
   .pinned .app dl div:not(:first-child) dd {
     animation: remain linear both;
     animation-timeline: --app;
-    animation-range: contain 54% contain 67%;
+    animation-range: contain 62% contain 78%;
   }
   /* What's left of the height is around them, and never one empty band. */
   .pinned .spare-box {
@@ -1308,7 +1323,7 @@ html:not(.js) .compare :is(.grip, input) {
     grid-area: 2 / 1;
     padding-top: clamp(12px, 2vh, 24px);
     border-top: 1px solid var(--rule);
-    animation-range: contain 26% contain 42%;
+    animation-range: contain 24% contain 40%;
   }
   @keyframes remain {
     from {
@@ -1342,7 +1357,7 @@ html:not(.js) .compare :is(.grip, input) {
     /* It's cut in along the slant, while the window goes. */
     animation: cut-in linear both;
     animation-timeline: --app;
-    animation-range: contain 31% contain 62%;
+    animation-range: contain 26% contain 70%;
   }
   @keyframes cut-in {
     from {
@@ -1998,11 +2013,11 @@ summary::-webkit-details-marker {
 /* The slanted cursor lies down when there's more to read. */
 summary::before {
   content: "";
-  width: 4px;
+  width: 3px;
   height: 18px;
   margin-left: 6px;
   border-radius: 2px;
-  background: var(--mint-on-light);
+  background: var(--ink);
   transform: rotate(20deg);
   transition: transform 0.35s var(--out);
 }
@@ -2059,7 +2074,7 @@ details p + p {
   margin-top: 10px;
 }
 #later {
-  display: grid;
+  margin-top: 10px;
 }
 #wrong {
   position: absolute;
@@ -2272,7 +2287,6 @@ footer {
     gap: 26px;
   }
   .try {
-    order: -1;
     justify-items: stretch;
   }
   .try p {
@@ -2412,14 +2426,7 @@ footer {
   .warning-text {
     display: contents;
   }
-  .practice {
-    order: 1;
-  }
-  .warning-text > p {
-    order: 2;
-  }
   .line {
-    order: 3;
     margin-top: 0;
   }
   .mode-text {
@@ -2651,6 +2658,9 @@ footer {
   .wide {
     display: none;
   }
+  .slim {
+    display: inline;
+  }
   .node > i {
     border-radius: 14px;
     font-size: 1.125rem;
@@ -2844,6 +2854,9 @@ footer {
   .wide {
     display: none;
   }
+  .slim {
+    display: inline;
+  }
   .actions {
     margin-top: 12px;
     gap: 4px 16px;
@@ -2982,7 +2995,7 @@ footer {
   .tray .cursor {
     stroke: CanvasText;
   }
-  .systems .icon,
+  .systems article > .icon,
   .systems:not(.waiting) .own > .icon {
     color: CanvasText;
   }
@@ -3046,5 +3059,33 @@ footer {
   }
   .map[data-mode="openai"] .world {
     top: calc(var(--row) + 0.3rem);
+  }
+}
+/* A narrow line keeps its count apart from the words. */
+@media (max-width: 22.5em) {
+  .dropped span {
+    flex-basis: 100%;
+  }
+}
+/* Large text on a small screen: one thing below the other. */
+@media (max-width: 21em) {
+  .command:not(.nojs) {
+    flex-direction: column;
+  }
+  .command:not(.nojs) code {
+    flex: none;
+    border-radius: 14px 14px 0 0;
+  }
+  .command button {
+    min-height: 3rem;
+    border-radius: 0 0 14px 14px;
+  }
+  #dock {
+    flex-wrap: wrap;
+  }
+}
+@media (forced-colors: active) and (max-width: 37.5em) {
+  #hold #hero-pill {
+    display: none;
   }
 }

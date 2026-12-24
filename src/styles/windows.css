@@ -536,6 +536,18 @@
   outline: 2px solid white;
   outline-offset: -2px;
 }
+/* An ordinary window is no warning, so it doesn't look like one. */
+.desk[data-system="windows"] :is(.settings, .terminal) {
+  border-radius: 10px;
+  background: #f6f6f5;
+  color: var(--ink);
+  --focus: var(--accent);
+}
+.desk[data-system="windows"] :is(.settings, .terminal) .go:not(.link) {
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+}
 .desk[data-system="macos"] {
   min-height: 26rem;
 }
@@ -577,21 +589,15 @@
   --focus: var(--on-light);
   animation: pop 0.35s var(--out);
 }
-.mark {
-  display: grid;
-  place-items: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 23%;
-  background: var(--night);
-  box-shadow: 0 12px 34px rgb(0 0 0 / 0.25);
-}
-.mark svg {
-  width: 58px;
+.ready img {
+  width: 84px;
+  height: 84px;
 }
 .ready p {
   font: 640 1.75rem/1 var(--display);
   letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
 }
 .ready small {
   max-width: 24em;
@@ -617,14 +623,18 @@
   /* Beside the words, never through them. */
   mask: linear-gradient(
     90deg,
-    #000 calc(50% - 250px),
-    transparent calc(50% - 200px) calc(50% + 200px),
-    #000 calc(50% + 250px)
+    #000 calc(50% - 280px),
+    transparent calc(50% - 225px) calc(50% + 225px),
+    #000 calc(50% + 280px)
   );
 }
 @container (max-width: 30rem) {
+  /* Below the button, where there's no room beside the words. */
   .bars {
-    opacity: 0.25;
+    position: relative;
+    order: 1;
+    width: 100%;
+    height: 40px;
     mask: none;
   }
 }
@@ -726,7 +736,7 @@
   }
 }
 @media (max-width: 26.25em) {
-  .msgs p:nth-child(-n + 3) {
+  .msgs p:nth-child(-n + 5) {
     display: none;
   }
 }

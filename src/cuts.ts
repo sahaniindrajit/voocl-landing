@@ -65,13 +65,13 @@ export function keep(
           ]
         : [
             { transform: start, opacity: through ? 0 : 0.72 },
-            { opacity: 0, offset: through ? 0.6 : 0.2 },
-            { opacity: 0, offset: 0.6 },
+            { opacity: 0, offset: through ? 0.86 : 0.2 },
+            { opacity: 0, offset: through ? 0.86 : 0.6 },
             { transform: "none", opacity: 1 },
           ],
       {
         duration: 560,
-        delay: through ? i * 40 : 0,
+        delay: through ? i * 70 : 0,
         easing: "cubic-bezier(0.3, 0, 0.1, 1)",
         fill: "backwards",
       },

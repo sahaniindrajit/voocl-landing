@@ -121,7 +121,12 @@ export function styles() {
   const room = () => section.offsetHeight - innerHeight;
   const pinned = () =>
     !calm() && !section.classList.contains("loose") && room() > innerHeight * 0.4;
+  // Someone who stops at the sentence sees it cleaned up without scrolling on.
+  let early = false;
+  let raw = false;
+  let waits = 0;
   const onScroll = () => {
+    clearTimeout(waits);
     if (!pinned()) {
       // Without room to scroll through, it cleans itself up once it's in view.
       const { top } = $(".clean-grid", section).getBoundingClientRect();
@@ -130,13 +135,21 @@ export function styles() {
     }
     const part = -section.getBoundingClientRect().top / room();
     if (part > 1 + innerHeight / room() && at !== 2) at = 2; // it has left, so nobody is watching
-    go(part < 0.14 ? 0 : part < 0.56 ? 1 : 2);
+    if (part < -0.3 || part >= 0.14) early = raw = false;
+    if (part > -0.02 && part < 0.14 && !early && !raw)
+      waits = window.setTimeout(() => {
+        early = true;
+        go(1);
+      }, 900);
+    go(part < 0.14 ? (early ? 1 : 0) : part < 0.56 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
 
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
+      raw = i === 0;
+      early = false;
       if (pinned()) {
         const part = [0.04, 0.35, 0.85][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });

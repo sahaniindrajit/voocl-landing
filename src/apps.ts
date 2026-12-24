@@ -49,6 +49,8 @@ const scenes: Scene[] = [
       <aside><h5>Northside</h5><p>general</p><p class="on">launch</p><p>design</p><p>support</p><p>random</p></aside>
       <div><header># launch</header>
         <div class="msgs">
+          ${message("Priya", "#7a4fb5", "4:52", "Release notes are ready for a last look.")}
+          ${message("Tom", "#b0475f", "5:10", "Looks good to me.")}
           <p class="day"><small>Today</small></p>
           ${message("Tom", "#b0475f", "9:32", "Good morning! What’s left for the launch?")}
           ${message("Priya", "#7a4fb5", "9:41", "The new build is up. It’s so much faster now.")}
