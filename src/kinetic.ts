@@ -83,6 +83,11 @@ export class Kinetic {
   private words = new Map<string, HTMLSpanElement>();
   /** For each change, the words that would run into another one on their way. */
   private readonly crossing = new Map<string, Set<string>>();
+  /** For each change, when the way is clear for a word that arrives. */
+  private readonly clearing = new Map<string, Map<string, number>>();
+  /** What can be read right now, for the caret to take back. */
+  private seen = { state: 0, words: 0 };
+  private measured = "";
   private readonly ghost = document.createElement("div");
   private readonly caret = document.createElement("i");
   private last: (() => void) | undefined;
@@ -103,6 +108,12 @@ export class Kinetic {
       this.measure();
       this.last?.();
     }).observe(stage);
+    // Someone may give their text more space, which moves every word.
+    new ResizeObserver(() => {
+      if (this.measured === this.size()) return;
+      this.measure();
+      this.last?.();
+    }).observe(this.ghost);
   }
 
   load(states: State[]) {
@@ -132,6 +143,7 @@ export class Kinetic {
 
   /** Shows the first words of a state, as they're said. The last one can be on its way in. */
   say(state: number, words: number) {
+    this.seen = { state, words };
     this.last = () => {
       const layout = this.layouts[state];
       if (!layout) return;
@@ -149,13 +161,30 @@ export class Kinetic {
     this.last();
   }
 
+  /** The caret runs back over the text and takes it along. */
+  erase(t: number) {
+    const { state, words } = this.seen;
+    const layout = this.layouts[state];
+    if (!layout) return;
+    const left = Math.min(words, layout.order.length) * (1 - t);
+    layout.order.forEach((id, i) => {
+      const el = this.words.get(id);
+      if (el) el.style.opacity = String(clamp(left - i));
+    });
+    const on = layout.boxes.get(layout.order[Math.max(0, Math.ceil(left) - 1)] ?? "");
+    if (on) this.placeCaret({ ...on, right: mix(on.x, on.right, left < 1 ? left : left % 1 || 1) });
+  }
+
   /** Shows a moment, from 0 to 1, of one state becoming another. */
   morph(from: number, to: number, t: number) {
+    const state = t < 0.5 ? from : to;
+    this.seen = { state, words: this.count(state) };
     this.last = () => {
       const a = this.layouts[from];
       const b = this.layouts[to];
       if (!a || !b) return;
       const fades = this.crossings(from, to, a, b);
+      const clear = this.clearings(from, to, a, b, fades);
       const cuts = a.order.filter((id) => !b.boxes.has(id));
       const slide = easeInOut(between(t, phase.slide, phase.slid));
       const leave = between(t, phase.fall, phase.fallen);
@@ -174,7 +203,8 @@ export class Kinetic {
           this.place(el, before, down(before, after ? 0 : 0.3), leave, before.text);
         } else if (after) {
           const order = (b.order.indexOf(id) / b.order.length) * 0.1;
-          const come = between(t, phase.arrive + order, phase.arrive + order + 0.14);
+          const start = Math.max(phase.arrive + order, clear.get(id) ?? 0);
+          const come = between(t, start, start + 0.14);
           this.look(el, come);
           this.place(el, down(after, 0.18), after, easeOut(come), after.text);
         } else {
@@ -233,13 +263,63 @@ export class Kinetic {
     return fades;
   }
 
+  /** A word that arrives waits until the ones that slide past have left its place. */
+  private clearings(from: number, to: number, a: Layout, b: Layout, fades: Set<string>) {
+    const key = `${from}-${to}`;
+    const known = this.clearing.get(key);
+    if (known) return known;
+    const clear = new Map<string, number>();
+    const stays = (id: string) => a.boxes.has(id) && !fades.has(id);
+    const sliding = b.order.filter(stays);
+    for (const id of b.order) {
+      const place = b.boxes.get(id);
+      if (!place || stays(id)) continue;
+      for (let t = phase.slid; t >= phase.arrive; t -= 0.01) {
+        const slide = easeInOut(between(t, phase.slide, phase.slid));
+        const taken = sliding.some((other) => {
+          const [p, q] = [a.boxes.get(other), b.boxes.get(other)];
+          if (!p || !q) return false;
+          const room = place.size * 0.08;
+          return (
+            Math.abs(mix(p.y, q.y, slide) - place.y) < place.size * 0.7 &&
+            mix(p.x, q.x, slide) < place.right + room &&
+            mix(p.right, q.right, slide) > place.x - room
+          );
+        });
+        if (!taken) continue;
+        clear.set(id, Math.min(0.85, t + 0.01));
+        break;
+      }
+    }
+    this.clearing.set(key, clear);
+    return clear;
+  }
+
+  /** Two pairs of letters nearly touch in this font, which shows at the size of a headline. */
+  private write(el: HTMLElement, text: string) {
+    if (el.dataset.text === text) return;
+    el.dataset.text = text;
+    el.replaceChildren(
+      ...text.split(/(?<=t)(?=y)|(?<=y)(?=p)/).map((part, i, all) => {
+        if (i === all.length - 1) return part;
+        const span = document.createElement("span");
+        const last = part.slice(-1);
+        span.textContent = last;
+        span.style.letterSpacing = last === "t" ? "0.012em" : "0.004em";
+        const rest = document.createDocumentFragment();
+        rest.append(part.slice(0, -1), span);
+        return rest;
+      }),
+    );
+  }
+
   private look(el: HTMLElement, opacity: number, struck = 0) {
     el.style.opacity = String(opacity);
     el.style.setProperty("--struck", String(struck));
   }
 
   private place(el: HTMLElement, a: Box, b: Box, t: number, text: string) {
-    if (el.textContent !== text) el.textContent = text;
+    this.write(el, text);
     const scale = mix(a.size, b.size, t) / this.base;
     el.style.transform = `translate(${mix(a.x, b.x, t)}px, ${mix(a.y, b.y, t)}px) scale(${scale})`;
   }
@@ -258,9 +338,15 @@ export class Kinetic {
     const height = this.stage.clientHeight;
     if (width === 0 || height === 0) return;
     this.crossing.clear();
+    this.clearing.clear();
     this.layouts = this.states.map((state) => this.layout(state, width, height));
     this.base = Math.max(...this.layouts.map((l) => l.last.size), 1);
     this.stage.style.setProperty("--base", `${this.base}px`);
+    this.measured = this.size();
+  }
+
+  private size() {
+    return `${this.ghost.offsetWidth} ${this.ghost.offsetHeight} ${(this.ghost.lastElementChild as HTMLElement | null)?.offsetLeft}`;
   }
 
   private layout(state: State, width: number, height: number): Layout {
@@ -275,7 +361,7 @@ export class Kinetic {
         continue;
       }
       const span = document.createElement("span");
-      span.textContent = word.text;
+      this.write(span, word.text);
       spans.set(word.id, span);
       words.push(word);
       this.ghost.append(span, " ");

@@ -1,6 +1,7 @@
 import { cutAt, Kinetic, sentence, type State } from "./kinetic";
 import { Pill } from "./pill";
 import { handheld, system, systems, file } from "./platform";
+import { shares } from "./share";
 import { $, $$, calm, ignoreStop, sleep, tween, watch } from "./util";
 import { Wave } from "./wave";
 
@@ -38,24 +39,18 @@ export function hero() {
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
     $("#why span").textContent = "For your computer. It isn’t signed, so expect a warning.";
-    get.addEventListener("click", (e) => {
-      e.preventDefault();
-      const url = location.href.split("#")[0] ?? "";
-      const copy = () =>
-        navigator.clipboard.writeText(url).then(
-          () => ($("span", get).textContent = "Link copied"),
-          () => ($("#why span").textContent = `Open this on your computer: ${url}`),
-        );
-      if (navigator.share) navigator.share({ title: "Voocl", url }).catch(() => undefined);
-      else void copy();
-    });
+    shares(get, $("#why span"));
   } else {
     const { name, warns } = systems[system];
     get.href = file(systems[system].file);
     get.dataset.start = system;
-    $("span", get).textContent = `Download for ${name}`;
+    // Which package is right depends on the Linux, so the button says which one it is.
+    const linux = system === "linux";
+    $("span", get).textContent = linux ? "Download .deb" : `Download for ${name}`;
     const rest = Object.entries(systems).filter(([id]) => id !== system);
-    others.textContent = `Also for ${rest.map(([, s]) => s.name).join(" and ")}`;
+    others.textContent = linux
+      ? ".rpm, AppImage and other systems"
+      : `Also for ${rest.map(([, s]) => s.name).join(" and ")}`;
     $("#why span").textContent = warns;
   }
 
@@ -72,6 +67,11 @@ export function hero() {
     const phrase = phrases[index] ?? phrases[0];
     if (!phrase) return;
     stage.style.opacity = "1";
+    if (index > 0 && !calm()) {
+      pill.show("listening");
+      kinetic.busy(true);
+      await tween(220, (t) => kinetic.erase(t), signal);
+    }
     kinetic.load(phrase);
     if (calm()) {
       // Without motion: what you said while you hold, the clean text when you let go.

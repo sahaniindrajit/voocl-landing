@@ -5,7 +5,7 @@ import code from "./assets/apps/vscode.svg";
 import whatsapp from "./assets/apps/whatsapp.svg";
 import { Pill } from "./pill";
 import { system } from "./platform";
-import { $, calm, ignoreStop, sleep, tween, watch } from "./util";
+import { $, $$, calm, ignoreStop, sleep, tween, watch } from "./util";
 
 type Scene = {
   name: string;
@@ -121,6 +121,7 @@ export function apps() {
   const pill = new Pill($("#app-pill"));
   const dock = $("#dock");
   const pause = $("#pause");
+  const stage = $(".stage");
   const now = $(".apps-now");
   const keys = $("#app-keys");
   const said = $("#app-said");
@@ -182,13 +183,13 @@ export function apps() {
     if (!scene) return;
     const count = words(scene).length;
     const out = $("[data-out]", view);
-    const speaking = Math.max(1300, count * 200);
+    const speaking = Math.max(1000, count * 130);
     view.classList.add("before");
     said.classList.remove("cut");
     out.textContent = out.dataset.before ?? "";
     out.classList.toggle("selected", !!out.dataset.before);
     say(0);
-    dock.style.setProperty("--time", `${speaking + 4300}ms`);
+    dock.style.setProperty("--time", `${speaking + 3900}ms`);
     buttons[index]?.classList.add("running");
     await sleep(450, signal);
     keys.classList.add("down");
@@ -219,10 +220,12 @@ export function apps() {
     }
     await sleep(700, signal);
     pill.show("idle");
-    await sleep(1400, signal);
+    await sleep(1000, signal);
   }
 
   const rest = () => {
+    stage.classList.remove("changing");
+    for (const old of $$(".old", stage)) old.remove();
     keys.classList.remove("down");
     view.classList.remove("before", "after", "sending", "sent");
     for (const b of buttons) b.classList.remove("running");
@@ -239,19 +242,36 @@ export function apps() {
 
   /** The windows change places. */
   async function swap(i: number, signal: AbortSignal) {
-    for (const el of [view, now]) el.classList.add("leaving");
-    await sleep(200, signal);
+    // The next one comes in along the slant, over a copy of the last.
+    const old = view.cloneNode(true) as HTMLElement;
     rest();
-    set(i);
+    old.removeAttribute("id");
+    old.classList.add("old");
+    stage.prepend(old);
+    now.classList.add("leaving");
+    const scene = scenes[i];
+    if (scene) view.innerHTML = scene.view;
+    const before = $("[data-out]", view);
+    before.textContent = before.dataset.before ?? "";
     view.classList.add("before");
-    for (const el of [view, now]) el.classList.remove("leaving");
+    stage.classList.add("changing");
+    await sleep(200, signal);
+    set(i);
+    $("[data-out]", view).textContent = before.textContent;
+    view.classList.add("before");
+    said.classList.remove("cut");
+    say(0);
+    now.classList.remove("leaving");
+    await sleep(420, signal);
+    old.remove();
+    stage.classList.remove("changing");
   }
 
   function open(i: number) {
     run.abort();
     run = new AbortController();
     const { signal } = run;
-    for (const el of [view, now]) el.classList.remove("leaving");
+    now.classList.remove("leaving");
     if (!visible || calm()) {
       rest();
       set(i);
@@ -264,7 +284,8 @@ export function apps() {
 
   function setPlaying(on: boolean) {
     playing = on;
-    pause.textContent = on ? "Pause" : "Play all";
+    pause.setAttribute("aria-label", on ? "Pause" : "Play all apps");
+    $("use", pause).setAttribute("href", on ? "#pause-icon" : "#play-icon");
   }
   pause.addEventListener("click", () => {
     setPlaying(!playing);
@@ -280,7 +301,7 @@ export function apps() {
   setPlaying(playing);
   set(0);
   watch(
-    $(".stage"),
+    stage,
     (seen) => {
       if (seen === visible) return;
       visible = seen;

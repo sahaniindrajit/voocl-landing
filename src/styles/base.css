@@ -230,7 +230,7 @@ html:not(.js) .script,
 }
 .ghost,
 .word {
-  letter-spacing: -0.018em;
+  letter-spacing: -0.012em;
 }
 .word,
 .caret {

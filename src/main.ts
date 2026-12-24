@@ -28,13 +28,27 @@ if (!calm()) {
 // The bar leaves with the headline, and comes back when the reader turns around.
 const top = $(".top");
 let last = scrollY;
+// A link or the Tab key can scroll up too, and then the bar would cover what they lead to.
+let led = false;
+const lead = (e: Event) => {
+  if (top.classList.contains("away") && !top.contains(e.target as Node))
+    top.classList.remove("back");
+  led = true;
+};
+addEventListener("focusin", lead);
+addEventListener("click", (e) => (e.target as Element).closest('a[href^="#"]') && lead(e));
+for (const own of ["wheel", "touchmove"])
+  addEventListener(own, () => (led = false), { passive: true });
+addEventListener("keydown", (e) => {
+  if (/Arrow|Page|Home|End/.test(e.key)) led = false;
+});
 addEventListener(
   "scroll",
   () => {
     const past = scrollY > (top.classList.contains("away") ? 4 : innerHeight);
     if (Math.abs(scrollY - last) < 6 && past) return;
     top.classList.toggle("away", past);
-    top.classList.toggle("back", past && scrollY < last);
+    top.classList.toggle("back", past && scrollY < last && !led);
     // Only once it's out of sight, or it would be seen leaving.
     requestAnimationFrame(() => top.classList.toggle("moves", past));
     last = scrollY;
@@ -46,7 +60,7 @@ const lean = new ResizeObserver((entries) => {
   for (const { target } of entries)
     (target as HTMLElement).style.setProperty("--lean", `${target.clientHeight * 0.368}px`);
 });
-for (const section of $$(".join > section")) lean.observe(section);
+for (const section of $$(".join > *")) lean.observe(section);
 
 // The moving text is measured, so it needs its font.
 void document.fonts.load('640 100px "Funnel Display Variable"').finally(() => {

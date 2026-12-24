@@ -14,6 +14,8 @@ export class Wave {
   private pointer = -1000;
   private visible = false;
   private shown = 0;
+  /** How much it moves without a voice. It goes to nothing before the wave stops. */
+  private swell = 1;
   private running = false;
   /** When it was last used. Left alone, the wave comes to rest. */
   private stirred = performance.now();
@@ -63,7 +65,9 @@ export class Wave {
 
   private readonly tick = (now: number) => {
     if (this.level > 0) this.stirred = now;
-    if (now - this.stirred > 4500) this.running = false;
+    const idle = now - this.stirred;
+    this.swell += ((idle > 3000 ? 0 : 1) - this.swell) * 0.05;
+    if (idle > 5000) this.running = false;
     if (!this.running) return;
     this.draw(now);
     requestAnimationFrame(this.tick);
@@ -93,7 +97,9 @@ export class Wave {
       const near = Math.exp(-(((x - this.pointer) / 90) ** 2)) * 0.42;
       const rest =
         0.07 +
-        0.3 * Math.max(0, Math.sin(i * 0.11 - time * 0.9) * Math.sin(i * 0.037 + time * 0.4));
+        0.3 *
+          this.swell *
+          Math.max(0, Math.sin(i * 0.11 - time * 0.9) * Math.sin(i * 0.037 + time * 0.4));
       const target = Math.max(
         rest,
         voice * this.shown,

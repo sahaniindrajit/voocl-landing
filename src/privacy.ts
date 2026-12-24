@@ -48,10 +48,12 @@ export function privacy() {
   map.setAttribute("role", "img");
   map.innerHTML = `
     <div class="home"></div><div class="edge"></div>
+    <i class="band"></i><i class="band"></i>
     <span class="here">Your computer</span><span class="world">The internet</span>
     <div class="lane voice-lane"><div>${bars.repeat(9)}</div></div>
     <div class="lane heard"><div>${group(heard).repeat(5)}</div></div>
     <div class="lane kept"><div>${group(kept).repeat(9)}</div></div>
+    <p class="typed">Running late. Start without me.</p>
     <div class="node" data-node="mic"><i><svg class="icon"><use href="#mic"/></svg></i><span>You</span></div>
     <div class="node" data-node="write"><i></i><span>Speech to text</span></div>
     <div class="node" data-node="tidy"><i></i><span>Cleanup</span></div>
@@ -113,7 +115,8 @@ export function privacy() {
   pause.hidden = calm();
   pause.addEventListener("click", () => {
     paused = !paused;
-    pause.textContent = paused ? "Play" : "Pause";
+    pause.setAttribute("aria-label", paused ? "Play" : "Pause");
+    $("use", pause).setAttribute("href", paused ? "#play-icon" : "#pause-icon");
   });
 
   const radios = $$("[data-mode]");

@@ -1,4 +1,5 @@
 import { handheld, system, systems, type System } from "./platform";
+import { shares } from "./share";
 import { $, $$, calm, watch } from "./util";
 
 type Choice = { label: string; go?: boolean; link?: boolean };
@@ -56,14 +57,14 @@ const guides: Record<System, Guide> = {
     ],
     brief:
       "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
-    title: "Or install it with one command",
-    does: "Windows usually doesn’t warn about this way. It also puts Voocl in the Start menu and keeps it up to date.",
+    title: "Or use one command, and get updates",
+    does: "Windows usually doesn’t warn about this way. Voocl then updates itself and is in your Start menu.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
     line: `irm ${script}.ps1 | iex`,
     read: "install.ps1",
     sum: "Get-FileHash",
     aside:
-      "No <strong>Run anyway</strong>? Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
+      "This copy doesn’t update itself, but the one from the command does. No <strong>Run anyway</strong>? Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
     next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
@@ -123,6 +124,13 @@ const guides: Record<System, Guide> = {
         text: "Authentication is required to install software.",
         buttons: [{ label: "Cancel" }, { label: "Authenticate", go: true }],
       },
+      {
+        step: "Open <strong>Voocl</strong> from your apps.",
+        icon: true,
+        title: "Voocl",
+        text: "Installed",
+        buttons: [{ label: "Open", go: true }],
+      },
     ],
     brief: "Your software center may call it potentially unsafe. Click <strong>Install</strong>.",
     title: "Or install it with one command",
@@ -131,6 +139,8 @@ const guides: Record<System, Guide> = {
     line: shell,
     read: "install.sh",
     sum: "sha256sum",
+    aside:
+      "On Wayland, your desktop asks you to confirm the shortcut, with Alt+Shift+D suggested, and to allow pasting. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu has.",
     next: "Next, test your microphone and pick a mode. Voocl then waits in the tray.",
   },
 };
@@ -163,7 +173,16 @@ export function download() {
     const own = $(`.systems [data-system="${system}"]`);
     own.classList.add("own");
     own.parentElement?.prepend(own);
+    $("#app-where").textContent = systems[system].tray;
+    $("#app-size").textContent = systems[system].size;
+  } else {
+    // The files are for a computer, so on a phone the way there comes first.
+    document.documentElement.classList.add("handheld");
+    const send = $("#send-page");
+    send.hidden = false;
+    shares(send, $(".download-head p"));
   }
+  if (innerWidth > 1023) $<HTMLDetailsElement>(".line details").open = true;
 
   const desk = $("#desk");
   const wrong = $("#wrong");
@@ -193,6 +212,11 @@ export function download() {
       const row = document.createElement("div");
       title.textContent = d.title;
       text.textContent = d.text;
+      title.id = "dialog-title";
+      text.id = "dialog-text";
+      box.role = "group";
+      box.setAttribute("aria-labelledby", title.id);
+      box.setAttribute("aria-describedby", text.id);
       box.append(title, text, row);
       if (d.icon)
         title.insertAdjacentHTML(

@@ -5,6 +5,17 @@ export function compare() {
   const box = $("#compare");
   const range = $<HTMLInputElement>("input", box);
   const rest = Number(range.value);
+  // The window leaves for Voocl's icon, wherever the system keeps it.
+  const tray = $(".tray");
+  const aim = () => {
+    const [icon, around] = [$(".tray-voocl", tray), tray].map((el) => el.getBoundingClientRect());
+    if (!icon?.width || !around) return;
+    const x = tray.offsetLeft + icon.x + icon.width / 2 - around.x - box.offsetLeft;
+    const y = tray.offsetTop + tray.offsetHeight / 2 - box.offsetTop;
+    box.style.transformOrigin = `${x}px ${y}px`;
+  };
+  new ResizeObserver(aim).observe(box);
+
   let at = rest;
   let moving = new AbortController();
   const show = (value: number) => {

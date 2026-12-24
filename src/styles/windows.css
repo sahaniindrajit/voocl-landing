@@ -9,9 +9,6 @@
   box-shadow: 0 30px 70px rgb(6 60 42 / 0.28);
   font-size: 1.1875rem;
   line-height: 1.45;
-  transition:
-    opacity 0.2s,
-    transform 0.3s var(--out);
 }
 .window h5 {
   margin: 0 0 8px;
@@ -359,6 +356,7 @@
 
 /* The practice desk. Each system has its own kind of dialog. */
 .desk {
+  container-type: inline-size;
   display: grid;
   place-items: center;
   min-height: clamp(330px, 46vh, 480px);
@@ -369,7 +367,7 @@
 .dialog {
   display: grid;
   gap: 14px;
-  width: min(100%, 440px);
+  width: min(100%, max(440px, 60cqw));
   padding: 26px;
   border-radius: 14px;
   background: white;
@@ -442,7 +440,7 @@
   background: none;
 }
 .desk[data-system="macos"] .dialog {
-  width: min(100%, 350px);
+  width: min(100%, max(350px, 46cqw));
   border-radius: 22px;
   background: #f4f4f5;
 }
@@ -499,7 +497,7 @@
   background: #e4e9e5;
 }
 .desk[data-system="macos"] .settings {
-  width: min(100%, 440px);
+  width: min(100%, max(440px, 60cqw));
 }
 .desk[data-system="macos"] .settings button {
   flex: none;
@@ -560,7 +558,7 @@
   }
 }
 @media (max-width: 420px) {
-  .msgs p:nth-child(-n + 2) {
+  .msgs p:nth-child(-n + 3) {
     display: none;
   }
 }

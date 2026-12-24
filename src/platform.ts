@@ -3,20 +3,29 @@ export type System = "windows" | "macos" | "linux";
 const releases = "https://github.com/sahaniindrajit/voocl/releases/latest/download/";
 export const file = (name: string) => releases + name;
 
-export const systems: Record<System, { name: string; file: string; warns: string }> = {
+export const systems: Record<
+  System,
+  { name: string; file: string; size: string; warns: string; tray: string }
+> = {
   windows: {
     name: "Windows",
     file: "voocl-windows-amd64.exe",
+    size: "18 MB",
+    tray: "in the tray",
     warns: "It isn’t signed, so Windows will warn you.",
   },
   macos: {
     name: "macOS",
     file: "voocl-macos.zip",
+    size: "15 MB",
+    tray: "in the menu bar",
     warns: "It isn’t signed, so macOS will block it once.",
   },
   linux: {
     name: "Linux",
     file: "voocl-linux-amd64.deb",
+    size: "8 MB",
+    tray: "in the tray",
     warns: "It isn’t in a store, so Linux may warn you.",
   },
 };
