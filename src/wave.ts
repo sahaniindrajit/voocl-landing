@@ -92,8 +92,8 @@ export class Wave {
         Math.sin(place * Math.PI) ** 0.6;
       const near = Math.exp(-(((x - this.pointer) / 90) ** 2)) * 0.42;
       const rest =
-        0.05 +
-        0.13 * Math.max(0, Math.sin(i * 0.11 - time * 0.9) * Math.sin(i * 0.037 + time * 0.4));
+        0.07 +
+        0.3 * Math.max(0, Math.sin(i * 0.11 - time * 0.9) * Math.sin(i * 0.037 + time * 0.4));
       const target = Math.max(
         rest,
         voice * this.shown,

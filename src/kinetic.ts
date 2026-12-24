@@ -1,21 +1,30 @@
 /**
  * Text that changes from one sentence into another. Words that go are struck
  * out and fall away. Words that stay on their line close the gaps, and those
- * that change lines leave and arrive again, so no word ever crosses another.
+ * that change lines go along, unless they'd run into another word: those fade.
  * Every state is laid out by the browser as normal text, as large as fits the
  * stage, so the sentence grows as the noise leaves it.
  */
 
 export type Word = { id: string; text: string };
 export type State = {
-  words: (Word | "br")[];
+  /** "br" breaks the line, and "narrow" only does on a narrow stage. */
+  words: (Word | "br" | "narrow")[];
   /** The largest size, as a share of the stage's height. */
   max?: number;
-  /** Lines only break where "br" says so. */
-  keepLines?: boolean;
+  /** Whether "br" is kept: always, or only on a stage that is wide enough for it. */
+  lines?: "always" | "wide";
 };
 
-type Box = { x: number; y: number; right: number; size: number; row: number; text: string };
+type Box = {
+  wide: number;
+  x: number;
+  y: number;
+  right: number;
+  size: number;
+  row: number;
+  text: string;
+};
 type Layout = { boxes: Map<string, Box>; order: string[]; last: Box };
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -25,19 +34,32 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 /** The parts of a change, from 0 to 1. The struck words rest before they fall. */
-const phase = { struck: 0.22, fall: 0.4, fallen: 0.52, slide: 0.48, slid: 0.8, arrive: 0.74 };
+const phase = {
+  struck: 0.24,
+  fall: 0.42,
+  fallen: 0.54,
+  slide: 0.48,
+  slid: 0.84,
+  arrive: 0.6,
+};
 /** When the struck words start to go. */
 export const cutAt = phase.fall;
 
 /**
  * Reads a sentence written for one step of cleanup: "~um," is cut, "just>Just"
- * is changed, and "|" breaks the line in the clean text.
+ * is changed, "|" breaks the line, and "/" does so on a narrow stage. The rows stay the same in both, so the
+ * sentence closes up in place.
  */
 export function sentence(source: string, max = 0.3, cleanMax = 0.6): [State, State] {
-  const raw: State = { words: [], max };
-  const clean: State = { words: [], max: cleanMax, keepLines: source.includes("|") };
+  const raw: State = { words: [], max, lines: "wide" };
+  const clean: State = { words: [], max: cleanMax, lines: "always" };
   source.split(" ").forEach((part, i) => {
+    if (part === "/") {
+      raw.words.push("narrow");
+      return;
+    }
     if (part === "|") {
+      raw.words.push("br");
       clean.words.push("br");
       return;
     }
@@ -59,6 +81,8 @@ export class Kinetic {
   private states: State[] = [];
   private layouts: Layout[] = [];
   private words = new Map<string, HTMLSpanElement>();
+  /** For each change, the words that would run into another one on their way. */
+  private readonly crossing = new Map<string, Set<string>>();
   private readonly ghost = document.createElement("div");
   private readonly caret = document.createElement("i");
   private last: (() => void) | undefined;
@@ -87,7 +111,7 @@ export class Kinetic {
     this.words.clear();
     for (const state of states) {
       for (const word of state.words) {
-        if (word === "br" || this.words.has(word.id)) continue;
+        if (typeof word === "string" || this.words.has(word.id)) continue;
         const el = document.createElement("span");
         el.className = "word";
         this.words.set(word.id, el);
@@ -131,30 +155,34 @@ export class Kinetic {
       const a = this.layouts[from];
       const b = this.layouts[to];
       if (!a || !b) return;
+      const fades = this.crossings(from, to, a, b);
       const cuts = a.order.filter((id) => !b.boxes.has(id));
       const slide = easeInOut(between(t, phase.slide, phase.slid));
       const leave = between(t, phase.fall, phase.fallen);
       for (const [id, el] of this.words) {
         const before = a.boxes.get(id);
         const after = b.boxes.get(id);
-        const same = before?.text.toLowerCase() === after?.text.toLowerCase();
-        if (before && after && same && before.row === after.row) {
+        if (before && after && !fades.has(id)) {
+          const changed = t >= phase.fallen;
           this.look(el, 1);
-          this.place(el, before, after, slide, t < phase.fallen ? before.text : after.text);
+          this.place(el, before, after, slide, changed ? after.text : before.text);
+          // A capital is wider. Until the word has moved it grows into the gap on its left.
+          if (changed) this.shift(el, (before.wide - after.wide) * before.size * (1 - slide));
         } else if (before && t < phase.fallen) {
-          const order = after ? 0 : (cuts.indexOf(id) / cuts.length) * (phase.struck - 0.1);
+          const order = (cuts.indexOf(id) / cuts.length) * (phase.struck - 0.1);
           this.look(el, 1 - leave, after ? 0 : between(t, order, order + 0.1));
-          this.place(el, before, down(before, after ? 0.08 : 0.3), leave, before.text);
+          this.place(el, before, down(before, after ? 0 : 0.3), leave, before.text);
         } else if (after) {
           const order = (b.order.indexOf(id) / b.order.length) * 0.1;
-          const come = between(t, phase.arrive + order, phase.arrive + order + 0.16);
+          const come = between(t, phase.arrive + order, phase.arrive + order + 0.14);
           this.look(el, come);
           this.place(el, down(after, 0.18), after, easeOut(come), after.text);
         } else {
           this.look(el, 0);
         }
       }
-      const sameEnd = a.order.at(-1) === b.order.at(-1) && a.last.row === b.last.row;
+      const end = a.order.at(-1) ?? "";
+      const sameEnd = end === b.order.at(-1) && !fades.has(end);
       if (sameEnd) {
         this.placeCaret({
           ...b.last,
@@ -170,6 +198,41 @@ export class Kinetic {
     this.last();
   }
 
+  /** Tries the way that every word would take, and picks out the ones that collide. */
+  private crossings(from: number, to: number, a: Layout, b: Layout) {
+    const key = `${from}-${to}`;
+    const known = this.crossing.get(key);
+    if (known) return known;
+    const both = a.order.flatMap((id) => {
+      const [p, q] = [a.boxes.get(id), b.boxes.get(id)];
+      return p && q ? [{ id, p, q }] : [];
+    });
+    // A word that becomes another one can't slide there.
+    const other = ({ p, q }: { p: Box; q: Box }) => p.text.toLowerCase() !== q.text.toLowerCase();
+    const fades = new Set(both.filter(other).map(({ id }) => id));
+    for (let i = 0; i <= 12; i++) {
+      const at = both.map(({ id, p, q }) => ({
+        id,
+        left: mix(p.x, q.x, i / 12),
+        right: mix(p.right, q.right, i / 12),
+        y: mix(p.y, q.y, i / 12),
+        size: mix(p.size, q.size, i / 12),
+        rows: Math.abs(p.row - q.row),
+      }));
+      at.forEach((one, n) => {
+        for (const two of at.slice(n + 1)) {
+          if (fades.has(one.id) || fades.has(two.id)) continue;
+          const wide = Math.min(one.right, two.right) - Math.max(one.left, two.left);
+          const apart = Math.abs(one.y - two.y);
+          if (wide < one.size * 0.04 || apart > one.size * 0.62) continue;
+          fades.add(one.rows > two.rows ? one.id : two.id);
+        }
+      });
+    }
+    this.crossing.set(key, fades);
+    return fades;
+  }
+
   private look(el: HTMLElement, opacity: number, struck = 0) {
     el.style.opacity = String(opacity);
     el.style.setProperty("--struck", String(struck));
@@ -181,6 +244,10 @@ export class Kinetic {
     el.style.transform = `translate(${mix(a.x, b.x, t)}px, ${mix(a.y, b.y, t)}px) scale(${scale})`;
   }
 
+  private shift(el: HTMLElement, by: number) {
+    if (Math.abs(by) > 0.1) el.style.transform = `translateX(${by}px) ${el.style.transform}`;
+  }
+
   private placeCaret(box: Box, opacity = 1) {
     this.caret.style.transform = `translate(${box.right}px, ${box.y}px) scale(${box.size / 100})`;
     this.caret.style.opacity = String(opacity);
@@ -190,6 +257,7 @@ export class Kinetic {
     const width = this.stage.clientWidth;
     const height = this.stage.clientHeight;
     if (width === 0 || height === 0) return;
+    this.crossing.clear();
     this.layouts = this.states.map((state) => this.layout(state, width, height));
     this.base = Math.max(...this.layouts.map((l) => l.last.size), 1);
     this.stage.style.setProperty("--base", `${this.base}px`);
@@ -198,10 +266,12 @@ export class Kinetic {
   private layout(state: State, width: number, height: number): Layout {
     const spans = new Map<string, HTMLSpanElement>();
     const words: Word[] = [];
+    const wide = state.lines === "always" || width > Math.max(600, height * 1.5);
+    const breaks = state.words.includes("narrow");
     this.ghost.replaceChildren();
     for (const word of state.words) {
-      if (word === "br") {
-        this.ghost.append(document.createElement("br"));
+      if (typeof word === "string") {
+        if (wide ? word === "br" : breaks) this.ghost.append(document.createElement("br"));
         continue;
       }
       const span = document.createElement("span");
@@ -210,7 +280,7 @@ export class Kinetic {
       words.push(word);
       this.ghost.append(span, " ");
     }
-    this.ghost.style.whiteSpace = state.keepLines ? "nowrap" : "normal";
+    this.ghost.style.whiteSpace = wide || breaks ? "nowrap" : "normal";
 
     // The largest size that fits, with room for the caret after the last word.
     let low = 14;
@@ -230,7 +300,7 @@ export class Kinetic {
     fits(low);
 
     const boxes = new Map<string, Box>();
-    let last: Box = { x: 0, y: 0, right: 0, size: low, row: -1, text: "" };
+    let last: Box = { wide: 0, x: 0, y: 0, right: 0, size: low, row: -1, text: "" };
     let bearing = 0;
     for (const word of words) {
       const span = spans.get(word.id);
@@ -240,6 +310,7 @@ export class Kinetic {
       // every line starts at the ink instead.
       if (starts) bearing = this.bearing(word.text, low);
       last = {
+        wide: span.offsetWidth / low,
         x: span.offsetLeft - bearing,
         y: span.offsetTop,
         right: span.offsetLeft + span.offsetWidth - bearing,

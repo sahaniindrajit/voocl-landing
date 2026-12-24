@@ -136,7 +136,7 @@
             </p>
           </div>
           <div class="try script">
-            <p id="try-text" aria-live="polite">Hold these keys, or press here</p>
+            <p id="try-text">Hold these keys, or press here</p>
             <button id="hold" type="button" aria-label="Hold to try a dictation">
               <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
             </button>
@@ -159,8 +159,8 @@
                 <strong>Raw</strong><span>Every word, exactly as you said it.</span><data></data>
               </button>
               <button type="button" aria-pressed="true" data-style="1">
-                <strong>Clean</strong
-                ><span>No fillers, no repeats, no take-backs. Still your words.</span><data></data>
+                <strong>Clean</strong><span>Your words, minus the fillers and slips.</span
+                ><data></data>
               </button>
               <button type="button" aria-pressed="false" data-style="2">
                 <strong>Formal</strong><span>Rewritten in complete, professional sentences.</span
@@ -185,6 +185,13 @@
             </p>
           </div>
         </div>
+        <ul class="nojs results">
+          <li><strong>Slack</strong> Running ten minutes late. Start without me.</li>
+          <li><strong>Gmail</strong> Could you please send the final version by Friday?</li>
+          <li><strong>VS Code</strong> git commit -m "Fix the userName check"</li>
+          <li><strong>Notion</strong> We moved the launch from Tuesday to Thursday.</li>
+          <li><strong>WhatsApp</strong> Llego a las siete. ¿Me guardas un sitio?</li>
+        </ul>
         <div class="stage script">
           <div class="window" id="window" aria-hidden="true"></div>
           <div id="app-pill" aria-hidden="true"></div>
@@ -217,11 +224,13 @@
           </div>
           <div class="mode-text" aria-live="polite">
             <p id="mode-what">OpenAI, Claude, or nobody at all.</p>
-            <p id="mode-price">Free, or under $1 a month</p>
-            <p id="mode-need">
-              Use your own OpenAI or Anthropic key and pay them directly, or run everything on your
-              computer.
-            </p>
+            <div>
+              <p id="mode-price">Free, or under $1 a month</p>
+              <p id="mode-need">
+                Use your own OpenAI or Anthropic key and pay them directly, or run everything on
+                your computer.
+              </p>
+            </div>
           </div>
           <ul class="facts">
             <li>Recordings are <strong>never saved to disk.</strong></li>
@@ -229,22 +238,24 @@
               Your history is text, on your computer, and <strong>gone after 30 days</strong> unless
               you change that.
             </li>
-            <li>API keys stay in <strong>your system’s own keychain,</strong> never in a file.</li>
+            <li>API keys stay in <strong>your system’s own keychain,</strong> not in a file.</li>
             <li>
-              <strong>One number leaves:</strong> a random ID that counts installs. You can switch
-              it off.
+              Once a day, Voocl <strong>counts its installs:</strong> a random ID, its version and
+              your system’s. You can switch that off.
             </li>
           </ul>
         </section>
       </div>
 
       <section class="app" id="app" aria-labelledby="app-title">
-        <div class="app-text">
-          <h2 id="app-title">Then it gets out of the way.</h2>
-          <p>
-            Voocl waits in the tray. Open its window when you want your history, your own words and
-            snippets, or the time you’ve saved.
-          </p>
+        <div class="app-pin">
+          <div class="app-text">
+            <h2 id="app-title">Then it gets out of the way.</h2>
+            <p>
+              Voocl waits in the tray. Open its window when you want your history, your own words
+              and snippets, or the time you’ve saved.
+            </p>
+          </div>
           <dl>
             <div>
               <dt>of memory while it waits, measured on Windows</dt>
@@ -255,31 +266,49 @@
               <dd>0</dd>
             </div>
           </dl>
-        </div>
-        <div class="compare" id="compare" style="--at: 62%">
-          <img
-            src="./src/assets/home-light.webp"
-            width="2080"
-            height="1440"
-            loading="lazy"
-            alt="Voocl’s home page with sample data: 36 minutes saved today, 2,057 words, and a history where the words that cleanup removed are struck through."
-          />
-          <img
-            src="./src/assets/home-dark.webp"
-            width="2080"
-            height="1440"
-            loading="lazy"
-            alt=""
-            class="over"
-          />
-          <i class="slash" aria-hidden="true"></i>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value="56"
-            aria-label="Compare the light and the dark theme"
-          />
+          <div class="compare" id="compare" style="--at: 62%">
+            <img
+              src="./src/assets/home-light.webp"
+              width="2080"
+              height="1440"
+              loading="lazy"
+              alt="Voocl’s home page with sample data: 36 minutes saved today, 2,057 words, and a history where the words that cleanup removed are struck through."
+            />
+            <img
+              src="./src/assets/home-dark.webp"
+              width="2080"
+              height="1440"
+              loading="lazy"
+              alt=""
+              class="over"
+            />
+            <i class="slash" aria-hidden="true"></i>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value="56"
+              aria-label="Compare the light and the dark theme"
+            />
+          </div>
+          <div class="tray" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" /></svg>
+            <svg class="tray-voocl" viewBox="0 0 89 74">
+              <path
+                transform="translate(87.5 -12.5) matrix(-1 0 0 1 0 0)"
+                class="quote"
+                d="M54.5 29A16.5 16.5 0 1 1 87.5 29C87.5 44 78.5 59.5 59.4 83.2A4.8 4.8 0 0 1 51.1 78.6C57.6 67.5 63.4 57 65 45.4A16.5 16.5 0 0 1 54.5 29Z"
+              />
+              <path d="M71.5 7L50 65.5" class="cursor" />
+            </svg>
+            <svg viewBox="0 0 16 16">
+              <path d="M2 6.5a9 9 0 0 1 12 0M4.5 9.5a5 5 0 0 1 7 0M8 12.5v.01" />
+            </svg>
+            <svg viewBox="0 0 16 16">
+              <path d="M2 6.5v3h2.5L8 12.5v-9L4.5 6.5zM11 6a3 3 0 0 1 0 4M13 4a6 6 0 0 1 0 8" />
+            </svg>
+            <span>4:14 PM</span>
+          </div>
         </div>
       </section>
 
@@ -306,7 +335,8 @@
                 >
               </div>
               <p class="hint">
-                Windows will warn you. <a href="#warning" data-guide="windows">See what to press</a>
+                Windows will warn you.
+                <a href="#practice" data-guide="windows">See what to press</a>
               </p>
             </article>
             <article data-system="macos">
@@ -323,13 +353,13 @@
               </div>
               <p class="hint">
                 macOS blocks it once.
-                <a href="#warning" data-guide="macos">See what to do</a>
+                <a href="#practice" data-guide="macos">See what to do</a>
               </p>
             </article>
             <article data-system="linux">
               <svg class="icon"><use href="#linux" /></svg>
               <h3>Linux</h3>
-              <p>64-bit, Ubuntu 24.04 or as new</p>
+              <p>Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD</p>
               <div class="files">
                 <a
                   class="button main"
@@ -338,19 +368,22 @@
                   ><span>Download .deb</span><small>8 MB</small></a
                 >
               </div>
-              <div class="files more">
-                <a
-                  class="button"
-                  data-file="voocl-linux-amd64.rpm"
-                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.rpm"
-                  ><span>.rpm</span><small>8 MB</small></a
-                >
-                <a
-                  class="button"
-                  data-file="voocl-linux-amd64.AppImage"
-                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.AppImage"
-                  ><span>AppImage</span><small>81 MB</small></a
-                >
+              <div class="rest">
+                <div class="files more">
+                  <a
+                    class="button"
+                    data-file="voocl-linux-amd64.rpm"
+                    href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.rpm"
+                    ><span>.rpm</span><small>8 MB</small></a
+                  >
+                  <a
+                    class="button"
+                    data-file="voocl-linux-amd64.AppImage"
+                    href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.AppImage"
+                    ><span>AppImage</span><small>81 MB</small></a
+                  >
+                </div>
+                <p class="hint">Wayland needs GNOME 48 or Plasma 6.</p>
               </div>
             </article>
           </div>
@@ -361,13 +394,13 @@
         <div class="warning-text">
           <h2 id="warning-title">Your computer will warn you. That’s expected.</h2>
           <p>
-            Stores and signing certificates cost money every year, and Voocl is a free project by
-            one person. So your system doesn’t know who made it, and says so. That’s fair. The
-            answer is that nothing is hidden: you can read
-            <a href="https://github.com/sahaniindrajit/voocl">every line of the code</a>.
+            Apple and certificate companies charge every year to vouch for an app. Voocl is free and
+            made by one person, so it goes without. Your system can’t tell who made it, and says so.
+            That’s fair. <a href="https://github.com/sahaniindrajit/voocl">The code is public</a>,
+            and every file has a checksum that you can compare.
           </p>
           <div class="line">
-            <h3>Prefer one command?</h3>
+            <h3 id="line-title">Or install it with one command</h3>
             <p id="line-text">Open a terminal and paste this:</p>
             <div>
               <code id="line" tabindex="0"
@@ -377,9 +410,9 @@
               ><button type="button" id="copy" class="script">Copy</button>
             </div>
             <p class="fine">
-              It downloads Voocl and makes sure the file arrived complete and unchanged.
+              <span id="line-does">It downloads, checks, installs and starts Voocl.</span>
               <a id="read" href="https://github.com/sahaniindrajit/voocl/tree/main/scripts"
-                >Read the script first</a
+                >Read the script</a
               >
             </p>
             <details>
@@ -398,8 +431,9 @@
         <div class="nojs">
           <h3>Windows</h3>
           <p>
-            If your browser holds the file back, choose <strong>Keep</strong>. Open it, click
-            <strong>More info</strong>, then <strong>Run anyway</strong>.
+            If your browser holds the file back, choose <strong>Keep</strong>. Move the file to a
+            folder where it can stay, open it, and click <strong>More info</strong>, then
+            <strong>Run anyway</strong>.
           </p>
           <h3>macOS</h3>
           <p>
@@ -412,16 +446,19 @@
             AppImage has to be allowed to run as a program first.
           </p>
         </div>
-        <div class="practice script">
+        <div class="practice script" id="practice">
           <div class="practice-head">
-            <h3>Practice here. Nothing gets installed.</h3>
+            <h3 tabindex="-1" id="practice-title">Practice here. Nothing gets installed.</h3>
             <div class="tabs" role="group" aria-label="Your system">
               <button type="button" data-tab="windows">Windows</button>
               <button type="button" data-tab="macos">macOS</button>
               <button type="button" data-tab="linux">Linux</button>
             </div>
           </div>
-          <div class="desk" id="desk"></div>
+          <div class="desk-box">
+            <div class="desk" id="desk"></div>
+            <p id="wrong" role="status"></p>
+          </div>
           <ol id="steps"></ol>
         </div>
       </section>

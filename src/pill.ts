@@ -15,7 +15,9 @@ export class Pill {
   }
 
   show(phase: Phase) {
-    this.el.dataset.phase = phase;
+    // It leaves the way it is. What it showed last goes with it.
+    this.el.classList.toggle("gone", phase === "idle");
+    if (phase !== "idle") this.el.dataset.phase = phase;
     clearInterval(this.timer);
     if (phase !== "listening" || calm()) return;
     const levels = this.bars.map(() => 0);

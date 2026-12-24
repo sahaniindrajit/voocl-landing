@@ -5,10 +5,10 @@ import { $, $$, calm, ignoreStop, sleep, tween, watch } from "./util";
 import { Wave } from "./wave";
 
 const phrases: [State, State][] = [
-  sentence("~So, ~um, just>Just talk. ~And, ~like, | it’s>It’s ~uh, typed.", 0.36, 0.62),
-  sentence("~Um, no>No subscription. ~And, ~uh, | no>No word limits.", 0.36, 0.5),
-  sentence("~Uh, let’s>Let’s meet on ~Tuesday, ~no ~wait, | Thursday.", 0.36, 0.5),
-  sentence("~Like, it’s>It’s all, ~uh, | ~you ~know, open source.", 0.36, 0.56),
+  sentence("~So, ~um, / just>Just talk. | ~And, ~like, / it’s>It’s ~uh, typed.", 0.36, 0.62),
+  sentence("~Um, / no>No subscription. | ~And, ~uh, / no>No word limits.", 0.36, 0.5),
+  sentence("~Uh, let’s>Let’s meet on | ~Tuesday, ~no ~wait, / Thursday.", 0.36, 0.5),
+  sentence("~Like, / it’s>It’s all, ~uh, | ~you ~know, / open source.", 0.36, 0.56),
 ];
 
 export function hero() {
@@ -30,17 +30,17 @@ export function hero() {
   const others = $("#others");
   if (handheld) {
     // There's nothing to run here, so the page can go to a computer instead.
-    $("span", get).textContent = "Send to my computer";
+    $("span", get).textContent = "Share the link";
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
-    $("#why").textContent = "Voocl runs on Windows, macOS and Linux.";
+    $("#why span").textContent = "For your computer. It isn’t signed, so expect a warning.";
     get.addEventListener("click", (e) => {
       e.preventDefault();
       const url = location.href.split("#")[0] ?? "";
       const copy = () =>
         navigator.clipboard.writeText(url).then(
           () => ($("span", get).textContent = "Link copied"),
-          () => ($("#why").textContent = url),
+          () => ($("#why span").textContent = `Open this on your computer: ${url}`),
         );
       if (navigator.share) navigator.share({ title: "Voocl", url }).catch(() => undefined);
       else void copy();
@@ -69,6 +69,13 @@ export function hero() {
     stage.style.opacity = "1";
     kinetic.load(phrase);
     if (calm()) {
+      // Without motion: what you said while you hold, the clean text when you let go.
+      if (index > 0) kinetic.say(0, kinetic.count(0));
+      while (held) await sleep(50, signal);
+      kinetic.morph(0, 1, 1);
+      if (index === 0) return;
+      await sleep(6000, signal);
+      kinetic.load(phrases[0] ?? phrase);
       kinetic.morph(0, 1, 1);
       return;
     }
@@ -82,7 +89,7 @@ export function hero() {
     pill.show("processing");
     let shown = false;
     await tween(
-      2000,
+      1700,
       (t) => {
         kinetic.morph(0, 1, t);
         if (shown || t < cutAt) return;
@@ -151,20 +158,29 @@ export function hero() {
   const lit = (key: string, on: boolean) =>
     $$(`[data-key="${key}"]`).forEach((k) => k.classList.toggle("lit", on));
   let inView = true;
+  let chord = 0;
   watch($(".hero"), (now) => (inView = now), 0.3);
   addEventListener("keydown", (e) => {
     if (!inView) return;
     lit("ctrl", e.ctrlKey);
     lit("alt", e.altKey);
     const onButton = document.activeElement === button && (e.key === " " || e.key === "Enter");
-    if (onButton || (e.ctrlKey && e.altKey && (e.key === "Control" || e.key === "Alt"))) {
+    if (onButton) {
       e.preventDefault();
       if (!e.repeat) start();
+    } else if (e.key !== "Control" && e.key !== "Alt") {
+      clearTimeout(chord);
+    } else if (e.ctrlKey && e.altKey && !e.repeat) {
+      // A third key makes it another shortcut, a screen reader's for example.
+      e.preventDefault();
+      clearTimeout(chord);
+      chord = window.setTimeout(start, 180);
     }
   });
   addEventListener("keyup", (e) => {
     lit("ctrl", e.ctrlKey);
     lit("alt", e.altKey);
+    clearTimeout(chord);
     if (held && e.key === "Alt") e.preventDefault(); // it would open the browser's menu
     stop();
   });

@@ -11,6 +11,8 @@ type Guide = {
   dialogs: Dialog[];
   /** What to do, in one line, for the note after a download starts. */
   brief: string;
+  title: string;
+  does: string;
   where: string;
   line: string;
   read: string;
@@ -21,14 +23,14 @@ const guides: Record<System, Guide> = {
   windows: {
     dialogs: [
       {
-        step: "Your browser may hold the file back. Choose <strong>Keep</strong>.",
+        step: "Your browser may hold the file back. Choose <strong>Keep</strong>. In Edge, it’s behind the three dots.",
         title: "voocl-windows-amd64.exe",
         text: "This file isn’t commonly downloaded. Make sure you trust it before you open it.",
         look: "browser",
         buttons: [{ label: "Delete" }, { label: "Keep", go: true }],
       },
       {
-        step: "Open the file. Windows says it protected your PC. Click <strong>More info</strong>.",
+        step: "Move the file to a folder where it can stay, and open it. Click <strong>More info</strong>.",
         title: "Windows protected your PC",
         text: "Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
         buttons: [{ label: "More info", go: true, link: true }, { label: "Don’t run" }],
@@ -42,6 +44,8 @@ const guides: Record<System, Guide> = {
     ],
     brief:
       "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
+    title: "Or install it with one command",
+    does: "It downloads and checks Voocl, puts it in the Start menu and keeps it up to date.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
     line: `irm ${script}.ps1 | iex`,
     read: "install.ps1",
@@ -56,7 +60,7 @@ const guides: Record<System, Guide> = {
         buttons: [{ label: "Move to Trash" }, { label: "Done", go: true }],
       },
       {
-        step: "In System Settings, open <strong>Privacy &amp; Security</strong> and scroll down. Click <strong>Open Anyway</strong>.",
+        step: "In System Settings, open <strong>Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>. On macOS 14 or older, right-click Voocl and choose Open instead.",
         title: "Privacy & Security",
         text: "“Voocl” was blocked to protect your Mac.",
         look: "settings",
@@ -78,6 +82,8 @@ const guides: Record<System, Guide> = {
     ],
     brief:
       "macOS will block it once. Go to System Settings, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.",
+    title: "Or skip the block with one command",
+    does: "It downloads and checks Voocl, puts it in Applications and starts it.",
     where: "Open Terminal, in Applications, Utilities, and paste this:",
     line: shell,
     read: "install.sh",
@@ -99,6 +105,8 @@ const guides: Record<System, Guide> = {
       },
     ],
     brief: "Your software center may call it potentially unsafe. Click <strong>Install</strong>.",
+    title: "Or install it with one command",
+    does: "It downloads and checks Voocl, installs it and starts it.",
     where: "Open a terminal and paste this. It picks the right package:",
     line: shell,
     read: "install.sh",
@@ -115,6 +123,7 @@ export function download() {
   }
 
   const desk = $("#desk");
+  const wrong = $("#wrong");
   const steps = $("#steps");
   const tabs = $$("[data-tab]");
   const line = $("#line");
@@ -124,6 +133,7 @@ export function download() {
   /** A practice run: the buttons that lead on work. */
   function dialog(step: number, focus: boolean) {
     const d = guides[now].dialogs[step];
+    wrong.textContent = "";
     const box = document.createElement("div");
     desk.replaceChildren(box);
     if (!d) {
@@ -153,6 +163,8 @@ export function download() {
             box.classList.remove("no");
             void box.offsetWidth; // starts the animation again
             box.classList.add("no");
+            const right = d.buttons.find((other) => other.go)?.label ?? "";
+            wrong.textContent = `That stops here. Choose “${right}”.`;
           });
         }
         row.append(button);
@@ -171,7 +183,12 @@ export function download() {
     desk.dataset.system = now;
     steps.innerHTML = guide.dialogs.map((d) => `<li><span>${d.step}</span></li>`).join("");
     $("#line-text").textContent = guide.where;
-    line.textContent = guide.line;
+    // The address may only break after a slash.
+    line.replaceChildren();
+    for (const part of guide.line.split(/(?<=\/)(?!\/)/))
+      line.append(part, document.createElement("wbr"));
+    $("#line-title").textContent = guide.title;
+    $("#line-does").textContent = guide.does;
     $("#check").textContent = guide.check;
     $<HTMLAnchorElement>("#read").href =
       `https://github.com/sahaniindrajit/voocl/blob/main/scripts/${guide.read}`;
@@ -186,11 +203,17 @@ export function download() {
 
   // A download leaves the page as it is, so a note says what comes next.
   const note = $("#note");
-  const close = () => note.classList.remove("open");
+  let opener: HTMLElement | undefined;
+  const close = () => {
+    if (!note.classList.contains("open")) return;
+    note.classList.remove("open");
+    opener?.focus({ preventScroll: true });
+  };
   $("#note-close").addEventListener("click", close);
   $("#note-show").addEventListener("click", () => {
     close();
-    $("#warning").scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+    $("#practice").scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+    $("#practice-title").focus({ preventScroll: true });
   });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
@@ -204,7 +227,9 @@ export function download() {
     choose((from ?? system) as System);
     $("#note-file").textContent = link.href.split("/").pop() ?? "";
     $("#note-text").innerHTML = guides[now].brief;
+    opener = link;
     note.classList.add("open");
+    $("#note-show").focus({ preventScroll: true });
   });
 
   copy.addEventListener("click", () => {

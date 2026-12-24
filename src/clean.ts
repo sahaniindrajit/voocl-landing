@@ -3,37 +3,40 @@ import { $, $$, calm } from "./util";
 
 /** One dictation in the three styles. Words with the same id stay from one to the next. */
 const spoken =
-  "a:Um, b:hey c:Sam, d:so, e:can f:we g:move h:the i:launch j:to k:Tuesday, l:no m:wait, n:Thursday? o:I’ll, p:uh, q:I’ll r:tell s:the t:team.";
+  "a:Um, b:hey c:Sam, d:so, e:can f:we | g:move h:the i:launch j:to k:Tuesday, | l:no m:wait, n:Thursday? o:I’ll, p:uh, | q:I’ll r:tell s:the t:team.";
 const clean =
-  "b:Hey c:Sam, e:can f:we g:move h:the i:launch j:to n:Thursday? q:I’ll r:tell s:the t:team.";
+  "b:Hey c:Sam, e:can f:we | g:move h:the i:launch j:to | n:Thursday? | q:I’ll r:tell s:the t:team.";
 const formal =
-  "b:Hi c:Sam, e:could f:we g:move h:the i:launch j:to n:Thursday? q:I u:will v:inform s:the t:team.";
+  "b:Hi c:Sam, e:could f:we | g:move h:the i:launch j:to | n:Thursday? u:I\u00a0will | v:inform s:the t:team.";
 
-const read = (source: string, max: number): State => ({
-  max,
+const read = (source: string): State => ({
+  max: 0.3,
+  lines: "wide",
   words: source.split(" ").map((word) => {
     const [id = "", text = ""] = word.split(":");
-    return { id, text };
+    return word === "|" ? "br" : { id, text };
   }),
 });
-const text = (source: string) => source.replace(/\b\w:/g, "");
+const said = (source: string) => source.replace(/\b\w:/g, "").replace(/\| /g, "");
 
 export function styles() {
   const sources = [spoken, clean, formal];
   const kinetic = new Kinetic($("#morph"));
-  kinetic.load(sources.map((s) => read(s, 0.3)));
+  kinetic.load(sources.map(read));
   const section = $("#clean");
   const buttons = $$("[data-style]");
   const spokenText = $("#morph-text");
 
   buttons.forEach((button, i) => {
-    $("data", button).textContent = `${sources[i]?.split(" ").length ?? 0} words`;
+    $("data", button).textContent = `${said(sources[i] ?? "").split(/\s/).length} words`;
   });
 
   /** 0 is Raw, 1 is Clean and 2 is Formal, with everything in between while it changes. */
   let at = calm() ? 1 : 0;
   let goal = -1;
   let moving = false;
+  /** Clean is the default style, so it stays for a moment before Formal follows. */
+  let wait = 0;
   const draw = () => {
     const from = Math.min(1, Math.floor(at));
     kinetic.morph(from, from + 1, at - from);
@@ -44,7 +47,6 @@ export function styles() {
     if (next === goal) return;
     goal = next;
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === goal)));
-    spokenText.textContent = text(sources[goal] ?? "");
     if (calm()) {
       at = goal;
       draw();
@@ -56,9 +58,18 @@ export function styles() {
     let before = performance.now();
     const step = (now: number) => {
       const far = goal - at;
-      const move = ((now - before) / 1500) * Math.max(1, Math.abs(far) * 1.3);
+      const move = ((now - before) / 1150) * Math.max(1, Math.abs(far) * 1.3);
       before = now;
+      if (now < wait) {
+        requestAnimationFrame(step);
+        return;
+      }
+      const was = at;
       at = Math.abs(far) <= move ? goal : at + Math.sign(far) * move;
+      if (was < 1 && at >= 1) {
+        if (goal === 2) at = 1;
+        wait = now + 500;
+      }
       draw();
       if (at !== goal) {
         requestAnimationFrame(step);
@@ -72,11 +83,13 @@ export function styles() {
 
   // With room for it, scrolling chooses the style, and the change plays by itself.
   const room = () => section.offsetHeight - innerHeight;
-  const pinned = () => !calm() && room() > innerHeight * 0.4;
+  const pinned = () =>
+    !calm() && !section.classList.contains("loose") && room() > innerHeight * 0.4;
   const onScroll = () => {
     if (!pinned()) return;
     const part = -section.getBoundingClientRect().top / room();
-    go(part < 0.18 ? 0 : part < 0.62 ? 1 : 2);
+    if (part > 1.4 && at !== 2) at = 2; // it has left, so nobody is watching
+    go(part < 0.12 ? 0 : part < 0.56 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -84,12 +97,18 @@ export function styles() {
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
       if (pinned()) {
-        const part = [0.02, 0.4, 0.98][i] ?? 0;
+        const part = [0.02, 0.34, 0.9][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });
       }
       go(i);
+      spokenText.textContent = said(sources[i] ?? "");
     });
   });
+
+  const pin = $(".pin", section);
+  new ResizeObserver(() =>
+    section.classList.toggle("loose", pin.offsetHeight > innerHeight + 2),
+  ).observe(pin);
 
   draw();
   go(calm() ? 1 : 0);

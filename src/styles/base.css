@@ -55,12 +55,12 @@ h1,
 h2 {
   font-family: var(--display);
   font-weight: 640;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 0.98;
   text-wrap: balance;
 }
 h2 {
-  font-size: clamp(2.5rem, 5.6vw, 6rem);
+  font-size: clamp(2.5rem, 5.1vw, 5.75rem);
 }
 strong {
   font-weight: 640;
@@ -109,6 +109,22 @@ html:not(.js) .script,
 .js .plain,
 .js .nojs {
   display: none;
+}
+.results {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  padding: 32px;
+  border-radius: 20px;
+  background: white;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  list-style: none;
+}
+.results strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--leaf);
 }
 .nojs h3 {
   margin: 0 0 4px;
@@ -200,7 +216,7 @@ html:not(.js) .script,
 }
 .ghost,
 .word {
-  letter-spacing: -0.035em;
+  letter-spacing: -0.018em;
 }
 .word,
 .caret {
@@ -277,9 +293,9 @@ kbd {
 .pill > * {
   display: none;
 }
-.pill[data-phase="idle"] {
+.pill.gone {
   opacity: 0;
-  transform: translateY(8px);
+  transform: scale(0.8);
 }
 .pill[data-phase="processing"] {
   width: 56px;

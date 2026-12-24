@@ -19,6 +19,8 @@ type Scene = {
   /** The window. What Voocl writes goes into [data-out]. */
   view: string;
   out: string;
+  /** The text is written into a field and then sent to [data-sent]. */
+  sends?: boolean;
 };
 
 const mac = system === "macos";
@@ -47,10 +49,11 @@ const scenes: Scene[] = [
           ${message("Priya", "#7a4fb5", "9:41", "The new build is up. It’s so much faster now.")}
           ${message("Tom", "#c2622d", "9:44", "Nice! I’ll test it on my old laptop after lunch.")}
           ${message("Priya", "#7a4fb5", "9:58", "Standup in two minutes. Is everyone here?")}
-          ${message("Sam", "#0e5a46", "9:59", `<q data-out></q>`, "new")}
+          ${message("Sam", "#0e5a46", "9:59", `<q data-sent></q>`, "new")}
         </div>
-        <div class="field">Message #launch</div></div></div>`,
+        <div class="field"><q data-out></q><span>Message #launch</span><kbd>Enter</kbd></div></div></div>`,
     out: "Running ten minutes late. Start without me.",
+    sends: true,
   },
   {
     name: "Gmail",
@@ -171,7 +174,7 @@ export function apps() {
     $("#app-what").textContent = scene.what;
     $("#app-why").textContent = scene.why;
     $("#app-result").textContent = `In ${scene.name}, Voocl writes: ${scene.out}`;
-    $("[data-out]", view).textContent = scene.out;
+    $(scene.sends ? "[data-sent]" : "[data-out]", view).textContent = scene.out;
   }
 
   async function play(signal: AbortSignal) {
@@ -206,14 +209,22 @@ export function apps() {
       (t) => parts.forEach((p, i) => p.classList.toggle("in", i <= t * parts.length)),
       signal,
     );
-    await sleep(800, signal);
+    if (scene.sends) {
+      await sleep(450, signal);
+      view.classList.add("sending");
+      await sleep(260, signal);
+      out.textContent = "";
+      view.classList.remove("sending");
+      view.classList.add("sent");
+    }
+    await sleep(700, signal);
     pill.show("idle");
-    await sleep(2900, signal);
+    await sleep(2700, signal);
   }
 
   const rest = () => {
     keys.classList.remove("down");
-    view.classList.remove("before", "after");
+    view.classList.remove("before", "after", "sending", "sent");
     for (const b of buttons) b.classList.remove("running");
     pill.show("idle");
   };
