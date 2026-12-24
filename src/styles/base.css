@@ -5,7 +5,7 @@
   --deep: #07211a;
   --leaf: #0e5a46;
   --mint: #86e3b4;
-  --strike: #1fa36f;
+  --strike: #17905f;
   --page: #f6f8f5;
   --ink: #111815;
   --pencil: #475349;
@@ -13,6 +13,9 @@
   --live: #f04b3e;
   --gutter: clamp(20px, 3.6vw, 64px);
   --gap: clamp(24px, 3.4vw, 64px);
+  /* Where a section's title starts, and the size of the titles below it. */
+  --top: clamp(40px, 8vh, 88px);
+  --title: clamp(1.5rem, 2.25vw, 2.5rem);
   /* Where the second column of a section starts. */
   --side: calc((100vw - 2 * var(--gutter)) * 0.385);
   --display: "Funnel Display Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
@@ -31,6 +34,22 @@ html {
   font-size: clamp(100%, 0.6vw + 0.5rem, 125%);
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  interpolate-size: allow-keywords;
+}
+/* A section's hairline overlap stays above the window. */
+section {
+  scroll-margin-top: -2px;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.35s var(--out),
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
 }
 body {
   margin: 0;
@@ -135,7 +154,7 @@ html:not(.js) .script,
 }
 .results strong {
   display: block;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   color: var(--leaf);
 }
 .nojs h3 {

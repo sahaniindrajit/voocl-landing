@@ -9,6 +9,13 @@ const clean =
 const formal =
   "b:Hi c:Sam, e:could f:we g:move | h:the i:launch j:to n:Thursday? | u:I\u00a0will v:inform s:the t:team.";
 
+/** On a phone a shorter one, so its words are large and the change is easy to follow. */
+const short = [
+  "a:Um, e:can f:we g:move h:the i:launch j:to k:Tuesday, l:no m:wait, n:Thursday?",
+  "e:Can f:we g:move h:the i:launch j:to n:Thursday?",
+  "e:Could f:we u:please g:move h:the i:launch j:to n:Thursday?",
+];
+
 const read = (source: string): State => ({
   max: 0.3,
   lines: "wide",
@@ -20,7 +27,9 @@ const read = (source: string): State => ({
 const said = (source: string) => source.replace(/\b\w:/g, "").replace(/\| /g, "");
 
 export function styles() {
-  const sources = [spoken, clean, formal];
+  const phone = matchMedia("(max-width: 600px)");
+  const long = [spoken, clean, formal];
+  let sources = phone.matches ? short : long;
   const kinetic = new Kinetic($("#morph"));
   kinetic.load(sources.map(read));
   const section = $("#clean");
@@ -28,7 +37,7 @@ export function styles() {
   const spokenText = $("#morph-text");
 
   buttons.forEach((button, i) => {
-    $("data", button).textContent = `${said(sources[i] ?? "").split(/\s/).length} words`;
+    $("data", button).textContent = `${said(long[i] ?? "").split(/\s/).length} words`;
   });
 
   /** 0 is Raw, 1 is Clean and 2 is Formal, with everything in between while it changes. */
@@ -41,11 +50,21 @@ export function styles() {
     kinetic.morph(from, from + 1, at - from);
   };
 
+  phone.addEventListener("change", () => {
+    sources = phone.matches ? short : long;
+    kinetic.load(sources.map(read));
+    draw();
+  });
+
+  const mark = (style: number) =>
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === style)));
+
   /** Plays the way to a style. It can turn around at any point. */
-  const go = (next: number) => {
+  const go = (next: number, asked = false) => {
     if (next === goal) return;
     goal = next;
-    buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === goal)));
+    // On the way to Formal it's Clean first, and the label says what the sentence is.
+    if (asked || calm() || !moving || Math.abs(goal - at) <= 1) mark(goal);
     if (calm()) {
       at = goal;
       draw();
@@ -57,11 +76,12 @@ export function styles() {
     let before = performance.now();
     const step = (now: number) => {
       const far = goal - at;
-      const move = ((now - before) / (at < 1 ? 1400 : 1000)) * Math.max(1, Math.abs(far) * 1.3);
+      const move = ((now - before) / (at < 1 ? 1000 : 750)) * Math.max(1, Math.abs(far));
       before = now;
       const was = at;
       at = Math.abs(far) <= move ? goal : at + Math.sign(far) * move;
       if (was < 1 && at > 1) at = 1;
+      if (at === 1) mark(goal);
       draw();
       if (at !== goal) {
         requestAnimationFrame(step);
@@ -85,8 +105,8 @@ export function styles() {
       return;
     }
     const part = -section.getBoundingClientRect().top / room();
-    if (part > 1.4 && at !== 2) at = 2; // it has left, so nobody is watching
-    go(part < 0.1 ? 0 : part < 0.42 ? 1 : 2);
+    if (part > 1 + innerHeight / room() && at !== 2) at = 2; // it has left, so nobody is watching
+    go(part < 0.1 ? 0 : part < 0.5 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -94,11 +114,11 @@ export function styles() {
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
       if (pinned()) {
-        const part = [0.03, 0.26, 0.75][i] ?? 0;
+        const part = [0.03, 0.3, 0.8][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });
       }
       chosen = true;
-      go(i);
+      go(i, true);
       spokenText.textContent = said(sources[i] ?? "");
     });
   });

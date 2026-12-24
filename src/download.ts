@@ -19,6 +19,8 @@ type Guide = {
   dialogs: Dialog[];
   /** What to do, in one line, for the note after a download starts. */
   brief: string;
+  /** And after the command is copied. */
+  paste?: string;
   title: string;
   does: string;
   where: string;
@@ -61,6 +63,8 @@ const guides: Record<System, Guide> = {
     ],
     brief:
       "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
+    paste:
+      "Now press the Windows key, type <strong>PowerShell</strong>, press Enter and paste it there.",
     title: "Or use one command, and get updates",
     does: "Windows usually doesn’t warn about this way. Voocl then updates itself and is in your Start menu.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
@@ -106,6 +110,7 @@ const guides: Record<System, Guide> = {
     ],
     brief:
       "macOS will block it once. Go to System Settings, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.",
+    paste: "Now open <strong>Terminal</strong>, in Applications, Utilities, and paste it there.",
     title: "Or skip the block with one command",
     does: "It checks the download, puts Voocl in Applications, takes off the mark that makes macOS block it, and starts it.",
     where: "Open Terminal, in Applications, Utilities, and paste this:",
@@ -132,6 +137,13 @@ const guides: Record<System, Guide> = {
         buttons: [{ label: "Cancel" }, { label: "Authenticate", go: true }],
       },
       {
+        step: "<strong>Before GNOME 48 or Plasma 6,</strong> as in Ubuntu 24.04, sign out and pick the session with <strong>Xorg</strong> in its name. Newer ones skip this.",
+        title: "Choose your session",
+        text: "At the sign-in screen, behind the gear.",
+        look: "settings",
+        buttons: [{ label: "Ubuntu" }, { label: "Ubuntu on Xorg", go: true }],
+      },
+      {
         step: "Open <strong>Voocl</strong> from your apps.",
         icon: true,
         title: "Voocl",
@@ -139,7 +151,8 @@ const guides: Record<System, Guide> = {
         buttons: [{ label: "Open", go: true }],
       },
     ],
-    brief: "Your software center may call it potentially unsafe. Click <strong>Install</strong>.",
+    brief:
+      "Your software center may call it potentially unsafe. Click <strong>Install</strong>. On Ubuntu 24.04, also sign in with <strong>Xorg</strong>.",
     title: "Or install it with one command",
     does: "It downloads and checks Voocl, installs it and starts it.",
     where: "Open a terminal and paste this. It picks the right package:",
@@ -147,7 +160,6 @@ const guides: Record<System, Guide> = {
     read: "install.sh",
     sum: "sha256sum",
     aside: [
-      "<strong>Older than GNOME 48 or Plasma 6,</strong> like Ubuntu 24.04? Sign out and choose the session with Xorg or X11 in its name, or the shortcut can’t work.",
       "<strong>On newer Wayland desktops</strong> you confirm the shortcut, Alt+Shift+D, and allow pasting. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu has.",
     ],
     later: again,
@@ -174,6 +186,10 @@ const appImage: Guide = {
       buttons: [{ label: "Open", go: true }],
     },
   ],
+  aside: [
+    "<strong>Older than GNOME 48 or Plasma 6,</strong> like Ubuntu 24.04? Sign out and choose the session with Xorg or X11 in its name, or the shortcut can’t work.",
+    ...guides.linux.aside,
+  ],
   brief: "Right-click it, open <strong>Properties</strong> and allow it to run as a program.",
   later: "An AppImage updates itself. To remove it, quit Voocl and delete the file.",
 };
@@ -188,7 +204,7 @@ export function download() {
       // It takes the bright color when it's seen.
       const systems = $(".systems");
       systems.classList.add("waiting");
-      watch(systems, (seen) => seen && systems.classList.remove("waiting"), 0.3);
+      watch($("h3", own), (seen) => seen && systems.classList.remove("waiting"), 1);
     }
     $("#app-where").textContent = systems[system].tray;
     $("#app-size").textContent = systems[system].size;
@@ -283,7 +299,7 @@ export function download() {
     $("#check").textContent = `${guide.sum} ${name}`;
     $("#aside").innerHTML = guide.aside.map((text) => `<p>${text}</p>`).join("");
     $("#later").innerHTML = guide.later;
-    $("#reason").textContent = systems[now].reason;
+    $("#reason").innerHTML = systems[now].reason;
     $("#will").textContent = now === "linux" ? "may" : "will";
     $<HTMLAnchorElement>("#read").href =
       `https://github.com/sahaniindrajit/voocl/blob/main/scripts/${guide.read}`;
@@ -301,6 +317,8 @@ export function download() {
 
   // A download leaves the page as it is, so a note says what comes next.
   const note = $("#note");
+  const title = $(".note-title");
+  let shows = "#practice";
   let opener: HTMLElement | undefined;
   let openedAt = 0;
   const close = () => {
@@ -311,8 +329,8 @@ export function download() {
   $("#note-close").addEventListener("click", close);
   $("#note-show").addEventListener("click", () => {
     close();
-    $("#practice").scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
-    $("#practice-title").focus({ preventScroll: true });
+    $(shows).scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+    $(shows === "#practice" ? "#practice-title" : "#line").focus({ preventScroll: true });
   });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
@@ -326,6 +344,17 @@ export function download() {
     { passive: true },
   );
   watch($("#practice"), (seen) => seen && note.classList.remove("open"), 0.3);
+  const tell = (from: HTMLElement, head: string, text: string, to: string) => {
+    title.textContent = head;
+    $("#note-text").innerHTML = text;
+    shows = to;
+    opener = from;
+    note.classList.remove("small");
+    note.classList.add("open");
+    openedAt = scrollY;
+    void note.offsetWidth; // it can only take the focus once it's visible
+    $("#note-show").focus({ preventScroll: true });
+  };
   document.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>(
       "[data-start], .systems [data-file]",
@@ -334,15 +363,18 @@ export function download() {
     const from = link.dataset.start ?? link.closest<HTMLElement>("[data-system]")?.dataset.system;
     const name = link.href.split("/").pop() ?? "";
     choose((from ?? system) as System, name);
-    $("#note-file").textContent = name;
-    $("#note-text").innerHTML = guide.brief;
-    opener = link;
-    note.classList.remove("small");
-    note.classList.add("open");
-    openedAt = scrollY;
-    void note.offsetWidth; // it can only take the focus once it's visible
-    $("#note-show").focus({ preventScroll: true });
+    tell(link, `Downloading ${name}`, guide.brief, "#practice");
   });
+
+  for (const button of $$("[data-copy]"))
+    button.addEventListener("click", () => {
+      choose(button.dataset.copy as System);
+      navigator.clipboard.writeText(guide.line).then(
+        () => tell(button, "Command copied", guide.paste ?? "", "#command"),
+        // Not allowed to? Then it's there to select.
+        () => $("#command").scrollIntoView({ behavior: calm() ? "auto" : "smooth" }),
+      );
+    });
 
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(line.textContent ?? "").then(

@@ -44,11 +44,12 @@ const group = (words: string[]) =>
 const bars = `<p>${levels.map((l) => `<i style="height:${Math.round(l * 100)}%"></i>`).join("")}</p>`;
 
 const way = `<svg class="way" viewBox="0 0 12 20"><path d="M2 2l8 8-8 8"/></svg>`;
-/** How long a sentence takes from one side of its lane to the other. */
-const crossing = 7000;
+/** One round: a sentence goes in, and then it comes out clean. */
+const round = 11000;
 
 export function privacy() {
   const map = $("#map");
+  map.classList.toggle("still", calm());
   map.setAttribute("role", "img");
   map.innerHTML = `
     <div class="home"></div><div class="edge"></div>
@@ -74,13 +75,13 @@ export function privacy() {
   const voice = { el: $(".voice-lane > div", map), period: 1 };
   /** The words go one sentence at a time, and slow down in the middle to be read. */
   const lanes = [
-    { el: $(".heard > div", map), way: 1, late: 0, width: 1, room: 1 },
-    { el: $(".kept > div", map), way: -1, late: 0.15, width: 1, room: 1 },
+    { el: $(".heard > div", map), way: 1, from: 0, to: 0.52, width: 1, room: 1 },
+    { el: $(".kept > div", map), way: -1, from: 0.48, to: 1, width: 1, room: 1 },
   ];
   const noise = $$(".heard s", map).map((el) => ({ el, at: 0 }));
 
   let mode: Mode = "claude";
-  let travelled = crossing * 0.5;
+  let travelled = round * 0.2;
   const measure = () => {
     voice.period = (voice.el.firstElementChild as HTMLElement).offsetWidth || 1;
     for (const lane of lanes) {
@@ -91,8 +92,17 @@ export function privacy() {
   };
   const flow = () => {
     voice.el.style.transform = `translateX(${((travelled * 0.09) % voice.period) - voice.period}px)`;
-    for (const { el, way, late, width, room } of lanes) {
-      const part = (travelled / crossing + 1 - late) % 1;
+    const now = (travelled / round) % 1;
+    nodes.tidy.classList.toggle("works", !calm() && now > 0.4 && now < 0.56);
+    for (const { el, way, from, to, width, room } of lanes) {
+      if (calm()) {
+        // Without motion: all of it, with the noise crossed out.
+        const scale = Math.min(1, (room - 20) / width);
+        el.style.transform = `translateX(${(room - width * scale) / 2}px) scale(${scale})`;
+        for (const one of noise) one.el.style.setProperty("--struck", "1");
+        continue;
+      }
+      const part = Math.min(1, Math.max(0, (now - from) / (to - from)));
       const eased = part + (0.62 * Math.sin(2 * Math.PI * part)) / (2 * Math.PI);
       const x = (way > 0 ? eased : 1 - eased) * (room + width) - width;
       el.style.transform = `translateX(${x}px)`;
@@ -155,16 +165,8 @@ export function privacy() {
     ];
     for (const [node, away, look] of looks) {
       const tile = $("i", node);
-      const change = () => {
-        tile.innerHTML = look;
-        node.classList.toggle("out", away);
-        node.classList.remove("changing");
-      };
-      if (!running || tile.innerHTML === look) change();
-      else {
-        node.classList.add("changing");
-        setTimeout(() => mode === next && change(), 220);
-      }
+      if (tile.innerHTML !== look) tile.innerHTML = look;
+      node.classList.toggle("out", away);
     }
     selector.style.setProperty(
       "--chosen",

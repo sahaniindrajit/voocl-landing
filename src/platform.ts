@@ -3,8 +3,9 @@ export type System = "windows" | "macos" | "linux";
 const releases = "https://github.com/sahaniindrajit/voocl/releases/latest/download/";
 export const file = (name: string) => releases + name;
 
-const unsigned =
-  "Voocl is free and made by one person, so it goes without. Your system can’t tell who made it, and says so.";
+const agent = navigator.userAgent;
+const maker = `one person, <a href="https://github.com/sahaniindrajit">Indrajit Sahani</a>,`;
+const unsigned = `Voocl is free and made by ${maker} so it goes without. Your system can’t tell who made it, and says so.`;
 
 export const systems: Record<
   System,
@@ -28,16 +29,13 @@ export const systems: Record<
   },
   linux: {
     name: "Linux",
-    file: "voocl-linux-amd64.deb",
+    file: /Fedora|SUSE|Red Hat/i.test(agent) ? "voocl-linux-amd64.rpm" : "voocl-linux-amd64.deb",
     size: "8 MB",
     tray: "in the tray",
     warns: "It isn’t in a store, so Linux may warn you.",
-    reason:
-      "Voocl isn’t in your system’s own app store, so nobody there has looked at it. Your software center may say so.",
+    reason: `Voocl is free and made by ${maker} and it isn’t in your system’s own app store. Nobody there has looked at it, and your software center may say so.`,
   },
 };
-
-const agent = navigator.userAgent;
 
 /** Voocl is a desktop app, so a phone or tablet has nothing to download. */
 export const handheld =

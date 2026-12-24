@@ -233,12 +233,16 @@ export class Kinetic {
       const end = a.order.at(-1) ?? "";
       const sameEnd = end === b.order.at(-1) && !fades.has(end);
       if (sameEnd) {
-        this.placeCaret({
-          ...b.last,
-          y: mix(a.last.y, b.last.y, slide),
-          right: mix(a.last.right, b.last.right, slide),
-          size: mix(a.last.size, b.last.size, slide),
-        });
+        this.placeCaret(
+          {
+            ...b.last,
+            y: mix(a.last.y, b.last.y, slide),
+            right: mix(a.last.right, b.last.right, slide),
+            size: mix(a.last.size, b.last.size, slide),
+            // A word that goes around the others passes where it stands.
+          },
+          around.size && t > phase.fall && t < 1 ? between(t, 0.8, 0.9) : 1,
+        );
       } else {
         const there = t > phase.fallen;
         this.placeCaret(there ? b.last : a.last, there ? between(t, 0.9, 1) : 1 - leave);

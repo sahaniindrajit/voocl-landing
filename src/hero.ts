@@ -34,14 +34,16 @@ export function hero() {
     "aria-label",
     handheld ? "Hold to talk, a demo" : `${keys.replace(" + ", " ")}, hold to try a dictation`,
   );
-  const atRest = handheld ? "Let go to see it cleaned up" : `Hold ${keys}, or press here`;
+  const atRest = handheld
+    ? "A demo, no microphone. Hold, then let go."
+    : `Hold ${keys}, or press here`;
   hint.textContent = atRest;
 
   const get = $<HTMLAnchorElement>("#get");
   const others = $("#others");
   if (handheld) {
     // There's nothing to run here, so the link can go to a computer instead.
-    $("span", get).textContent = "Share the link";
+    $("span", get).textContent = "Send to my computer";
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
     $("#why span").textContent = "It isn’t signed, so expect a warning.";
@@ -52,13 +54,37 @@ export function hero() {
     get.dataset.start = system;
     // Which package is right depends on the Linux, so the button says which one it is.
     const linux = system === "linux";
-    $("span", get).textContent = linux ? "Download .deb" : `Download for ${name}`;
+    const [mine, other] = get.href.endsWith("rpm") ? ["rpm", "deb"] : ["deb", "rpm"];
+    $("span", get).textContent = linux ? `Download .${mine}` : `Download for ${name}`;
     const rest = Object.entries(systems).filter(([id]) => id !== system);
     others.textContent = linux
-      ? ".rpm, AppImage and other systems"
+      ? `.${other}, AppImage and other systems`
       : `Also for ${rest.map(([, s]) => s.name).join(" and ")}`;
     $("#why span").textContent = warns;
   }
+
+  /** What was cut stays above the clean text, small, as the app's history shows it. */
+  const cuts = $("#cuts");
+  const show = ([raw, clean]: [State, State]) => {
+    const stays = new Set(clean.words.flatMap((w) => (typeof w === "string" ? [] : [w.id])));
+    const gone: string[] = [];
+    let open = false;
+    for (const word of raw.words) {
+      if (typeof word === "string") continue;
+      const cut = !stays.has(word.id);
+      if (cut && open) gone.push(`${gone.pop() ?? ""} ${word.text}`);
+      else if (cut) gone.push(word.text);
+      open = cut;
+    }
+    cuts.replaceChildren(
+      ...gone.map((words) => {
+        const el = document.createElement("s");
+        el.textContent = words.replace(/,$/, "");
+        return el;
+      }),
+    );
+    cuts.classList.add("on");
+  };
 
   let turn = 0;
   let held = false;
@@ -73,6 +99,7 @@ export function hero() {
     const phrase = phrases[index] ?? phrases[0];
     if (!phrase) return;
     stage.style.opacity = "1";
+    cuts.classList.remove("on");
     if (index > 0 && !calm()) {
       pill.show("listening");
       kinetic.busy(true);
@@ -84,10 +111,13 @@ export function hero() {
       if (index > 0) kinetic.say(0, kinetic.count(0));
       while (held) await sleep(50, signal);
       kinetic.morph(0, 1, 1);
+      show(phrase);
       if (index === 0) return;
       await sleep(6000, signal);
-      kinetic.load(phrases[0] ?? phrase);
+      const first = phrases[0] ?? phrase;
+      kinetic.load(first);
       kinetic.morph(0, 1, 1);
+      show(first);
       return;
     }
     kinetic.busy(true);
@@ -107,9 +137,13 @@ export function hero() {
     wave.level = 0;
     pill.show("processing");
     let shown = false;
+    // The strike is what Voocl is about, so it rests before the words go.
+    const [all, from, rest] = [1900, 510, 450];
     await tween(
-      1450,
-      (t) => {
+      all,
+      (part) => {
+        const ms = part * all;
+        const t = (ms - Math.min(rest, Math.max(0, ms - from))) / (all - rest);
         kinetic.morph(0, 1, t);
         if (shown || t < cutAt) return;
         shown = true;
@@ -118,14 +152,18 @@ export function hero() {
       signal,
     );
     kinetic.busy(false);
+    show(phrase);
     await sleep(700, signal);
     pill.show("idle");
     wave.parted = false;
     if (index === 0) return;
     await sleep(6000, signal);
+    cuts.classList.remove("on");
     await tween(260, (t) => (stage.style.opacity = String(1 - t)), signal);
-    kinetic.load(phrases[0] ?? phrase);
+    const first = phrases[0] ?? phrase;
+    kinetic.load(first);
     kinetic.morph(0, 1, 1);
+    show(first);
     await tween(260, (t) => (stage.style.opacity = String(t)), signal);
   }
 

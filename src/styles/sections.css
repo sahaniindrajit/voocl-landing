@@ -117,6 +117,25 @@
   position: absolute;
   inset: 0;
 }
+/* What was cut, as the app's history shows it. */
+.cuts {
+  position: absolute;
+  bottom: calc(100% + clamp(10px, 1.9svh, 20px));
+  left: 0;
+  display: flex;
+  gap: 1em;
+  color: rgb(255 255 255 / 0.76);
+  font: 540 clamp(1.0625rem, 1.5vw, 1.375rem) / 1.3 var(--display);
+  white-space: nowrap;
+  opacity: 0;
+}
+.cuts.on {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+.cuts s {
+  text-decoration: line-through 0.1em var(--mint);
+}
 .hero-row {
   display: flex;
   align-items: end;
@@ -131,7 +150,6 @@
   text-wrap: pretty;
 }
 .lead,
-#mode-need,
 .download-head p {
   font-size: 1.1875rem;
 }
@@ -160,9 +178,6 @@
 }
 .try {
   order: 1;
-}
-.try p {
-  font-size: 1.1875rem;
 }
 #hold {
   display: flex;
@@ -225,7 +240,7 @@
   background: var(--page);
 }
 .js .clean {
-  height: 230vh;
+  height: 280vh;
 }
 /* Taller than the window, with large text for example, it can't be pinned. */
 .js .clean.loose {
@@ -239,9 +254,9 @@
   top: 0;
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: clamp(28px, 6vh, 72px);
+  gap: clamp(28px, 6.5vh, 80px);
   min-height: 100svh;
-  padding: clamp(40px, 7.5vh, 88px) var(--gutter) clamp(24px, 4.5vh, 56px);
+  padding: var(--top) var(--gutter) clamp(24px, 4.5vh, 56px);
 }
 /* Here the sentence is the headline, so the title is its caption. */
 .clean h2 {
@@ -252,7 +267,7 @@
 .clean-grid {
   display: grid;
   grid-template-rows: minmax(0, 27vw) auto;
-  align-content: center;
+  align-content: space-between;
   gap: clamp(20px, 4vh, 48px);
 }
 #morph {
@@ -277,8 +292,8 @@
   content: "";
   position: absolute;
   left: -21px;
-  top: 17px;
-  height: 1.7rem;
+  top: calc(14px + var(--title) * 0.12);
+  height: calc(var(--title) * 0.9);
   width: 5px;
   border-radius: 3px;
   background: var(--strike);
@@ -289,13 +304,12 @@
   transform: rotate(20deg) scaleY(1);
 }
 .styles strong {
-  font: 640 1.75rem/1.1 var(--display);
-  letter-spacing: -0.02em;
+  font: 640 var(--title) / 1.1 var(--display);
+  letter-spacing: -0.025em;
 }
 .styles span {
   grid-column: 1 / -1;
   color: var(--pencil);
-  font-size: 1.1875rem;
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -316,24 +330,23 @@
   grid-template-rows: 1fr auto;
   gap: 28px var(--gap);
   min-height: min(100svh, 1100px);
-  padding: clamp(48px, 9vh, 112px) var(--gutter) clamp(24px, 4vh, 48px);
+  padding: var(--top) var(--gutter) clamp(24px, 4vh, 48px);
   background: var(--mint);
   color: #06281f;
 }
 .apps-text {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
+  gap: 28px;
+}
+.apps-now,
+.apps-why {
+  transition:
+    opacity 0.14s,
+    transform 0.25s var(--out);
 }
 .apps-now {
-  min-height: 20rem;
-  transition:
-    opacity 0.2s,
-    transform 0.25s var(--out);
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
+  margin-top: auto;
 }
 .keys {
   display: flex;
@@ -357,7 +370,7 @@
   color: var(--mint);
 }
 .said {
-  margin: 12px 0 28px;
+  margin-top: 12px;
   font: 600 clamp(1.625rem, min(3.1vw, 5vh), 3.25rem) / 1.12 var(--display);
   letter-spacing: -0.02em;
   text-wrap: pretty;
@@ -384,17 +397,17 @@
 .leaving {
   opacity: 0;
 }
-.apps-now.leaving {
-  transform: translateY(10px);
+:is(.apps-now, .apps-why).leaving {
+  transform: translateY(8px);
 }
 .apps h3 {
-  font-size: 1.1875rem;
-  font-weight: 640;
-  line-height: 1.35;
+  margin-bottom: 4px;
+  font: 640 1.375rem/1.2 var(--display);
+  letter-spacing: -0.015em;
 }
-.apps-now > p:last-child {
+.apps-why {
   max-width: 30em;
-  min-height: 3em;
+  min-height: 7.75rem;
 }
 /* The next app comes in along the logo's slant, over the last one. */
 .changing {
@@ -588,7 +601,7 @@
   gap: clamp(20px, 3.4vh, 48px);
   align-content: space-between;
   min-height: min(100svh, 1300px);
-  padding: clamp(40px, 6.5vh, 104px) var(--gutter);
+  padding: var(--top) var(--gutter) clamp(32px, 6vh, 80px);
   background: var(--deep);
   color: white;
   --focus: var(--mint);
@@ -602,6 +615,9 @@
 }
 html:not(.js) :is(.apps, .pin, .privacy) {
   min-height: 0;
+}
+html:not(.js) .command code {
+  border-radius: 14px;
 }
 html:not(.js) .clean-grid {
   grid-template-rows: none;
@@ -663,7 +679,7 @@ html:not(.js) .compare :is(.grip, input) {
   initial-value: 68%;
 }
 .map {
-  --high: max(19rem, clamp(300px, 43vh, 580px));
+  --high: max(18rem, clamp(290px, 40vh, 560px));
   --tile: 76px;
   --pad: 32px;
   --speech: calc(50% + (var(--gap) + var(--tile)) / 2);
@@ -851,11 +867,20 @@ html:not(.js) .compare :is(.grip, input) {
   font-size: 1.625rem;
   transition: background 0.3s;
 }
+/* What takes its place comes in softly, and Cleanup shows when it works. */
 .node > i > * {
-  transition: opacity 0.18s;
+  animation: appear 0.2s both;
 }
-.node.changing > i > * {
-  opacity: 0;
+.node.works > i {
+  animation: work 0.5s ease-in-out;
+}
+@keyframes work {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.still .lane {
+  mask: none;
 }
 .node.out > i,
 .node[data-node="app"] > i {
@@ -913,7 +938,7 @@ html:not(.js) .compare :is(.grip, input) {
 }
 #mode-what,
 #mode-price {
-  font: 640 clamp(1.5rem, 2.3vw, 2.375rem) / 1.1 var(--display);
+  font: 640 var(--title) / 1.1 var(--display);
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -951,7 +976,7 @@ html:not(.js) .compare :is(.grip, input) {
   grid-template-columns: var(--side) 1fr;
   grid-template-rows: auto auto auto;
   gap: clamp(20px, 3.4vh, 40px) var(--gap);
-  padding: clamp(56px, 8vh, 104px) var(--gutter) clamp(24px, 4vh, 48px);
+  padding: var(--top) var(--gutter) clamp(24px, 4vh, 48px);
 }
 .app-text {
   display: contents;
@@ -959,11 +984,6 @@ html:not(.js) .compare :is(.grip, input) {
 .app-text > p,
 .app dt {
   color: var(--pencil);
-}
-@media (min-width: 1180px) {
-  .app-pin {
-    grid-template-columns: 2fr 1fr;
-  }
 }
 .app-text > p {
   align-self: end;
@@ -986,6 +1006,15 @@ html:not(.js) .compare :is(.grip, input) {
   letter-spacing: -0.03em;
   white-space: nowrap;
   color: var(--leaf);
+}
+@media (min-width: 1180px) {
+  .app-pin,
+  .app dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .app h2 {
+    grid-column: span 2;
+  }
 }
 .compare {
   container-type: size;
@@ -1037,6 +1066,9 @@ html:not(.js) .compare :is(.grip, input) {
   font-variant-numeric: tabular-nums;
 }
 /* What else it does for you, above the number that the window leaves. */
+.spare-box {
+  display: contents;
+}
 .spare {
   grid-column: 1 / -1;
   display: grid;
@@ -1047,12 +1079,11 @@ html:not(.js) .compare :is(.grip, input) {
 .spare strong {
   display: block;
   margin-bottom: 4px;
-  font: 640 clamp(1.5rem, 2.2vw, 2.5rem) / 1.1 var(--display);
+  font: 640 var(--title) / 1.1 var(--display);
   letter-spacing: -0.025em;
 }
 .spare span {
   color: var(--pencil);
-  font-size: 1.1875rem;
 }
 .spare kbd {
   font: inherit;
@@ -1153,10 +1184,15 @@ html:not(.js) .compare :is(.grip, input) {
     animation-timeline: --app;
     animation-range: contain 44% contain 56%;
   }
+  /* What's left of the height is around them, and never one empty band. */
+  .pinned .spare-box {
+    grid-area: 2 / 1 / auto / -1;
+    display: grid;
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 3fr);
+    margin-bottom: calc(var(--number) * 0.69 + clamp(20px, 4.4vh, 44px));
+  }
   .pinned .spare {
-    grid-row: 2;
-    align-self: end;
-    margin-bottom: calc(var(--number) * 0.69 + clamp(24px, 4.6vh, 56px));
+    grid-area: 2 / 1;
     padding-top: clamp(12px, 2vh, 24px);
     border-top: 1px solid var(--rule);
     animation-range: contain 20% contain 34%;
@@ -1167,7 +1203,7 @@ html:not(.js) .compare :is(.grip, input) {
     }
   }
   .pinned .app-pin {
-    --number: min((100vw - 2 * var(--gutter)) / 2.79, 60svh);
+    --number: min((100vw - 2 * var(--gutter)) / 2.79, var(--room, 60svh));
   }
   .pinned .app dl {
     grid-area: 2 / 1 / 4 / -1;
@@ -1185,6 +1221,7 @@ html:not(.js) .compare :is(.grip, input) {
     /* From one margin to the other, also where its height is what limits it. */
     display: flex;
     justify-content: space-between;
+    width: min(100%, 2.79em);
     margin-inline: -0.027em 0;
     font-size: var(--number);
     line-height: 0.78;
@@ -1251,7 +1288,7 @@ html:not(.js) .compare :is(.grip, input) {
       grid-template-rows: auto auto minmax(0, 1fr) 48px auto;
     }
     .pinned .compare,
-    .pinned .spare {
+    .pinned .spare-box {
       grid-row: 3;
     }
     .pinned .tray {
@@ -1313,11 +1350,6 @@ html:not(.js) .compare :is(.grip, input) {
     display: block;
   }
 }
-@container (min-aspect-ratio: 2.6) {
-  .compare .foot {
-    clip-path: inset(61% 0 0);
-  }
-}
 .compare .over {
   clip-path: polygon(
     calc(var(--at) + 18.2cqh) 0,
@@ -1340,8 +1372,8 @@ html:not(.js) .compare :is(.grip, input) {
 /* A handle that doesn't look like one more slash, below the chart. */
 .grip {
   position: absolute;
-  top: calc(78% - 24px);
-  left: calc(var(--at) - 10.2cqh - 24px);
+  top: calc(65% - 24px);
+  left: calc(var(--at) - 5.5cqh - 24px);
   width: 48px;
   height: 48px;
   border: 2px solid var(--forest);
@@ -1351,6 +1383,13 @@ html:not(.js) .compare :is(.grip, input) {
     center / 24px no-repeat;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
   transition: scale 0.2s var(--out);
+}
+/* Between the chart and the history here too. */
+@container (max-aspect-ratio: 1.95) {
+  .grip {
+    top: calc(51% - 24px);
+    left: calc(var(--at) - 0.4cqh - 24px);
+  }
 }
 .compare:hover .grip {
   scale: 1.1;
@@ -1371,7 +1410,7 @@ html:not(.js) .compare :is(.grip, input) {
 
 /* All three systems, side by side. */
 .download {
-  padding: clamp(64px, 11vh, 128px) var(--gutter) var(--gutter);
+  padding: clamp(56px, 10.5vh, 120px) var(--gutter) var(--gutter);
   background: var(--forest);
   color: white;
   --focus: var(--mint);
@@ -1383,6 +1422,9 @@ html:not(.js) .compare :is(.grip, input) {
   justify-content: space-between;
   gap: 16px 40px;
   margin-bottom: clamp(28px, 5vh, 56px);
+}
+.download-head p {
+  max-width: 33em;
 }
 .systems {
   display: grid;
@@ -1435,16 +1477,21 @@ html:not(.js) .compare :is(.grip, input) {
 .rest {
   align-self: stretch;
   display: grid;
-  align-content: space-between;
+  align-content: start;
 }
 .hint a {
-  display: block;
-  width: fit-content;
-  padding-block: 6px 10px;
+  display: inline-block;
+  padding-block: 5px;
 }
-.handheld .files .main {
+.handheld .files .main,
+.handheld .files .main:hover {
   background: rgb(255 255 255 / 0.1);
   color: white;
+}
+/* Commands are for the computer. */
+.handheld .files.script,
+.handheld .files.script + .hint {
+  display: none;
 }
 #send-page[hidden] {
   display: none;
@@ -1483,6 +1530,10 @@ html:not(.js) .compare :is(.grip, input) {
   font-size: 1rem;
   font-weight: 430;
 }
+.files.script .button {
+  white-space: normal;
+  text-align: left;
+}
 /* The visitor's own system comes first, in the brand's bright color. */
 @property --fill {
   syntax: "<percentage>";
@@ -1495,12 +1546,7 @@ html:not(.js) .compare :is(.grip, input) {
 }
 .systems .own {
   overflow: clip;
-  background: linear-gradient(
-    110deg,
-    var(--mint) min(68%, var(--fill)),
-    #6fd3a0 min(68.1%, var(--fill)) var(--fill),
-    #175244 var(--fill)
-  );
+  background: linear-gradient(110deg, var(--mint) var(--fill), #175244 var(--fill));
   transition:
     --fill 0.7s var(--out) 0.1s,
     color 0.15s 0.12s;
@@ -1515,8 +1561,13 @@ html:not(.js) .compare :is(.grip, input) {
   font-weight: 540;
 }
 .systems .own > .icon {
-  height: clamp(80px, min(8vw, 14vh), 150px);
+  height: clamp(72px, min(8vw, 12vh), 150px);
+}
+.systems:not(.waiting) .own > .icon {
   color: #06281f;
+  transition:
+    transform 0.35s var(--out),
+    color 0.15s 0.12s;
 }
 .systems .own h3 {
   font-size: min(clamp(2.75rem, 6vw, 7rem), 19cqi);
@@ -1530,9 +1581,12 @@ html:not(.js) .compare :is(.grip, input) {
   height: 0.8em;
   margin-left: 0.2em;
   border-radius: 1em;
-  background: white;
+  background: var(--strike);
   transform: rotate(20deg);
   vertical-align: -0.07em;
+}
+.systems.waiting .own > .icon {
+  color: var(--mint);
 }
 /* One bright button is enough. The others wait for the pointer. */
 .systems:has(.own) article:not(.own) .main {
@@ -1588,7 +1642,7 @@ html:not(.js) .compare :is(.grip, input) {
     height: 84px;
   }
   .map {
-    --high: 18rem;
+    --high: 17.5rem;
     --tile: 56px;
   }
   .node > i {
@@ -1598,11 +1652,11 @@ html:not(.js) .compare :is(.grip, input) {
     display: none;
   }
   .privacy {
-    padding-block: 28px 24px;
-    gap: 14px;
+    padding-block: 40px 28px;
+    gap: 24px;
   }
   .facts {
-    padding-top: 18px;
+    padding-top: 20px;
   }
 }
 @media (max-height: 800px) and (min-width: 1180px) {
@@ -1663,6 +1717,9 @@ html:not(.js) .compare :is(.grip, input) {
 .note-box .button {
   min-height: 48px;
 }
+.note-box p:not(.note-title) {
+  text-wrap: pretty;
+}
 #note-close {
   min-height: 44px;
   text-decoration: underline;
@@ -1674,7 +1731,7 @@ html:not(.js) .compare :is(.grip, input) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(32px, 5vw, 96px) var(--gap);
-  padding: clamp(64px, 11vh, 128px) var(--gutter);
+  padding: clamp(56px, 10.5vh, 120px) var(--gutter);
   background: var(--page);
 }
 .warning-text {
@@ -2023,11 +2080,11 @@ footer {
     font-weight: 640;
   }
   .js .clean {
-    height: 220vh;
+    height: 260vh;
   }
   /* The three styles are one row, and the chosen one says what it does. */
   .styles {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.25rem), 1fr));
     gap: 4px;
     padding: 5px 5px 4.4rem;
     border-radius: 18px;
@@ -2086,12 +2143,16 @@ footer {
   .stage {
     order: 3;
   }
-  .apps > .fine {
+  .apps-why {
     order: 4;
+    min-height: 0;
+  }
+  .apps > .fine {
+    order: 5;
   }
   .apps-now {
-    min-height: 14rem;
-    justify-content: start;
+    min-height: 9.5rem;
+    margin-top: 0;
   }
   .stage {
     min-height: 460px;
@@ -2118,11 +2179,11 @@ footer {
   }
   .spare {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: clamp(12px, 2vh, 20px);
   }
   .spare strong {
-    font: 640 1.0625rem/1.35 var(--text);
-    letter-spacing: 0;
+    font-size: 1.375rem;
+    letter-spacing: -0.015em;
   }
   .spare span {
     display: block;
@@ -2314,7 +2375,7 @@ footer {
     --n: 3;
   }
   .node[data-node] > span {
-    top: -8px;
+    top: calc(50% - 2.1rem);
     bottom: auto;
     left: calc(100% + 16px);
     right: auto;
@@ -2323,7 +2384,7 @@ footer {
   }
   .lane,
   .typed {
-    top: calc(var(--row) * var(--n, 0) + var(--row) / 2 + 2px);
+    top: calc(var(--row) * var(--n, 0) + var(--row) / 2 + 0.125rem);
     left: calc(var(--pad) + var(--tile) + 6px);
     right: 0;
     height: 2rem;
@@ -2376,8 +2437,33 @@ footer {
     white-space: normal;
     padding-block: 12px;
   }
+  .apps {
+    gap: 20px;
+  }
   .stage {
-    min-height: 420px;
+    min-height: 330px;
+  }
+  .apps-why {
+    min-height: 9.25rem;
+    margin-top: 12px;
+  }
+}
+/* The button comes first where a phone's browser leaves little room. */
+@media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {
+  #hold kbd {
+    height: 52px;
+  }
+  .hero-row {
+    gap: 18px;
+    padding-top: 12px;
+  }
+  .pitch {
+    display: flex;
+    flex-direction: column;
+  }
+  .pitch .actions {
+    order: -1;
+    margin: 0 0 16px;
   }
 }
 @media (max-width: 420px) {
@@ -2461,7 +2547,7 @@ footer {
   }
 }
 /* A phone on its side: the headline and the rest are next to each other. */
-@media (max-height: 480px) and (min-width: 600px) {
+@media (max-height: 480px) and (min-width: 540px) {
   .hero {
     grid-template: 1fr auto / 5fr 6fr;
     column-gap: var(--gap);
@@ -2470,6 +2556,9 @@ footer {
   }
   .headline {
     min-height: 120px;
+  }
+  .cuts {
+    display: none;
   }
   .hero-row {
     flex-direction: column;
@@ -2585,10 +2674,13 @@ footer {
     border: 1px solid ButtonBorder;
   }
   [aria-pressed="true"],
-  [aria-checked="true"],
-  :is([aria-pressed="true"], .styles [aria-pressed="true"]) * {
+  [aria-checked="true"] {
     forced-color-adjust: none;
     background: Highlight !important;
+    color: HighlightText !important;
+  }
+  :is([aria-pressed="true"], .styles [aria-pressed="true"]) :not(img, i) {
+    background: none !important;
     color: HighlightText !important;
   }
   .caret::before,

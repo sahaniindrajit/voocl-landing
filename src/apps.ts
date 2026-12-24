@@ -16,6 +16,8 @@ type Scene = {
   said: string;
   what: string;
   why: string;
+  /** What it needs, where that isn't everything. */
+  need?: string;
   /** The window. What Voocl writes goes into [data-out]. */
   view: string;
   out: string;
@@ -64,7 +66,8 @@ const scenes: Scene[] = [
     keys: dictate,
     said: "~Yeah, ~so, the numbers work, can you, ~uh, send the final thing by Friday?",
     what: "Formal here, casual there",
-    why: "Every app can have a style of its own, so email reads like email.",
+    why: "Every app can have a style of its own.",
+    need: "Formal needs an OpenAI or Claude key. Styles per app don’t work on Wayland.",
     view: `<div class="mail"><aside><b>Compose</b><p class="on">Inbox <small>4</small></p><p>Starred</p><p>Sent</p><p>Drafts</p></aside><div>
       <header>Proposal <small>Inbox</small></header>
       <div class="letter">${person("Priya", "#7a4fb5")}<div><strong>Priya <small>to me, 2:10 PM</small></strong>
@@ -80,6 +83,7 @@ const scenes: Scene[] = [
     said: "Git commit dash m, fix the, ~um, camel case user name check.",
     what: "It knows code when it hears it",
     why: "Switch on programming terms, and “camel case user name” becomes userName.",
+    need: "Needs an OpenAI or Claude key.",
     view: `<div class="code"><aside><h5>src</h5><p>api.ts</p><p>index.ts</p><p class="on">login.ts</p><p>session.ts</p></aside><div>
       <pre><u>import</u> { check } <u>from</u> <s>"./api"</s>;
 <u>import</u> { start } <u>from</u> <s>"./session"</s>;
@@ -103,6 +107,7 @@ const scenes: Scene[] = [
     said: "Make this shorter.",
     what: "Select text and say what to change",
     why: "“Turn this into a list.” “Translate it into French.” The new text takes its place.",
+    need: "Needs an OpenAI or Claude key.",
     view: `<div class="note"><aside><h5>Northside</h5><p>Home</p><p class="on">Launch notes</p><p>Roadmap</p><p>Meetings</p><p>Team</p></aside><div>
       <header>Northside <small>/</small> Launch notes</header>
       <div class="sheet"><h4>Launch notes</h4><p class="lead"><q data-out data-before="We had originally been planning to launch on Tuesday, but after talking it over with the team we decided that it would be better to wait until Thursday."></q></p>
@@ -116,6 +121,7 @@ const scenes: Scene[] = [
     said: "I’ll be there ~at ~six, ~no, at seven. Can you save me a seat?",
     what: "Speak English, send Spanish",
     why: "Switch on translation, and every dictation arrives in the language you picked.",
+    need: "Needs an OpenAI or Claude key.",
     view: `<div class="talk"><header>${person("Lucía", "#b5486b")}<strong>Lucía</strong></header><div>
       <p>¡Hola! ¿Qué tal el viaje? <small>18:02</small></p><p class="me">Muy bien, ya estoy en casa. <small>18:05</small></p>
       <p class="me">¡Feliz cumpleaños! 🎉 <small>18:05</small></p><p>¡Gracias! Cenamos en casa de Marta. <small>18:09</small></p><p>¿Vienes esta noche? <small>18:09</small></p></div>
@@ -130,7 +136,8 @@ export function apps() {
   const dock = $("#dock");
   const pause = $("#pause");
   const stage = $(".stage");
-  const now = $(".apps-now");
+  const texts = $$(".apps-now, .apps-why");
+  const leaving = (on: boolean) => texts.forEach((el) => el.classList.toggle("leaving", on));
   const keys = $("#app-keys");
   const said = $("#app-said");
   let index = 0;
@@ -183,7 +190,7 @@ export function apps() {
       .join("");
     said.classList.add("cut");
     $("#app-what").textContent = scene.what;
-    $("#app-why").textContent = scene.why;
+    $("#app-why").textContent = [scene.why, scene.need].filter(Boolean).join(" ");
     $("#app-result").textContent = `In ${scene.name}, Voocl writes: ${scene.out}`;
     $(scene.sends ? "[data-sent]" : "[data-out]", view).textContent = scene.out;
   }
@@ -258,21 +265,25 @@ export function apps() {
     old.removeAttribute("id");
     old.classList.add("old");
     stage.prepend(old);
-    now.classList.add("leaving");
+    leaving(true);
     const scene = scenes[i];
     if (scene) view.innerHTML = scene.view;
     const before = $("[data-out]", view);
     before.textContent = before.dataset.before ?? "";
     view.classList.add("before");
+    // What was chosen shows at once, and every choice starts the wipe anew.
+    index = i;
+    buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
+    void stage.offsetWidth;
     stage.classList.add("changing");
-    await sleep(200, signal);
+    await sleep(140, signal);
     set(i);
     $("[data-out]", view).textContent = before.textContent;
     view.classList.add("before");
     said.classList.remove("cut");
     say(0);
-    now.classList.remove("leaving");
-    await sleep(420, signal);
+    leaving(false);
+    await sleep(480, signal);
     old.remove();
     stage.classList.remove("changing");
   }
@@ -281,7 +292,7 @@ export function apps() {
     run.abort();
     run = new AbortController();
     const { signal } = run;
-    now.classList.remove("leaving");
+    leaving(false);
     if (!visible || calm()) {
       rest();
       set(i);

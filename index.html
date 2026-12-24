@@ -133,6 +133,7 @@
         <div class="headline">
           <h1>Just talk. <br />It’s typed.</h1>
           <div id="headline" aria-hidden="true"></div>
+          <p class="cuts" id="cuts" aria-hidden="true"></p>
         </div>
         <div class="hero-row">
           <div class="try script">
@@ -144,9 +145,9 @@
           </div>
           <div class="pitch">
             <p>
-              Voocl is free, open-source dictation for Windows, macOS and Linux. Hold a key, speak
-              English, and clean text lands in any app. Use your own OpenAI or Claude key, or run it
-              offline.
+              Free, open-source dictation for Windows, macOS and Linux. Hold two keys, speak
+              English, and clean text lands in any app. Run it offline, or connect OpenAI or Claude
+              with an API key, typically under $1 a month.
             </p>
             <div class="actions">
               <a class="button" id="get" href="#download"
@@ -204,6 +205,8 @@
             <div class="apps-now">
               <p class="keys" id="app-keys"></p>
               <p class="said" id="app-said"></p>
+            </div>
+            <div class="apps-why">
               <h3 id="app-what">Slack, Gmail, VS Code, Notion, WhatsApp and the rest</h3>
               <p id="app-why">
                 Send with your voice, give each app its own style, dictate code, change selected
@@ -230,14 +233,14 @@
               <svg class="icon" aria-hidden="true"><use href="#pause-icon" /></svg>
             </button>
           </div>
-          <p class="fine">
+          <p class="fine nojs">
             Formal, code terms, translation and voice editing need an OpenAI or Claude key. Styles
             per app don’t work on Wayland.
           </p>
         </section>
       </div>
 
-      <div class="join level mint">
+      <div class="join mint">
         <section class="privacy" id="privacy" aria-labelledby="privacy-title">
           <div class="privacy-head">
             <h2 id="privacy-title">You decide who hears you.</h2>
@@ -276,8 +279,8 @@
             </li>
             <li><strong>Keys in the keychain</strong> Your system’s own, never a file.</li>
             <li>
-              <strong>It checks for updates</strong> On GitHub. Once a day it also counts installs,
-              with a random ID and versions. You can switch that off.
+              <strong>It checks for updates</strong> And counts installs, with a random ID and
+              versions. You can switch that off.
             </li>
           </ul>
         </section>
@@ -293,20 +296,22 @@
                 your history, your own words and snippets, or the time you’ve saved.
               </p>
             </div>
-            <ul class="spare">
-              <li>
-                <strong>Long text?</strong>
-                <span><kbd id="free-keys">Ctrl+Alt+Space</kbd> keeps listening, hands-free.</span>
-              </li>
-              <li>
-                <strong>Couldn’t paste?</strong>
-                <span>Your text is on the clipboard.</span>
-              </li>
-              <li>
-                <strong>Connection lost?</strong>
-                <span>Try again with the same recording.</span>
-              </li>
-            </ul>
+            <div class="spare-box">
+              <ul class="spare">
+                <li>
+                  <strong>Long text?</strong>
+                  <span><kbd id="free-keys">Ctrl+Alt+Space</kbd> listens hands-free.</span>
+                </li>
+                <li>
+                  <strong>Couldn’t paste?</strong>
+                  <span>Your text is on the clipboard.</span>
+                </li>
+                <li>
+                  <strong>Connection lost?</strong>
+                  <span>Try again with the same recording.</span>
+                </li>
+              </ul>
+            </div>
             <dl>
               <div>
                 <dt>of memory while it waits, measured on Windows</dt>
@@ -321,19 +326,19 @@
                 <dd id="app-size">18 MB</dd>
               </div>
             </dl>
-            <div class="compare" id="compare" style="--at: 62%">
+            <div class="compare" id="compare" style="--at: 68%">
               <div>
                 <img
-                  src="./src/assets/home-light.webp"
+                  src="./src/assets/home-tall-light.webp"
                   width="2080"
                   height="1440"
                   loading="lazy"
                   alt="Voocl’s home page with sample data: 36 minutes saved today, 2,057 words, and a history where the words that cleanup removed are struck through."
                 />
                 <img
-                  src="./src/assets/foot-light.webp"
+                  src="./src/assets/foot-tall-light.webp"
                   width="2080"
-                  height="260"
+                  height="262"
                   loading="lazy"
                   alt=""
                   class="foot"
@@ -341,16 +346,16 @@
               </div>
               <div class="over">
                 <img
-                  src="./src/assets/home-dark.webp"
+                  src="./src/assets/home-tall-dark.webp"
                   width="2080"
                   height="1440"
                   loading="lazy"
                   alt=""
                 />
                 <img
-                  src="./src/assets/foot-dark.webp"
+                  src="./src/assets/foot-tall-dark.webp"
                   width="2080"
-                  height="260"
+                  height="262"
                   loading="lazy"
                   alt=""
                   class="foot"
@@ -361,7 +366,7 @@
                 type="range"
                 min="0"
                 max="100"
-                value="56"
+                value="62"
                 aria-label="Compare the light and the dark theme"
               />
             </div>
@@ -381,7 +386,7 @@
               <svg viewBox="0 0 16 16">
                 <path d="M2 6.5v3h2.5L8 12.5v-9L4.5 6.5zM11 6a3 3 0 0 1 0 4M13 4a6 6 0 0 1 0 8" />
               </svg>
-              <span>4:14 PM</span>
+              <span>6:13 PM</span>
             </div>
           </div>
         </section>
@@ -392,12 +397,12 @@
           <div class="download-head">
             <h2 id="download-title">Download Voocl</h2>
             <p>
-              Free and open source. Use your own OpenAI or Claude key, or run it offline with no key
-              at all. English only for now.
+              Free and open source. Offline it needs no key, just a 670 MB speech model once. With
+              an OpenAI or Claude key, typical use costs under $1 a month. English only for now.
             </p>
             <a class="button" id="send-page" href="#top" hidden
               ><svg class="icon" aria-hidden="true"><use href="#send" /></svg
-              ><span>Share the link</span></a
+              ><span>Send to my computer</span></a
             >
           </div>
           <div class="systems">
@@ -414,12 +419,17 @@
                 >
               </div>
               <div class="rest">
+                <div class="files more script">
+                  <button type="button" class="button" data-copy="windows">
+                    <span>Copy install command</span>
+                  </button>
+                </div>
                 <p class="hint">
-                  This file doesn’t update itself.
-                  <a href="#command" data-guide="windows">Install by command, and it does</a>
+                  The command usually gets no warning, and updates itself.
+                  <a class="nojs" href="#command">See the command</a>
                 </p>
                 <p class="hint">
-                  Windows will warn you.
+                  <strong>Windows will warn you</strong> about the file.
                   <a href="#warning" data-guide="windows">See what to press</a>
                 </p>
               </div>
@@ -437,12 +447,17 @@
                 >
               </div>
               <div class="rest">
+                <div class="files more script">
+                  <button type="button" class="button" data-copy="macos">
+                    <span>Copy install command</span>
+                  </button>
+                </div>
                 <p class="hint">
-                  Know the Terminal?
-                  <a href="#command" data-guide="macos">One command skips the block</a>
+                  The command goes into Terminal, and gets no block.
+                  <a class="nojs" href="#command">See the command</a>
                 </p>
                 <p class="hint">
-                  macOS blocks it once.
+                  <strong>macOS blocks the file once.</strong>
                   <a href="#warning" data-guide="macos"
                     >See what to do<span class="sr"> on macOS</span></a
                   >
@@ -452,10 +467,7 @@
             <article data-system="linux">
               <svg class="icon" aria-hidden="true"><use href="#linux" /></svg>
               <h3>Linux</h3>
-              <p>
-                Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD. Before GNOME 48 or
-                Plasma 6, sign in with Xorg.
-              </p>
+              <p>Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD</p>
               <div class="files">
                 <a
                   class="button main"
@@ -480,7 +492,11 @@
                   >
                 </div>
                 <p class="hint">
-                  Your software center may warn you.
+                  Not sure which?
+                  <a href="#command" data-guide="linux">One command picks it</a>
+                </p>
+                <p class="hint">
+                  <strong>You may get a warning,</strong> and Ubuntu 24.04 needs one more step.
                   <a href="#warning" data-guide="linux"
                     >See what to do<span class="sr"> on Linux</span></a
                   >
@@ -500,8 +516,9 @@
             <p>
               <span id="reason"
                 >Apple and certificate companies charge every year to vouch for an app. Voocl is
-                free and made by one person, so it goes without. Your system can’t tell who made it,
-                and says so.</span
+                free and made by one person,
+                <a href="https://github.com/sahaniindrajit">Indrajit Sahani</a>, so it goes without.
+                Your system can’t tell who made it, and says so.</span
               >
               That’s fair.
               <a href="https://github.com/sahaniindrajit/voocl">The code is public</a>, and every
@@ -589,7 +606,7 @@
     </main>
 
     <aside class="note-box" id="note" role="status">
-      <p class="note-title">Downloading <span id="note-file"></span></p>
+      <p class="note-title"></p>
       <p id="note-text"></p>
       <div>
         <button type="button" class="button" id="note-show">Show me how</button>
