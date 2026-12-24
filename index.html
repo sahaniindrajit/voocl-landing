@@ -155,10 +155,10 @@
             <p class="plain">Hey Sam, can we move the launch to Thursday? I’ll tell the team.</p>
             <div id="morph" aria-hidden="true"></div>
             <div class="styles">
-              <button type="button" aria-pressed="true" data-style="0">
+              <button type="button" aria-pressed="false" data-style="0">
                 <strong>Raw</strong><span>Every word, exactly as you said it.</span><data></data>
               </button>
-              <button type="button" aria-pressed="false" data-style="1">
+              <button type="button" aria-pressed="true" data-style="1">
                 <strong>Clean</strong
                 ><span>No fillers, no repeats, no take-backs. Still your words.</span><data></data>
               </button>
@@ -298,7 +298,10 @@
               <h3>Windows</h3>
               <p>Windows 10 (1809) or newer</p>
               <div class="files">
-                <a class="button main" data-file="voocl-windows-amd64.exe"
+                <a
+                  class="button main"
+                  data-file="voocl-windows-amd64.exe"
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-windows-amd64.exe"
                   ><span>Download .exe</span><small>18 MB</small></a
                 >
               </div>
@@ -311,7 +314,10 @@
               <h3>macOS</h3>
               <p>macOS 12 or newer, any Mac</p>
               <div class="files">
-                <a class="button main" data-file="voocl-macos.zip"
+                <a
+                  class="button main"
+                  data-file="voocl-macos.zip"
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-macos.zip"
                   ><span>Download .zip</span><small>15 MB</small></a
                 >
               </div>
@@ -325,15 +331,24 @@
               <h3>Linux</h3>
               <p>64-bit, Ubuntu 24.04 or as new</p>
               <div class="files">
-                <a class="button main" data-file="voocl-linux-amd64.deb"
+                <a
+                  class="button main"
+                  data-file="voocl-linux-amd64.deb"
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.deb"
                   ><span>Download .deb</span><small>8 MB</small></a
                 >
               </div>
               <div class="files more">
-                <a class="button" data-file="voocl-linux-amd64.rpm"
+                <a
+                  class="button"
+                  data-file="voocl-linux-amd64.rpm"
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.rpm"
                   ><span>.rpm</span><small>8 MB</small></a
                 >
-                <a class="button" data-file="voocl-linux-amd64.AppImage"
+                <a
+                  class="button"
+                  data-file="voocl-linux-amd64.AppImage"
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl-linux-amd64.AppImage"
                   ><span>AppImage</span><small>81 MB</small></a
                 >
               </div>
@@ -372,7 +387,10 @@
               <p>
                 Run <code id="check">sha256sum voocl-linux-amd64.deb</code> where you saved it. The
                 result has to be the one next to the file’s name in
-                <a data-file="checksums.txt">checksums.txt</a>.
+                <a
+                  href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
+                  >checksums.txt</a
+                >.
               </p>
             </details>
           </div>

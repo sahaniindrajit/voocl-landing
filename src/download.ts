@@ -1,4 +1,4 @@
-import { file, handheld, system, type System } from "./platform";
+import { handheld, system, type System } from "./platform";
 import { $, $$, calm } from "./util";
 
 type Choice = { label: string; go?: boolean; link?: boolean };
@@ -107,8 +107,6 @@ const guides: Record<System, Guide> = {
 };
 
 export function download() {
-  for (const link of $$<HTMLAnchorElement>("[data-file]"))
-    link.href = file(link.dataset.file ?? "");
   if (!handheld) {
     document.documentElement.dataset.system = system;
     const own = $(`.systems [data-system="${system}"]`);
