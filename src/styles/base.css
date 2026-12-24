@@ -8,15 +8,15 @@
   --light: #f1f0ed;
   --on-light: #181817;
   --accent: #272725;
-  /* The correction pencil, the voice and the text cursor, on dark and on light. The logo alone is green. */
-  --coral: #ff7d57;
-  --strike: #d6431c;
+  /* The mint of the logo, and a deeper one for light backgrounds: for cut words, the voice and the text cursor, never for a surface. */
+  --mint: #86e3b4;
+  --mint-on-light: #3cc48a;
   --mist: #e4e3e0;
   --page: #fdfdfc;
   --ink: #1f1f1e;
   --pencil: #5e5d5a;
   --rule: #dcdbd8;
-  --live: #f04b3e;
+  --live: #f0484c;
   --gutter: clamp(20px, 3.6vw, 64px);
   --gap: clamp(24px, 3.4vw, 64px);
   /* Where a section's title starts, and the size of the titles below it. */
@@ -221,7 +221,7 @@ html:not(.js) .script,
   padding-block: 12px;
 }
 
-/* The logo: the quote, the slanted cursor and the drawn name. Its green is only here. */
+/* The logo: the quote, the slanted cursor and the drawn name. */
 .quote {
   fill: white;
 }
@@ -276,7 +276,7 @@ html:not(.js) .script,
   top: calc(0.54em + (var(--leading, 1) - 1) * 0.5em);
   height: 0.08em;
   border-radius: 1em;
-  background: var(--line, var(--strike));
+  background: var(--line, var(--mint-on-light));
   transform: scaleX(var(--struck, 0));
   transform-origin: 0 0;
 }
@@ -292,7 +292,7 @@ html:not(.js) .script,
   width: 11px;
   height: 78px;
   border-radius: 6px;
-  background: var(--caret, var(--coral));
+  background: var(--caret, var(--mint));
   transform: rotate(20deg);
   animation: blink 1.1s steps(1) 0.5s 4;
 }

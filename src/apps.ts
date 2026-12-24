@@ -50,9 +50,9 @@ const scenes: Scene[] = [
       <div><header># launch</header>
         <div class="msgs">
           <p class="day"><small>Today</small></p>
-          ${message("Tom", "#c2622d", "9:32", "Good morning! What’s left for the launch?")}
+          ${message("Tom", "#b0475f", "9:32", "Good morning! What’s left for the launch?")}
           ${message("Priya", "#7a4fb5", "9:41", "The new build is up. It’s so much faster now.")}
-          ${message("Tom", "#c2622d", "9:44", "Nice! I’ll test it on my old laptop after lunch.")}
+          ${message("Tom", "#b0475f", "9:44", "Nice! I’ll test it on my old laptop after lunch.")}
           ${message("Priya", "#7a4fb5", "9:58", "Standup in two minutes. Is everyone here?")}
           ${message("Sam", "#3f6fa3", "9:59", `<q data-sent></q>`, "new")}
         </div>

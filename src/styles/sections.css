@@ -113,7 +113,7 @@
 }
 #headline {
   --leading: 0.9;
-  --line: var(--coral);
+  --line: var(--mint);
   position: absolute;
   inset: 0;
 }
@@ -133,7 +133,7 @@
   transition: opacity 0.2s;
 }
 :is(.cuts, .dropped) s {
-  text-decoration: line-through 0.085em var(--coral);
+  text-decoration: line-through 0.085em var(--mint);
   transform-origin: 0 0;
 }
 .hero-row {
@@ -299,7 +299,7 @@
   gap: clamp(20px, 4vh, 48px);
 }
 #morph {
-  --caret: var(--strike);
+  --caret: var(--mint-on-light);
   height: 100%;
 }
 .dropped {
@@ -313,7 +313,7 @@
   letter-spacing: -0.01em;
 }
 .dropped s {
-  text-decoration-color: var(--strike);
+  text-decoration-color: var(--mint-on-light);
   white-space: nowrap;
 }
 .dropped span {
@@ -345,7 +345,7 @@
   height: calc(var(--title) * 0.9);
   width: 5px;
   border-radius: 3px;
-  background: var(--strike);
+  background: var(--mint-on-light);
   transform: rotate(20deg) scaleY(0);
   transition: transform 0.45s var(--out);
 }
@@ -432,7 +432,7 @@
 }
 .said s {
   text-decoration: none;
-  background: linear-gradient(var(--strike), var(--strike)) 0 58% / 0 0.1em no-repeat;
+  background: linear-gradient(var(--mint-on-light), var(--mint-on-light)) 0 58% / 0 0.1em no-repeat;
   transition:
     background-size 0.3s var(--out),
     color 0.3s,
@@ -480,7 +480,7 @@
   position: absolute;
   inset: 0;
   border-radius: 18px;
-  background: var(--strike);
+  background: var(--mint-on-light);
   clip-path: polygon(
     calc(var(--at) + 18.2cqh) 0,
     calc(var(--at) + 18.2cqh + 9px) 0,
@@ -532,7 +532,7 @@
   bottom: 4px;
   height: 3px;
   border-radius: 2px;
-  background: var(--strike);
+  background: var(--mint-on-light);
   transform: scaleX(0);
   transform-origin: 0 0;
 }
@@ -768,7 +768,7 @@ html:not(.js) .compare :is(.grip, input) {
   top: -5%;
   width: 7px;
   height: 110%;
-  background: var(--coral);
+  background: var(--mint);
   transform: translateX(-50%) rotate(20deg);
   /* Open where the words pass, or it would strike them out. */
   mask: linear-gradient(
@@ -861,7 +861,7 @@ html:not(.js) .compare :is(.grip, input) {
 .voice-lane i {
   width: 6px;
   border-radius: 3px;
-  background: var(--coral);
+  background: var(--mint);
 }
 .heard {
   left: calc(var(--speech) + var(--tile) / 2);
@@ -880,7 +880,7 @@ html:not(.js) .compare :is(.grip, input) {
   top: 0.54em;
   height: 0.09em;
   border-radius: 1em;
-  background: var(--coral);
+  background: var(--mint);
   transform: scaleX(var(--struck, 0));
   transform-origin: 0 0;
 }
@@ -1468,7 +1468,7 @@ html:not(.js) .compare :is(.grip, input) {
 .slash {
   position: absolute;
   inset: 0;
-  background: var(--coral);
+  background: var(--mint);
   clip-path: polygon(
     calc(var(--at) + 18.2cqh - 3px) 0,
     calc(var(--at) + 18.2cqh + 3px) 0,
@@ -1724,7 +1724,7 @@ html:not(.js) .compare :is(.grip, input) {
   height: 0.8em;
   margin-left: 0.2em;
   border-radius: 1em;
-  background: var(--strike);
+  background: var(--mint-on-light);
   transform: rotate(20deg);
   vertical-align: -0.07em;
 }
@@ -1951,7 +1951,7 @@ summary::before {
   height: 18px;
   margin-left: 6px;
   border-radius: 2px;
-  background: var(--strike);
+  background: var(--mint-on-light);
   transform: rotate(20deg);
   transition: transform 0.35s var(--out);
 }
@@ -2083,7 +2083,7 @@ details p + p {
   color: white;
 }
 .practice li span {
-  background: linear-gradient(var(--strike), var(--strike)) 0 0.82em / 0 2px no-repeat;
+  background: linear-gradient(var(--mint-on-light), var(--mint-on-light)) 0 0.82em / 0 2px no-repeat;
   transition: background-size 0.45s var(--out);
 }
 .aside {
@@ -2496,17 +2496,17 @@ footer {
     top: var(--row);
     height: var(--row);
     background: #050505;
-    border-top: 4px solid var(--coral);
+    border-top: 4px solid var(--mint);
     clip-path: polygon(115% 0, 116% 0, 116% 100%, 104% 100%);
     transition: clip-path 0.7s var(--out);
   }
   .band + .band {
     top: calc(var(--row) * 2);
     border-top-color: transparent;
-    border-bottom: 4px solid var(--coral);
+    border-bottom: 4px solid var(--mint);
   }
   .map[data-mode="claude"] .band + .band {
-    border-top-color: var(--coral);
+    border-top-color: var(--mint);
   }
   .map[data-mode="openai"] .band,
   .map[data-mode="claude"] .band + .band {

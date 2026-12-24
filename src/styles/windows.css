@@ -51,7 +51,7 @@
 }
 @keyframes land {
   from {
-    background: #ffc9b6;
+    background: #bff0d7;
   }
 }
 .window.after [data-out]:not(:empty)::after {
@@ -61,7 +61,7 @@
   height: 0.95em;
   margin-left: 0.24em;
   border-radius: 1em;
-  background: var(--strike);
+  background: var(--mint-on-light);
   transform: rotate(20deg);
   vertical-align: -0.12em;
   animation: blink 1.1s steps(1) 1s 3;
@@ -141,8 +141,8 @@
 @keyframes mark {
   from,
   40% {
-    background: #ffdccf;
-    box-shadow: 0 0 0 8px #ffdccf;
+    background: #d3f5e4;
+    box-shadow: 0 0 0 8px #d3f5e4;
   }
 }
 @keyframes rise {
@@ -326,7 +326,7 @@
 }
 @keyframes land-dark {
   from {
-    background: #7d3a26;
+    background: rgb(134 227 180 / 0.35);
   }
 }
 
@@ -596,7 +596,7 @@
   width: 5px;
   height: var(--high);
   border-radius: 3px;
-  background: var(--strike);
+  background: var(--mint-on-light);
   animation: speak 1.5s calc(var(--turn) * 14ms) ease-in-out both;
 }
 @keyframes speak {
