@@ -3,9 +3,12 @@ export type System = "windows" | "macos" | "linux";
 const releases = "https://github.com/sahaniindrajit/voocl/releases/latest/download/";
 export const file = (name: string) => releases + name;
 
+const unsigned =
+  "Voocl is free and made by one person, so it goes without. Your system can’t tell who made it, and says so.";
+
 export const systems: Record<
   System,
-  { name: string; file: string; size: string; warns: string; tray: string }
+  { name: string; file: string; size: string; warns: string; tray: string; reason: string }
 > = {
   windows: {
     name: "Windows",
@@ -13,6 +16,7 @@ export const systems: Record<
     size: "18 MB",
     tray: "in the tray",
     warns: "It isn’t signed, so Windows will warn you.",
+    reason: `Certificates that tell Windows who made an app cost money every year. ${unsigned}`,
   },
   macos: {
     name: "macOS",
@@ -20,6 +24,7 @@ export const systems: Record<
     size: "15 MB",
     tray: "in the menu bar",
     warns: "It isn’t signed, so macOS will block it once.",
+    reason: `Apple charges every year to check apps like this one. ${unsigned}`,
   },
   linux: {
     name: "Linux",
@@ -27,6 +32,8 @@ export const systems: Record<
     size: "8 MB",
     tray: "in the tray",
     warns: "It isn’t in a store, so Linux may warn you.",
+    reason:
+      "Voocl isn’t in your system’s own app store, so nobody there has looked at it. Your software center may say so.",
   },
 };
 

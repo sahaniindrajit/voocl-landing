@@ -25,6 +25,8 @@ type Box = {
   row: number;
   text: string;
 };
+/** A way around the others: first along the line, then up or down to the new one. */
+type Way = { across: [number, number]; over: [number, number] };
 type Layout = { boxes: Map<string, Box>; order: string[]; last: Box };
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -42,6 +44,14 @@ const phase = {
   slid: 0.84,
   arrive: 0.6,
 };
+const ways: Way[] = [0.5, 0.52, 0.54].flatMap((start) =>
+  [0.14, 0.18, 0.22].flatMap((long) =>
+    [0.62, 0.7, 0.8, 1].map((part): Way => {
+      const up = start + long * part;
+      return { across: [start, start + long], over: [up, up + 0.16] };
+    }),
+  ),
+);
 /** When the struck words start to go. */
 export const cutAt = phase.fall;
 
@@ -83,6 +93,8 @@ export class Kinetic {
   private words = new Map<string, HTMLSpanElement>();
   /** For each change, the words that would run into another one on their way. */
   private readonly crossing = new Map<string, Set<string>>();
+  /** For each change, the words that would cross others and go around them. */
+  private readonly around = new Map<string, Map<string, Way>>();
   /** For each change, when the way is clear for a word that arrives. */
   private readonly clearing = new Map<string, Map<string, number>>();
   /** What can be read right now, for the caret to take back. */
@@ -184,6 +196,7 @@ export class Kinetic {
       const b = this.layouts[to];
       if (!a || !b) return;
       const fades = this.crossings(from, to, a, b);
+      const around = this.around.get(`${from}-${to}`) ?? new Map<string, Way>();
       const clear = this.clearings(from, to, a, b, fades);
       const cuts = a.order.filter((id) => !b.boxes.has(id));
       const slide = easeInOut(between(t, phase.slide, phase.slid));
@@ -191,7 +204,13 @@ export class Kinetic {
       for (const [id, el] of this.words) {
         const before = a.boxes.get(id);
         const after = b.boxes.get(id);
-        if (before && after && !fades.has(id)) {
+        const way = around.get(id);
+        if (before && after && way) {
+          this.look(el, 1);
+          this.write(el, t >= phase.fallen ? after.text : before.text);
+          const at = this.along(way, before, after, t);
+          el.style.transform = `translate(${at.x}px, ${at.y}px) scale(${at.size / this.base})`;
+        } else if (before && after && !fades.has(id)) {
           const changed = t >= phase.fallen;
           this.look(el, 1);
           this.place(el, before, after, slide, changed ? after.text : before.text);
@@ -259,8 +278,44 @@ export class Kinetic {
         }
       });
     }
+    // One of them may find a way around the others. The rest fade.
+    const around = new Map<string, Way>();
+    for (const { id, p, q } of both) {
+      if (!fades.has(id) || p.text !== q.text) continue;
+      const others = both.filter((other) => !fades.has(other.id));
+      const way = ways.find((one) => {
+        for (let t = one.across[0]; t <= 0.9; t += 0.01) {
+          const me = this.along(one, p, q, t);
+          const slide = easeInOut(between(t, phase.slide, phase.slid));
+          const hits = others.some(({ p: c, q: d }) => {
+            const size = mix(c.size, d.size, slide);
+            const wide =
+              Math.min(me.right, mix(c.right, d.right, slide)) -
+              Math.max(me.x, mix(c.x, d.x, slide));
+            return wide > -size * 0.06 && Math.abs(me.y - mix(c.y, d.y, slide)) < size * 0.68;
+          });
+          if (hits) return false;
+        }
+        return true;
+      });
+      if (!way) continue;
+      around.set(id, way);
+      break;
+    }
+    this.around.set(key, around);
     this.crossing.set(key, fades);
     return fades;
+  }
+
+  private along(way: Way, a: Box, b: Box, t: number) {
+    const x = easeInOut(between(t, ...way.across));
+    const y = easeInOut(between(t, ...way.over));
+    return {
+      x: mix(a.x, b.x, x),
+      right: mix(a.right, b.right, x),
+      y: mix(a.y, b.y, y),
+      size: mix(a.size, b.size, x),
+    };
   }
 
   /** A word that arrives waits until the ones that slide past have left its place. */
@@ -269,25 +324,34 @@ export class Kinetic {
     const known = this.clearing.get(key);
     if (known) return known;
     const clear = new Map<string, number>();
-    const stays = (id: string) => a.boxes.has(id) && !fades.has(id);
+    const around = this.around.get(key);
+    const stays = (id: string) => a.boxes.has(id) && (!fades.has(id) || !!around?.has(id));
     const sliding = b.order.filter(stays);
     for (const id of b.order) {
       const place = b.boxes.get(id);
       if (!place || stays(id)) continue;
-      for (let t = phase.slid; t >= phase.arrive; t -= 0.01) {
+      for (let t = 0.9; t >= phase.arrive; t -= 0.01) {
         const slide = easeInOut(between(t, phase.slide, phase.slid));
         const taken = sliding.some((other) => {
           const [p, q] = [a.boxes.get(other), b.boxes.get(other)];
           if (!p || !q) return false;
           const room = place.size * 0.08;
+          const way = around?.get(other);
+          const at = way
+            ? this.along(way, p, q, t)
+            : {
+                x: mix(p.x, q.x, slide),
+                right: mix(p.right, q.right, slide),
+                y: mix(p.y, q.y, slide),
+              };
           return (
-            Math.abs(mix(p.y, q.y, slide) - place.y) < place.size * 0.7 &&
-            mix(p.x, q.x, slide) < place.right + room &&
-            mix(p.right, q.right, slide) > place.x - room
+            Math.abs(at.y - place.y) < place.size * 0.7 &&
+            at.x < place.right + room &&
+            at.right > place.x - room
           );
         });
         if (!taken) continue;
-        clear.set(id, Math.min(0.85, t + 0.01));
+        clear.set(id, Math.min(0.86, t + 0.01));
         break;
       }
     }
@@ -339,6 +403,7 @@ export class Kinetic {
     if (width === 0 || height === 0) return;
     this.crossing.clear();
     this.clearing.clear();
+    this.around.clear();
     this.layouts = this.states.map((state) => this.layout(state, width, height));
     this.base = Math.max(...this.layouts.map((l) => l.last.size), 1);
     this.stage.style.setProperty("--base", `${this.base}px`);

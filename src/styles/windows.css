@@ -359,7 +359,7 @@
   container-type: inline-size;
   display: grid;
   place-items: center;
-  min-height: clamp(330px, 46vh, 480px);
+  min-height: clamp(300px, 37vh, 420px);
   padding: 24px;
   border-radius: 24px;
   background: var(--forest);

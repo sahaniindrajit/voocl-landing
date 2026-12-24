@@ -26,11 +26,14 @@ type Guide = {
   read: string;
   /** The command for a checksum, before the file's name. */
   sum: string;
-  /** What to know when a step isn't there. */
-  aside?: string;
+  /** What to know when something is missing, and how it's updated and removed. */
+  aside: string[];
   /** What happens once it runs. */
   next: string;
 };
+
+const again =
+  "<strong>Updates and removal:</strong> run the command again to update. To remove Voocl, add <code>-s -- --uninstall</code> to its end.";
 
 const guides: Record<System, Guide> = {
   windows: {
@@ -63,8 +66,10 @@ const guides: Record<System, Guide> = {
     line: `irm ${script}.ps1 | iex`,
     read: "install.ps1",
     sum: "Get-FileHash",
-    aside:
-      "This copy doesn’t update itself, but the one from the command does. No <strong>Run anyway</strong>? Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
+    aside: [
+      "<strong>No “Run anyway”?</strong> Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
+      "<strong>Updates and removal:</strong> this copy doesn’t update itself, but the one from the command does. To remove it, quit Voocl and delete the file. The other one is in Settings, Apps.",
+    ],
     next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
@@ -105,8 +110,7 @@ const guides: Record<System, Guide> = {
     line: shell,
     read: "install.sh",
     sum: "shasum -a 256",
-    aside:
-      "A Mac forgets the Accessibility switch when Voocl is updated, so you’ll switch it on again then.",
+    aside: [`${again} A Mac forgets the Accessibility switch then, so you’ll switch it on again.`],
     next: "Next, test your microphone and pick a mode. Voocl then waits in the menu bar, not in the Dock.",
   },
   linux: {
@@ -139,8 +143,11 @@ const guides: Record<System, Guide> = {
     line: shell,
     read: "install.sh",
     sum: "sha256sum",
-    aside:
-      "On Wayland, your desktop asks you to confirm the shortcut, with Alt+Shift+D suggested, and to allow pasting. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu has.",
+    aside: [
+      "<strong>Older than GNOME 48 or Plasma 6,</strong> like Ubuntu 24.04? Sign out and choose the session with Xorg or X11 in its name, or the shortcut can’t work.",
+      "<strong>On newer Wayland desktops</strong> you confirm the shortcut, Alt+Shift+D, and allow pasting. On GNOME, the tray icon needs the AppIndicator extension, which Ubuntu has.",
+      again,
+    ],
     next: "Next, test your microphone and pick a mode. Voocl then waits in the tray.",
   },
 };
@@ -165,6 +172,10 @@ const appImage: Guide = {
     },
   ],
   brief: "Right-click it, open <strong>Properties</strong> and allow it to run as a program.",
+  aside: [
+    ...guides.linux.aside.slice(0, 2),
+    "<strong>Updates and removal:</strong> it updates itself. To remove it, quit Voocl and delete the file.",
+  ],
 };
 
 export function download() {
@@ -173,6 +184,12 @@ export function download() {
     const own = $(`.systems [data-system="${system}"]`);
     own.classList.add("own");
     own.parentElement?.prepend(own);
+    if (!calm()) {
+      // It takes the bright color when it's seen.
+      const systems = $(".systems");
+      systems.classList.add("waiting");
+      watch(systems, (seen) => seen && systems.classList.remove("waiting"), 0.3);
+    }
     $("#app-where").textContent = systems[system].tray;
     $("#app-size").textContent = systems[system].size;
   } else {
@@ -182,7 +199,7 @@ export function download() {
     send.hidden = false;
     shares(send, $(".download-head p"));
   }
-  if (innerWidth > 1023) $<HTMLDetailsElement>(".line details").open = true;
+  $("#free-keys").textContent = system === "macos" ? "Control+Option+Space" : "Ctrl+Alt+Space";
 
   const desk = $("#desk");
   const wrong = $("#wrong");
@@ -190,6 +207,7 @@ export function download() {
   const tabs = $$("[data-tab]");
   const line = $("#line");
   const copy = $("#copy");
+  const copied = $("#copied");
   let now: System = system;
   let guide = guides[system];
 
@@ -263,7 +281,9 @@ export function download() {
     $("#line-title").textContent = guide.title;
     $("#line-does").textContent = guide.does;
     $("#check").textContent = `${guide.sum} ${name}`;
-    $("#aside").innerHTML = guide.aside ?? "";
+    $("#aside").innerHTML = guide.aside.map((text) => `<p>${text}</p>`).join("");
+    $("#reason").textContent = systems[now].reason;
+    $("#will").textContent = now === "linux" ? "may" : "will";
     $<HTMLAnchorElement>("#read").href =
       `https://github.com/sahaniindrajit/voocl/blob/main/scripts/${guide.read}`;
     copy.textContent = "Copy";
@@ -324,13 +344,19 @@ export function download() {
 
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(line.textContent ?? "").then(
-      () => (copy.textContent = "Copied"),
+      () => {
+        copy.textContent = "Copied";
+        copied.textContent = "Copied";
+      },
       () => {
         getSelection()?.selectAllChildren(line);
         copy.textContent = "Selected";
       },
     );
-    setTimeout(() => (copy.textContent = "Copy"), 2000);
+    setTimeout(() => {
+      copy.textContent = "Copy";
+      copied.textContent = "";
+    }, 2000);
   });
   choose(system);
 }

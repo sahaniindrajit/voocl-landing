@@ -135,6 +135,8 @@ export function apps() {
     button.type = "button";
     button.innerHTML = `<img src="${scene.logo}" alt=""><span>${scene.name}</span><i></i>`;
     button.addEventListener("click", () => {
+      // Only a choice is read out, not every turn of the loop.
+      $("#app-result").setAttribute("aria-live", "polite");
       setPlaying(false);
       open(i);
     });
@@ -284,10 +286,11 @@ export function apps() {
 
   function setPlaying(on: boolean) {
     playing = on;
-    pause.setAttribute("aria-label", on ? "Pause" : "Play all apps");
+    pause.setAttribute("aria-label", on ? "Pause the app demo" : "Play the app demo");
     $("use", pause).setAttribute("href", on ? "#pause-icon" : "#play-icon");
   }
   pause.addEventListener("click", () => {
+    $("#app-result").setAttribute("aria-live", "off");
     setPlaying(!playing);
     if (playing) open(index);
     else {

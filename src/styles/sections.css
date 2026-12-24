@@ -16,7 +16,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 22px var(--gutter);
+}
+/* Not even room for the name: the mark alone. */
+@container (max-width: 17rem) {
+  .logo {
+    width: 37px;
+    overflow: clip;
+  }
+  .logo svg {
+    max-width: none;
+  }
 }
 /* Past the headline the bar comes back when you scroll up. */
 .top.away {
@@ -202,6 +213,7 @@
   left: 50%;
   bottom: 18px;
   translate: -50%;
+  scale: 1.35;
 }
 
 /* Three styles of one sentence. */
@@ -537,13 +549,10 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .js .join > * {
+    .js .join:not(.level) > * {
       animation: sweep linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-    .js .join > footer {
-      animation-range: entry 10% entry 75%;
+      animation-range: entry 8% entry 100%;
     }
     /* What has the focus has to be seen. */
     .js .join > :focus-within {
@@ -573,6 +582,8 @@
 .privacy {
   display: grid;
   gap: clamp(20px, 3.4vh, 48px);
+  align-content: space-between;
+  min-height: min(100svh, 1300px);
   padding: clamp(40px, 6.5vh, 104px) var(--gutter);
   background: var(--deep);
   color: white;
@@ -614,11 +625,24 @@ html:not(.js) .pin {
   padding: 0 24px;
   border-radius: 9px;
   font-weight: 540;
-  transition: color 0.15s 0.05s;
 }
-.modes button[aria-checked="true"] {
+/* The thumb brings the labels in its own color, so they change exactly at its edge. */
+.modes > i {
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
   color: #06281f;
-  transition-delay: 0.14s;
+  font: 540 1em/1 var(--text);
+}
+.modes > i b {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  place-items: center;
+  width: 300%;
+  height: 100%;
+  font-weight: 540;
+  transform: translateX(calc(-100% / 3 * var(--chosen, 1)));
+  transition: transform 0.4s var(--out);
 }
 .map-box {
   position: relative;
@@ -668,6 +692,14 @@ html:not(.js) .pin {
   height: 110%;
   background: var(--mint);
   transform: translateX(-50%) rotate(20deg);
+  /* Open where the words pass, or it would strike them out. */
+  mask: linear-gradient(
+    #000 calc(40.9% - 1.3rem),
+    transparent 0 calc(40.9% + 1.3rem),
+    #000 0 calc(73.6% - 1.3rem),
+    transparent 0 calc(73.6% + 1.3rem),
+    #000 0
+  );
 }
 .here,
 .world {
@@ -711,8 +743,8 @@ html:not(.js) .pin {
   align-items: center;
   height: 100%;
   gap: 0.28em;
-  padding-right: 1.6em;
-  font: 640 clamp(1.25rem, 2.1vw, 2.25rem) / 1 var(--display);
+  padding-right: 4em;
+  font: 600 clamp(1.1875rem, 1.75vw, 1.875rem) / 1 var(--display);
   letter-spacing: -0.018em;
   white-space: nowrap;
 }
@@ -842,7 +874,7 @@ html:not(.js) .pin {
 .mode-text #mode-price {
   transition-delay: 0.1s;
 }
-.changing p {
+.mode-text.changing p {
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 0.1s;
@@ -894,6 +926,11 @@ html:not(.js) .pin {
 .app-text > p,
 .app dt {
   color: var(--pencil);
+}
+@media (min-width: 1180px) {
+  .app-pin {
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+  }
 }
 .app-text > p {
   align-self: end;
@@ -965,162 +1002,222 @@ html:not(.js) .pin {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+/* What else it does for you, in the space that the window leaves. */
+.spare {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px var(--gap);
+  list-style: none;
+}
+.spare strong {
+  display: block;
+  font: 640 1.5rem/1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.spare span {
+  color: var(--pencil);
+}
+.spare kbd {
+  font: inherit;
+  white-space: nowrap;
+}
+/* "pinned" is set while everything fits the window (compare.ts). */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-height: 621px) {
-    .js .app {
-      height: 200vh;
-      view-timeline: --app block;
-    }
-    .js .app-pin {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      min-height: 0;
-      grid-template-rows: auto minmax(0, 1fr) 48px;
-    }
-    .js .tray {
-      display: flex;
-      grid-area: 3 / 1 / auto / -1;
-      place-self: end;
-    }
-    /* A Mac keeps it in the menu bar. */
-    .js[data-system="macos"] .tray {
-      position: absolute;
-      grid-area: auto;
-      inset: 0 var(--gutter) auto auto;
-      height: 40px;
-      border-radius: 0 0 14px 14px;
-    }
-    .js .compare {
-      z-index: 1;
-      grid-area: 2 / 1 / auto / -1;
-      height: 100%;
-      animation: away ease-in both;
-      animation-timeline: --app;
-      animation-range: contain 12% contain 62%;
-    }
-    @keyframes away {
-      60% {
-        transform: scale(0.3);
-        border-radius: 40px;
-      }
-      90% {
-        opacity: 1;
-      }
-      to {
-        transform: scale(0.012, 0.05);
-        border-radius: 60px;
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
-    .js .compare::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--forest);
-      animation: darken linear both;
-      animation-timeline: --app;
-      animation-range: contain 42% contain 54%;
-    }
-    @keyframes darken {
-      from {
-        opacity: 0;
-      }
-    }
-    .js .tray-voocl {
-      animation: arrived linear both;
-      animation-timeline: --app;
-      animation-range: contain 58% contain 72%;
-    }
-    @keyframes arrived {
-      40% {
-        transform: scale(1.7);
-      }
-    }
-    /* What's left when the window is gone: one number across the page. */
-    .js .app dl {
-      grid-area: 2 / 1 / 4 / -1;
-      grid-template-columns: auto auto minmax(auto, 1fr) 232px;
-      grid-template-rows: subgrid;
-      align-items: center;
-      column-gap: clamp(20px, 3.4vw, 64px);
-      animation: remain linear both;
-      animation-timeline: --app;
-      animation-range: contain 44% contain 64%;
-    }
-    @keyframes remain {
-      from {
-        opacity: 0;
-      }
-    }
-    .js .app dl div:first-child {
-      display: contents;
-    }
-    .js .app dl div:first-child > dd {
-      grid-area: 1 / 1 / auto / -1;
-      align-self: end;
-      margin-left: -0.035em;
-      font-size: min((100vw - 2 * var(--gutter)) / 2.82, 60svh);
-      line-height: 0.78;
-      letter-spacing: -0.035em;
-    }
-    .js .app dl div:first-child > dt {
-      grid-area: 2 / 1;
-    }
-    .js .app dl div:not(:first-child) {
-      flex-direction: row-reverse;
-      align-items: baseline;
-      gap: 12px;
-      white-space: nowrap;
-    }
-    .js .app dl div:not(:first-child) dd {
-      font-size: clamp(2rem, 3vw, 3.25rem);
+  .pinned .app {
+    height: 190vh;
+    view-timeline: --app block;
+  }
+  .pinned .app-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr) 48px;
+  }
+  .pinned .tray {
+    display: flex;
+    grid-area: 3 / 1 / auto / -1;
+    place-self: end;
+  }
+  /* A Mac keeps it in the menu bar, and the window passes the text on its way there. */
+  .pinned[data-system="macos"] .tray {
+    position: absolute;
+    grid-area: auto;
+    inset: 0 var(--gutter) auto auto;
+    height: 40px;
+    border-radius: 0 0 14px 14px;
+  }
+  [data-system="macos"] .tray > svg:first-child {
+    display: none;
+  }
+  .pinned[data-system="macos"] .app-text > p {
+    animation: aside linear both;
+    animation-timeline: --app;
+    animation-range: contain 8% contain 58%;
+  }
+  @keyframes aside {
+    20%,
+    80% {
+      opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (min-height: 621px) and (max-width: 1400px) {
-    .js .app dl {
+  .pinned .compare {
+    z-index: 1;
+    grid-area: 2 / 1 / auto / -1;
+    height: 100%;
+    animation: away ease-in both;
+    animation-timeline: --app;
+    animation-range: contain 10% contain 48%;
+  }
+  @keyframes away {
+    60% {
+      transform: scale(0.3);
+      border-radius: 40px;
+    }
+    90% {
+      opacity: 1;
+    }
+    to {
+      transform: scale(0.012, 0.05);
+      border-radius: 60px;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  .pinned .compare::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--forest);
+    animation: darken linear both;
+    animation-timeline: --app;
+    animation-range: contain 39% contain 46%;
+  }
+  @keyframes darken {
+    from {
+      opacity: 0;
+    }
+  }
+  .pinned .tray-voocl {
+    animation: arrived linear both;
+    animation-timeline: --app;
+    animation-range: contain 45% contain 58%;
+  }
+  @keyframes arrived {
+    40% {
+      transform: scale(1.7);
+    }
+  }
+  /* What's left when the window is gone: one number across the page. */
+  .pinned .spare,
+  .pinned .app dl dt,
+  .pinned .app dl div:not(:first-child) dd {
+    animation: remain linear both;
+    animation-timeline: --app;
+    animation-range: contain 50% contain 62%;
+  }
+  .pinned .spare {
+    grid-row: 2;
+    align-self: start;
+    padding-top: clamp(0px, 2vh, 24px);
+    animation-range: contain 24% contain 38%;
+  }
+  @keyframes remain {
+    from {
+      opacity: 0;
+    }
+  }
+  .pinned .app dl {
+    grid-area: 2 / 1 / 4 / -1;
+    grid-template-columns: auto auto minmax(auto, 1fr) 232px;
+    grid-template-rows: subgrid;
+    align-items: baseline;
+    column-gap: clamp(20px, 3.4vw, 64px);
+  }
+  .pinned .app dl div:first-child {
+    display: contents;
+  }
+  .pinned .app dl div:first-child > dd {
+    grid-area: 1 / 1 / auto / -1;
+    align-self: end;
+    margin-left: -0.035em;
+    font-size: min((100vw - 2 * var(--gutter)) / 2.82, 56svh);
+    line-height: 0.78;
+    letter-spacing: -0.035em;
+    /* It's cut in along the slant, once the window has gone. */
+    animation: cut-in linear both;
+    animation-timeline: --app;
+    animation-range: contain 45% contain 64%;
+  }
+  @keyframes cut-in {
+    from {
+      clip-path: polygon(0 -10%, 0 -10%, -0.36em 110%, 0 110%);
+    }
+    to {
+      clip-path: polygon(0 -10%, calc(100% + 0.36em) -10%, 100% 110%, 0 110%);
+    }
+  }
+  .pinned .app dl div:first-child > dt {
+    grid-area: 2 / 1;
+  }
+  .pinned .app dl div:not(:first-child) {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .pinned .app dl div:not(:first-child) dd {
+    font-size: clamp(2rem, 3vw, 3.25rem);
+  }
+  @media (max-width: 1400px) {
+    .pinned .app dl {
       grid-template-columns: auto auto minmax(auto, 1fr) 132px;
     }
     .tray > svg:not(.tray-voocl) {
       display: none;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (min-height: 621px) and (min-width: 901px) and (max-width: 1199px) {
-    .js .app dl div:not(:first-child) {
+  @media (min-width: 901px) and (max-width: 1199px) {
+    .pinned .app dl {
+      align-items: center;
+    }
+    .pinned .app dl div:not(:first-child) {
+      align-items: start;
       flex-direction: column-reverse;
       gap: 0;
     }
-    .js .app dl div:not(:first-child) dd {
+    .pinned .app dl div:not(:first-child) dd {
       font-size: 1.75rem;
       line-height: 1.1;
     }
-    .js .app dl div:first-child > dt {
+    .pinned .app dl div:first-child > dt {
       max-width: 13em;
       line-height: 1.3;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (min-height: 621px) and (max-width: 900px) {
-    .js .app-pin {
+  @media (max-width: 900px) {
+    .pinned .app-pin {
       grid-template-rows: auto auto minmax(0, 1fr) 48px auto;
     }
-    .js .compare {
+    .pinned .compare,
+    .pinned .spare {
       grid-row: 3;
     }
-    .js .tray {
+    .pinned .tray {
       grid-row: 4;
       align-self: start;
     }
-    .js .app dl {
+    .pinned .app dl {
       grid-area: 3 / 1 / 6 / -1;
       grid-template-columns: 1fr 1fr;
+      row-gap: inherit;
     }
-    .js .app dl div:first-child > dt {
+    .pinned .app dl div:first-child > dt {
       grid-column: 1 / -1;
       max-width: calc(100% - 150px);
       line-height: 1.3;
     }
-    .js .app dl div:not(:first-child) {
+    .pinned .app dl div:not(:first-child) {
       align-self: start;
       align-items: start;
       flex-direction: column-reverse;
@@ -1128,17 +1225,24 @@ html:not(.js) .pin {
       white-space: normal;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (min-height: 621px) and (max-width: 600px) {
-    .js .app dl div:first-child > dd {
-      font-size: min(53vw, (100svh - 430px) / 1.62);
-      white-space: normal;
-    }
-    .js .app dl div:not(:first-child) dt {
+  @media (max-width: 600px) {
+    .pinned .app dl div:not(:first-child) dt {
       font-size: 0.9375rem;
       line-height: 1.3;
     }
   }
+  /* The part of a phone that a browser leaves is short. */
+  @media (max-width: 600px) and (max-height: 760px) {
+    .pinned .app-pin {
+      padding-top: 32px;
+      row-gap: 12px;
+    }
+    .pinned .spare li:last-child {
+      display: none;
+    }
+  }
 }
+.compare > div,
 .compare img {
   position: absolute;
   inset: 0;
@@ -1146,6 +1250,22 @@ html:not(.js) .pin {
   height: 100%;
   object-fit: cover;
   object-position: 0 0;
+}
+/* Where the window is wider than its picture, it still ends the way the app does. */
+.compare .foot {
+  display: none;
+  inset: auto 0 0;
+  height: auto;
+}
+@container (min-aspect-ratio: 1.445) {
+  .compare .foot {
+    display: block;
+  }
+}
+@container (min-aspect-ratio: 2.6) {
+  .compare .foot {
+    clip-path: inset(61% 0 0);
+  }
 }
 .compare .over {
   clip-path: polygon(
@@ -1166,16 +1286,23 @@ html:not(.js) .pin {
     calc(var(--at) - 18.2cqh - 3px) 100%
   );
 }
+/* A handle that doesn't look like one more slash, below the chart. */
 .grip {
   position: absolute;
-  top: calc(50% - 40px);
-  left: calc(var(--at) - 12px);
-  width: 24px;
-  height: 80px;
-  border-radius: 12px;
-  background: var(--mint);
+  top: calc(78% - 24px);
+  left: calc(var(--at) - 10.2cqh - 24px);
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--forest);
+  border-radius: 50%;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c3b2f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 7l-5 5 5 5M15.5 7l5 5-5 5'/%3E%3C/svg%3E")
+    center / 24px no-repeat;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
-  transform: rotate(20deg);
+  transition: scale 0.2s var(--out);
+}
+.compare:hover .grip {
+  scale: 1.1;
 }
 .compare input {
   position: absolute;
@@ -1236,11 +1363,18 @@ html:not(.js) .pin {
   transform-origin: 40% 50%;
   transition: transform 0.35s var(--out);
 }
+.systems article {
+  transition: background 0.2s;
+}
+.systems article:not(.own):hover {
+  background: #175445;
+}
 .systems article:hover > .icon {
   transform: rotate(-6deg) scale(1.06);
 }
 .systems h3 {
   align-self: end;
+  align-self: last baseline;
   font: 640 clamp(2rem, 3.2vw, 3.75rem) / 1 var(--display);
   letter-spacing: -0.035em;
 }
@@ -1248,6 +1382,7 @@ html:not(.js) .pin {
   margin: 10px 0 20px;
 }
 .systems article > .hint {
+  align-self: end;
   margin: 14px 0 0;
   font-size: 1.0625rem;
 }
@@ -1299,9 +1434,26 @@ html:not(.js) .pin {
   font-weight: 430;
 }
 /* The visitor's own system comes first, in the brand's bright color. */
+@property --fill {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 120%;
+}
+.systems.waiting .own {
+  --fill: 0%;
+  color: white;
+}
 .systems .own {
   overflow: clip;
-  background: var(--mint);
+  background: linear-gradient(
+    110deg,
+    var(--mint) min(68%, var(--fill)),
+    #6fd3a0 min(68.1%, var(--fill)) var(--fill),
+    #124739 var(--fill)
+  );
+  transition:
+    --fill 0.7s var(--out) 0.1s,
+    color 0.15s 0.12s;
   color: #06281f;
   --focus: #06281f;
 }
@@ -1318,6 +1470,27 @@ html:not(.js) .pin {
 }
 .systems .own h3 {
   font-size: clamp(2.75rem, 6vw, 7rem);
+}
+/* And the logo's cursor behind its name, as after the headline. */
+.systems .own h3::after {
+  content: "";
+  display: inline-block;
+  width: 0.085em;
+  height: 0.8em;
+  margin-left: 0.2em;
+  border-radius: 1em;
+  background: white;
+  transform: rotate(20deg);
+  vertical-align: -0.07em;
+}
+/* One bright button is enough. The others wait for the pointer. */
+.systems:has(.own) article:not(.own) .main {
+  background: rgb(255 255 255 / 0.1);
+  color: white;
+}
+.systems:has(.own) article:not(.own) .main:hover {
+  background: var(--mint);
+  color: #06281f;
 }
 .systems .own .button {
   background: rgb(6 40 31 / 0.12);
@@ -1468,7 +1641,7 @@ html:not(.js) .pin {
 .line {
   display: grid;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 32px;
 }
 .line h3,
 .practice h3 {
@@ -1646,6 +1819,12 @@ details code {
   padding-top: 14px;
   border-top: 1px solid rgb(17 24 21 / 0.14);
   color: var(--pencil);
+}
+.aside code {
+  white-space: nowrap;
+}
+.aside p + p {
+  margin-top: 8px;
 }
 .aside:empty {
   display: none;
@@ -1858,12 +2037,23 @@ footer {
   .app-pin {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app dl,
-  .js .app dl {
+  .app dl {
     grid-template-columns: 1fr 1fr;
   }
   .app dl div:first-child {
     grid-column: 1 / -1;
+  }
+  .spare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .spare strong {
+    font: 640 1.0625rem/1.35 var(--text);
+    letter-spacing: 0;
+  }
+  .spare span {
+    display: block;
+    line-height: 1.35;
   }
   /* What to press comes before the command for people who know a terminal. */
   .warning-text {
@@ -1970,7 +2160,7 @@ footer {
   .compare {
     height: 88vw;
   }
-  .compare img {
+  .compare img:not(.foot) {
     height: max(100%, 460px);
     object-position: 34% 0;
   }
@@ -2086,7 +2276,7 @@ footer {
     align-items: center;
     position: absolute;
     padding-left: 10px;
-    font-size: 1.0625rem;
+    font-size: min(1.0625rem, 4.4vw);
     white-space: nowrap;
     mask: none;
   }
@@ -2141,6 +2331,27 @@ footer {
     gap: 12px;
   }
 }
+@media (min-width: 2200px) {
+  :root {
+    --gutter: max(64px, (100vw - 2200px) / 2);
+  }
+  html {
+    font-size: clamp(125%, 0.94vw, 150%);
+  }
+  #hold kbd {
+    min-width: 230px;
+    height: 170px;
+  }
+}
+@media (max-height: 700px) and (min-width: 901px) {
+  .apps {
+    padding-top: 32px;
+    gap: 16px var(--gap);
+  }
+  .stage {
+    min-height: 340px;
+  }
+}
 @media (max-aspect-ratio: 1/1) {
   .hero {
     min-height: min(100svh, 125vw);
@@ -2149,35 +2360,61 @@ footer {
     min-height: max(150px, 40vw);
   }
 }
-/* A phone on its side. */
+/* A phone on its side: the headline and the rest are next to each other. */
 @media (max-height: 480px) and (min-width: 600px) {
   .hero {
-    min-height: 0;
-    padding-top: 92px;
+    grid-template: 1fr auto / 5fr 6fr;
+    column-gap: var(--gap);
+    min-height: max(100svh, 340px);
+    padding-top: 82px;
   }
   .headline {
     min-height: 120px;
   }
   .hero-row {
-    flex-direction: row;
-    align-items: end;
-    padding-top: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: start;
+    gap: 14px;
+    padding-top: 0;
   }
   .pitch > p:first-child {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
   .actions {
     margin-top: 12px;
+    gap: 4px 16px;
   }
   .why {
-    margin-top: 6px;
+    margin-top: 4px;
+    font-size: 1rem;
+  }
+  .try {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
+    order: 1;
+  }
+  .try p {
+    order: 2;
   }
   #hold kbd {
-    min-width: 150px;
-    height: 60px;
+    min-width: 92px;
+    height: 48px;
+    padding: 10px 14px;
+    font-size: 1rem;
   }
   .voice {
-    height: 60px;
+    grid-column: 1 / -1;
+    height: 52px;
+  }
+  .actions .button {
+    min-height: 44px;
+    padding-inline: 18px;
+  }
+  .js .pin #morph {
+    height: calc(100svh - 190px);
+    min-height: 170px;
   }
 }
 /* Short windows and zoomed text: nothing is pinned, everything keeps its size. */
@@ -2252,7 +2489,11 @@ footer {
     forced-color-adjust: none;
     background: Highlight;
   }
-  .systems .icon {
+  .grip {
+    forced-color-adjust: none;
+  }
+  .systems .icon,
+  .systems .own > .icon {
     color: CanvasText;
   }
   .quote {
@@ -2282,5 +2523,11 @@ footer {
     width: calc(100% - 10px);
     height: calc((100% - 10px) / 3);
     transform: translateY(calc(100% * var(--chosen, 1)));
+  }
+  .modes > i b {
+    grid-template: repeat(3, 1fr) / 1fr;
+    width: 100%;
+    height: 300%;
+    transform: translateY(calc(-100% / 3 * var(--chosen, 1)));
   }
 }

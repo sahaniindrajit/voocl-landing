@@ -16,6 +16,9 @@ export class Wave {
   private shown = 0;
   /** How much it moves without a voice. It goes to nothing before the wave stops. */
   private swell = 1;
+  /** Whether the bars make room for the floating bar in the middle. */
+  parted = false;
+  private gap = 0;
   private running = false;
   /** When it was last used. Left alone, the wave comes to rest. */
   private stirred = performance.now();
@@ -79,6 +82,7 @@ export class Wave {
     const h = canvas.clientHeight;
     const time = now / 1000;
     this.shown += (this.level - this.shown) * 0.12;
+    this.gap += ((this.parted ? 1 : 0) - this.gap) * 0.14;
     context.clearRect(0, 0, w, h);
     context.lineCap = "round";
     context.lineWidth = width;
@@ -105,7 +109,9 @@ export class Wave {
         voice * this.shown,
         near * (0.75 + 0.25 * Math.sin(i * 1.7 + time * 4)),
       );
-      const height = (heights[i] ?? 0) + (target - (heights[i] ?? 0)) * 0.24;
+      const room = 1 - this.gap * Math.exp(-(((x - w / 2) / 105) ** 6));
+      const goal = 0.07 + (target - 0.07) * room;
+      const height = (heights[i] ?? 0) + (goal - (heights[i] ?? 0)) * 0.24;
       heights[i] = height;
       const half = Math.max(0.01, (height * (h - width * 2)) / 2);
       const alpha = 0.28 + Math.min(0.72, height * 2.4);

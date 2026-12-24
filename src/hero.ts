@@ -13,7 +13,7 @@ const phrases: [State, State][] = [
   sentence("~So, ~um, / just>Just talk. | ~And, ~like, / it’s>It’s ~uh, typed.", 0.42, 0.62),
   sentence("~Um, / no>No subscription. | ~And, ~uh, / no>No word limits.", 0.42, 0.5),
   sentence("~Uh, let’s>Let’s meet on | ~Tuesday, ~no ~wait, / Thursday.", 0.42, 0.5),
-  sentence("~Like, / it’s>It’s all, ~uh, | ~you ~know, / open source.", 0.42, 0.56),
+  sentence("~Like, / it’s>It’s ~uh, all | ~you ~know, / open source.", 0.42, 0.56),
 ];
 
 export function hero() {
@@ -28,6 +28,11 @@ export function hero() {
   $('[data-key="ctrl"]').textContent = mac ? "Control" : "Ctrl";
   $('[data-key="alt"]').textContent = mac ? "Option" : "Alt";
   if (handheld) button.innerHTML = `<kbd>Hold to talk</kbd>`;
+  // Its name starts with what can be read on it, for people who control the page by voice.
+  button.setAttribute(
+    "aria-label",
+    handheld ? "Hold to talk, a demo" : `${keys.replace(" + ", " ")}, hold to try a dictation`,
+  );
   const atRest = handheld ? "Let go to see it cleaned up" : `Hold ${keys}, or press here`;
   hint.textContent = atRest;
 
@@ -35,10 +40,10 @@ export function hero() {
   const others = $("#others");
   if (handheld) {
     // There's nothing to run here, so the page can go to a computer instead.
-    $("span", get).textContent = "Share the link";
+    $("span", get).textContent = "Send to my computer";
     $("use", get).setAttribute("href", "#send");
     others.textContent = "See all downloads";
-    $("#why span").textContent = "For your computer. It isn’t signed, so expect a warning.";
+    $("#why span").textContent = "It isn’t signed, so expect a warning.";
     shares(get, $("#why span"));
   } else {
     const { name, warns } = systems[system];
@@ -86,10 +91,18 @@ export function hero() {
     }
     kinetic.busy(true);
     kinetic.say(0, 0);
+    if (index === 0) {
+      // The first time the keys go down by themselves, to show what makes it type.
+      await sleep(350, signal);
+      button.classList.add("down");
+      await sleep(180, signal);
+    }
     pill.show("listening");
+    wave.parted = true;
     wave.level = 1;
     const words = kinetic.count(0);
     await talk(words, pace, index > 0, signal);
+    if (index === 0) button.classList.remove("down");
     wave.level = 0;
     pill.show("processing");
     let shown = false;
@@ -106,6 +119,7 @@ export function hero() {
     kinetic.busy(false);
     await sleep(700, signal);
     pill.show("idle");
+    wave.parted = false;
     if (index === 0) return;
     await sleep(6000, signal);
     await tween(260, (t) => (stage.style.opacity = String(1 - t)), signal);

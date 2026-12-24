@@ -137,8 +137,9 @@
         <div class="hero-row">
           <div class="pitch">
             <p>
-              Voocl is free, open-source dictation for your desktop. Hold a key, speak English, and
-              clean text lands in any app. Use your own OpenAI or Claude key, or run it offline.
+              Voocl is free, open-source dictation for Windows, macOS and Linux. Hold a key, speak
+              English, and clean text lands in any app. Use your own OpenAI or Claude key, or run it
+              offline.
             </p>
             <div class="actions">
               <a class="button" id="get" href="#download"
@@ -224,7 +225,7 @@
           </div>
           <div class="dock script">
             <div id="dock" role="group" aria-label="Choose an app"></div>
-            <button type="button" class="round" id="pause" aria-label="Pause">
+            <button type="button" class="round" id="pause" aria-label="Pause the app demo">
               <svg class="icon"><use href="#pause-icon" /></svg>
             </button>
           </div>
@@ -240,14 +241,16 @@
           <div class="privacy-head">
             <h2 id="privacy-title">You decide who hears you.</h2>
             <div class="choice script">
-              <button type="button" class="round" id="still" aria-label="Pause">
+              <button type="button" class="round" id="still" aria-label="Pause the picture">
                 <svg class="icon"><use href="#pause-icon" /></svg>
               </button>
               <div class="modes" role="radiogroup" aria-label="Where your speech goes">
-                <i aria-hidden="true"></i>
                 <button type="button" role="radio" data-mode="openai">OpenAI</button>
                 <button type="button" role="radio" data-mode="claude">Claude</button>
                 <button type="button" role="radio" data-mode="local">Local</button>
+                <i aria-hidden="true"
+                  ><b><span>OpenAI</span><span>Claude</span><span>Local</span></b></i
+                >
               </div>
             </div>
           </div>
@@ -279,7 +282,7 @@
         </section>
       </div>
 
-      <div class="join deep">
+      <div class="join level deep">
         <section class="app" id="app" aria-labelledby="app-title">
           <div class="app-pin">
             <div class="app-text">
@@ -289,6 +292,20 @@
                 your history, your own words and snippets, or the time you’ve saved.
               </p>
             </div>
+            <ul class="spare">
+              <li>
+                <strong>Long text?</strong>
+                <span><kbd id="free-keys">Ctrl+Alt+Space</kbd> keeps listening, hands-free.</span>
+              </li>
+              <li>
+                <strong>Couldn’t paste?</strong>
+                <span>Your text is on the clipboard.</span>
+              </li>
+              <li>
+                <strong>Connection lost?</strong>
+                <span>Try again with the same recording.</span>
+              </li>
+            </ul>
             <dl>
               <div>
                 <dt>of memory while it waits, measured on Windows</dt>
@@ -304,21 +321,40 @@
               </div>
             </dl>
             <div class="compare" id="compare" style="--at: 62%">
-              <img
-                src="./src/assets/home-light.webp"
-                width="2080"
-                height="1440"
-                loading="lazy"
-                alt="Voocl’s home page with sample data: 36 minutes saved today, 2,057 words, and a history where the words that cleanup removed are struck through."
-              />
-              <img
-                src="./src/assets/home-dark.webp"
-                width="2080"
-                height="1440"
-                loading="lazy"
-                alt=""
-                class="over"
-              />
+              <div>
+                <img
+                  src="./src/assets/home-light.webp"
+                  width="2080"
+                  height="1440"
+                  loading="lazy"
+                  alt="Voocl’s home page with sample data: 36 minutes saved today, 2,057 words, and a history where the words that cleanup removed are struck through."
+                />
+                <img
+                  src="./src/assets/foot-light.webp"
+                  width="2080"
+                  height="260"
+                  loading="lazy"
+                  alt=""
+                  class="foot"
+                />
+              </div>
+              <div class="over">
+                <img
+                  src="./src/assets/home-dark.webp"
+                  width="2080"
+                  height="1440"
+                  loading="lazy"
+                  alt=""
+                />
+                <img
+                  src="./src/assets/foot-dark.webp"
+                  width="2080"
+                  height="260"
+                  loading="lazy"
+                  alt=""
+                  class="foot"
+                />
+              </div>
               <i class="slash" aria-hidden="true"></i><i class="grip" aria-hidden="true"></i>
               <input
                 type="range"
@@ -359,8 +395,7 @@
               at all. English only for now.
             </p>
             <a class="button" id="send-page" href="#top" hidden
-              ><svg class="icon"><use href="#send" /></svg
-              ><span>Send this page to your computer</span></a
+              ><svg class="icon"><use href="#send" /></svg><span>Send to my computer</span></a
             >
           </div>
           <div class="systems">
@@ -395,15 +430,17 @@
               </div>
               <p class="hint">
                 macOS blocks it once.
-                <a href="#warning" data-guide="macos">See what to do</a>
+                <a href="#warning" data-guide="macos"
+                  >See what to do<span class="sr"> on macOS</span></a
+                >
               </p>
             </article>
             <article data-system="linux">
               <svg class="icon"><use href="#linux" /></svg>
               <h3>Linux</h3>
               <p>
-                Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD. Wayland needs GNOME 48
-                or Plasma 6.
+                Ubuntu 24.04, Debian 13, Fedora 40 or newer, on Intel or AMD. Before GNOME 48 or
+                Plasma 6, sign in with Xorg.
               </p>
               <div class="files">
                 <a
@@ -430,7 +467,9 @@
                 </div>
                 <p class="hint">
                   Your software center may warn you.
-                  <a href="#warning" data-guide="linux">See what to do</a>
+                  <a href="#warning" data-guide="linux"
+                    >See what to do<span class="sr"> on Linux</span></a
+                  >
                 </p>
               </div>
             </article>
@@ -438,14 +477,19 @@
         </section>
       </div>
 
-      <div class="join forest">
+      <div class="join level forest">
         <section class="warning" id="warning" aria-labelledby="warning-title">
           <div class="warning-text">
-            <h2 id="warning-title">Your computer <br />will warn you. <br />That’s expected.</h2>
+            <h2 id="warning-title">
+              Your computer <br /><span id="will">will</span> warn you. <br />That’s expected.
+            </h2>
             <p>
-              Apple and certificate companies charge every year to vouch for an app. Voocl is free
-              and made by one person, so it goes without. Your system can’t tell who made it, and
-              says so. That’s fair.
+              <span id="reason"
+                >Apple and certificate companies charge every year to vouch for an app. Voocl is
+                free and made by one person, so it goes without. Your system can’t tell who made it,
+                and says so.</span
+              >
+              That’s fair.
               <a href="https://github.com/sahaniindrajit/voocl">The code is public</a>, and every
               file has a checksum that you can compare.
             </p>
@@ -466,6 +510,7 @@
                   https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh |
                   sh</code
                 ><button type="button" id="copy" class="script">Copy</button>
+                <span class="sr" id="copied" role="status"></span>
               </div>
               <p class="fine">
                 <span id="line-does">It downloads, checks, installs and starts Voocl.</span>
@@ -481,8 +526,8 @@
                   <a
                     href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
                     >checksums.txt</a
-                  >. A match means that the file arrived unchanged. To judge the app itself, read
-                  the code.
+                  >. Capitals don’t matter. A match means that the file arrived unchanged. To judge
+                  the app itself, read the code.
                 </p>
               </details>
             </div>
@@ -519,7 +564,7 @@
               <p id="wrong" role="status"></p>
             </div>
             <ol id="steps"></ol>
-            <p class="aside" id="aside"></p>
+            <div class="aside" id="aside"></div>
           </div>
         </section>
       </div>
@@ -534,7 +579,7 @@
       </div>
     </aside>
 
-    <div class="join page">
+    <div class="join level page">
       <footer>
         <div class="foot-links">
           <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">User guide</a>

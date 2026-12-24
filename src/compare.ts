@@ -14,7 +14,35 @@ export function compare() {
     const y = tray.offsetTop + tray.offsetHeight / 2 - box.offsetTop;
     box.style.transformOrigin = `${x}px ${y}px`;
   };
-  new ResizeObserver(aim).observe(box);
+  // The window and what it leaves behind share one screen, if everything fits there.
+  const root = document.documentElement;
+  const fit = () => {
+    root.classList.add("pinned");
+    const needs = $(".spare").offsetHeight + $(".app dd").offsetHeight + 12;
+    const pin = $(".app-pin");
+    // The numeral's line is taller than its digits, so scrollHeight would count too much.
+    const ends = [...pin.querySelectorAll<HTMLElement>("dl, .compare, .tray")].map(
+      (el) => el.offsetTop + el.offsetHeight,
+    );
+    if (
+      calm() ||
+      innerHeight < 500 ||
+      box.offsetHeight < needs ||
+      Math.max(...ends) > pin.offsetHeight + 2
+    )
+      root.classList.remove("pinned");
+    aim();
+  };
+  addEventListener("resize", fit);
+  // The reader can also make the text larger.
+  let size = "";
+  new ResizeObserver(() => {
+    const now = getComputedStyle(root).fontSize;
+    if (now !== size) fit();
+    size = now;
+  }).observe(root);
+  void document.fonts.ready.then(fit);
+  fit();
 
   let at = rest;
   let moving = new AbortController();

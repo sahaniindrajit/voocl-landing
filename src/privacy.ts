@@ -18,7 +18,7 @@ const modes: Record<
   claude: {
     what: "Your voice stays here. Claude only sees the text.",
     price: "Under $1 a month",
-    need: "Typical use, paid straight to Anthropic, with an API key from their site. Downloads a 670 MB speech model once.",
+    need: "Typical use, paid straight to Anthropic, with an API key from their site. It may get the text so far when you pause. Downloads a 670 MB speech model once.",
     out: [false, true],
     alt: "Audio becomes text on your computer. The text goes to Claude, and clean text comes back.",
   },
@@ -115,7 +115,7 @@ export function privacy() {
   pause.hidden = calm();
   pause.addEventListener("click", () => {
     paused = !paused;
-    pause.setAttribute("aria-label", paused ? "Play" : "Pause");
+    pause.setAttribute("aria-label", paused ? "Play the picture" : "Pause the picture");
     $("use", pause).setAttribute("href", paused ? "#play-icon" : "#pause-icon");
   });
 
