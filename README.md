@@ -11,6 +11,12 @@ npm run build      # into dist/, ready for any static host
 npm run preview    # serves dist/
 ```
 
+Shared links show a picture (`public/og.png`) if the build knows the address of the page:
+
+```bash
+SITE=https://example.com npm run build
+```
+
 ## Where things are
 
 | Part                               | File                                            |

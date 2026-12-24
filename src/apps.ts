@@ -188,7 +188,7 @@ export function apps() {
     out.textContent = out.dataset.before ?? "";
     out.classList.toggle("selected", !!out.dataset.before);
     say(0);
-    dock.style.setProperty("--time", `${speaking + 5600}ms`);
+    dock.style.setProperty("--time", `${speaking + 4300}ms`);
     buttons[index]?.classList.add("running");
     await sleep(450, signal);
     keys.classList.add("down");
@@ -219,7 +219,7 @@ export function apps() {
     }
     await sleep(700, signal);
     pill.show("idle");
-    await sleep(2700, signal);
+    await sleep(1400, signal);
   }
 
   const rest = () => {

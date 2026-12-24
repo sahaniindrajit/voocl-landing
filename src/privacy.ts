@@ -3,7 +3,6 @@ import openai from "./assets/apps/openai.svg";
 import { $, $$, calm, watch } from "./util";
 
 type Mode = "openai" | "claude" | "local";
-type Point = { x: number; y: number };
 
 const modes: Record<
   Mode,
@@ -33,133 +32,66 @@ const modes: Record<
 };
 
 /**
- * What travels: bars of voice until it's text, then the words, with the noise
+ * What travels: your voice until it's text, then the words, with the noise
  * crossed out on its way to cleanup and gone after it.
  */
-const heard = ["~um,", "running", "late,", "~uh,", "start", "without", "~like,", "me"];
-const kept = heard.filter((word) => !word.startsWith("~"));
-const most = { bars: 64, raw: 9, clean: 16 };
+const heard = ["~Um,", "running", "late,", "~uh,", "start", "without,", "~like,", "me."];
+const kept = ["Running", "late.", "Start", "without", "me."];
+const levels = [0.5, 0.9, 0.35, 0.7, 1, 0.55, 0.25, 0.8, 0.45, 0.95, 0.6, 0.3];
+
+const group = (words: string[]) =>
+  `<p>${words.map((w) => (w.startsWith("~") ? `<s>${w.slice(1)}</s>` : `<span>${w}</span>`)).join(" ")}</p>`;
+const bars = `<p>${levels.map((l) => `<i style="height:${Math.round(l * 100)}%"></i>`).join("")}</p>`;
 
 export function privacy() {
   const map = $("#map");
   map.setAttribute("role", "img");
   map.innerHTML = `
-    <div class="home"><span>Your computer</span></div>
-    <span class="world">The internet</span>
-    <svg class="paths"><path/></svg>
-    <div class="bits">${"<i></i>".repeat(most.bars)}${"<b></b>".repeat(most.raw + most.clean)}</div>
+    <div class="home"></div><div class="edge"></div>
+    <span class="here">Your computer</span><span class="world">The internet</span>
+    <div class="lane voice-lane"><div>${bars.repeat(9)}</div></div>
+    <div class="lane heard"><div>${group(heard).repeat(5)}</div></div>
+    <div class="lane kept"><div>${group(kept).repeat(9)}</div></div>
     <div class="node" data-node="mic"><i><svg class="icon"><use href="#mic"/></svg></i><span>You</span></div>
     <div class="node" data-node="write"><i></i><span>Speech to text</span></div>
     <div class="node" data-node="tidy"><i></i><span>Cleanup</span></div>
     <div class="node" data-node="app"><i><svg class="icon"><use href="#text"/></svg></i><span>Your app</span></div>`;
-  const path = $<SVGPathElement>(".paths path", map);
-  const bars = $$(".bits i", map);
-  const chips = $$(".bits b", map);
-  const raw = chips.slice(0, most.raw);
-  const clean = chips.slice(most.raw);
   const nodes = {
-    mic: $('[data-node="mic"]', map),
     write: $('[data-node="write"]', map),
     tidy: $('[data-node="tidy"]', map),
-    app: $('[data-node="app"]', map),
   };
   const logo = (src: string) => `<img src="${src}" alt="">`;
   const icon = (id: string) => `<svg class="icon"><use href="#${id}"/></svg>`;
 
+  /** Each lane repeats one group, so moving by a group's width goes on forever. */
+  const lanes = [
+    { el: $(".voice-lane > div", map), way: 1, speed: 0.09, period: 1, width: 1 },
+    { el: $(".heard > div", map), way: 1, speed: 0.075, period: 1, width: 1 },
+    { el: $(".kept > div", map), way: -1, speed: 0.1, period: 1, width: 1 },
+  ];
+  const noise = $$(".heard s", map).map((el) => ({ el, at: 0 }));
+
   let mode: Mode = "claude";
-  const at: Record<keyof typeof nodes, Point> = {
-    mic: { x: 0, y: 0 },
-    write: { x: 0, y: 0 },
-    tidy: { x: 0, y: 0 },
-    app: { x: 0, y: 0 },
-  };
-  const spots = (): typeof at => {
-    const w = map.clientWidth;
-    const h = map.clientHeight;
-    const [write, tidy] = modes[mode].out;
-    const narrow = w < 640;
-    const start = narrow ? 0.13 : 0.1;
-    const inside = narrow ? 0.45 : 0.42;
-    const outside = narrow ? 0.85 : 0.84;
-    return {
-      mic: { x: w * start, y: h * 0.36 },
-      write: { x: w * (write ? outside : inside), y: h * 0.36 },
-      tidy: { x: w * (tidy ? outside : inside), y: h * 0.77 },
-      app: { x: w * start, y: h * 0.77 },
-    };
-  };
-
-  let length = 0;
-  let written = 0;
-  let tidied = 0;
-  let upright = false;
-  /** Grows with the reader's text size, so words never touch. */
-  let unit = 1;
-  const draw = () => {
-    for (const [name, el] of Object.entries(nodes) as [keyof typeof nodes, HTMLElement][]) {
-      el.style.transform = `translate(${at[name].x}px, ${at[name].y}px)`;
+  let travelled = 3200;
+  const measure = () => {
+    for (const lane of lanes) {
+      lane.period = (lane.el.firstElementChild as HTMLElement).offsetWidth || 1;
+      lane.width = lane.el.parentElement?.clientWidth || 1;
     }
-    const { mic, write, tidy, app } = at;
-    unit = Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 17);
-    const middle = (write.y + tidy.y) / 2;
-    path.setAttribute(
-      "d",
-      `M${mic.x} ${mic.y}H${write.x}C${write.x} ${middle} ${tidy.x} ${middle} ${tidy.x} ${tidy.y}H${app.x}`,
-    );
-    length = path.getTotalLength();
-    written = write.x - mic.x;
-    tidied = length - (tidy.x - app.x);
-    upright = Math.abs(write.x - tidy.x) < 60;
+    for (const one of noise) one.at = one.el.offsetLeft + one.el.offsetWidth / 2;
   };
-
-  let travelled = 0;
-  /** Puts pieces on one part of the way, a fixed distance apart, all moving. */
-  const stream = (
-    pieces: HTMLElement[],
-    from: number,
-    to: number,
-    gap: number,
-    dress: (el: HTMLElement, index: number, part: number) => string,
-  ) => {
-    const first = Math.floor(travelled / gap);
-    pieces.forEach((el, n) => {
-      const at = from + (travelled % gap) + n * gap;
-      if (at >= to) {
-        el.style.opacity = "0";
-        return;
-      }
-      const p = path.getPointAtLength(at);
-      const near = Math.min(at - from, to - at);
-      el.style.opacity = String(Math.min(1, Math.max(0, (near - 8) / 20)));
-      el.style.transform = `translate(${p.x}px, ${p.y}px) ${dress(el, first - n, (at - from) / (to - from))}`;
-    });
-  };
-  const wordAt = (words: string[], index: number) =>
-    words[((index % words.length) + words.length) % words.length] ?? "";
   const flow = () => {
-    stream(
-      bars,
-      0,
-      written,
-      Math.max(17, written / 60),
-      (_, i) => `scaleY(${0.16 + 0.84 * Math.abs(Math.sin(i * 2.3) * Math.cos(i * 0.7))})`,
-    );
-    stream(raw, written, tidied, (upright ? 40 : 92) * unit, (el, i, part) => {
-      const word = wordAt(heard, i);
-      const noise = word.startsWith("~");
-      const text = noise ? word.slice(1) : word;
-      if (el.textContent !== text) el.textContent = text;
-      el.style.setProperty(
-        "--struck",
-        noise ? String(Math.min(1, Math.max(0, part * 3 - 0.9))) : "0",
-      );
-      return "translate(-50%, -50%)";
-    });
-    stream(clean, tidied, length, 92 * unit, (el, i) => {
-      const text = wordAt(kept, i);
-      if (el.textContent !== text) el.textContent = text;
-      return "translate(-50%, -50%)";
-    });
+    for (const { el, way, speed, period } of lanes) {
+      const gone = (travelled * speed) % period;
+      el.style.transform = `translateX(${way > 0 ? gone - period : -gone}px)`;
+    }
+    const lane = lanes[1];
+    if (!lane) return;
+    const moved = ((travelled * lane.speed) % lane.period) - lane.period;
+    for (const { el, at } of noise) {
+      const part = (at + moved) / lane.width;
+      el.style.setProperty("--struck", String(Math.min(1, Math.max(0, (part - 0.25) * 6))));
+    }
   };
 
   const pause = $("#still");
@@ -172,27 +104,10 @@ export function privacy() {
       running = false;
       return;
     }
-    const step = Math.min(50, now - before);
+    if (!paused) travelled += Math.min(50, now - before);
     before = now;
-    if (!paused) travelled += step * 0.075;
-    const goal = spots();
-    let moved = false;
-    for (const name of Object.keys(at) as (keyof typeof at)[]) {
-      for (const axis of ["x", "y"] as const) {
-        const rest = goal[name][axis] - at[name][axis];
-        if (Math.abs(rest) < 0.1) continue;
-        at[name][axis] += rest * (1 - Math.exp(-step / 130));
-        moved = true;
-      }
-    }
-    if (moved) draw();
     flow();
     requestAnimationFrame(tick);
-  };
-  const settle = () => {
-    Object.assign(at, spots());
-    draw();
-    flow();
   };
 
   pause.hidden = calm();
@@ -222,12 +137,23 @@ export function privacy() {
       answer.classList.add("changing");
       timer = window.setTimeout(write, 260);
     } else write();
-    $("i", nodes.write).innerHTML = out[0] ? logo(openai) : icon("wave");
-    $("i", nodes.tidy).innerHTML = out[1]
-      ? logo(mode === "openai" ? openai : claude)
-      : icon("sparkle");
-    nodes.write.classList.toggle("out", out[0]);
-    nodes.tidy.classList.toggle("out", out[1]);
+    const looks: [HTMLElement, boolean, string][] = [
+      [nodes.write, out[0], out[0] ? logo(openai) : icon("wave")],
+      [nodes.tidy, out[1], out[1] ? logo(mode === "openai" ? openai : claude) : icon("sparkle")],
+    ];
+    for (const [node, away, look] of looks) {
+      const tile = $("i", node);
+      const change = () => {
+        tile.innerHTML = look;
+        node.classList.toggle("out", away);
+        node.classList.remove("changing");
+      };
+      if (!running || tile.innerHTML === look) change();
+      else {
+        node.classList.add("changing");
+        setTimeout(() => mode === next && change(), 220);
+      }
+    }
     selector.style.setProperty(
       "--chosen",
       String(radios.findIndex((r) => r.dataset.mode === mode)),
@@ -237,7 +163,6 @@ export function privacy() {
       radio.setAttribute("aria-checked", String(on));
       radio.tabIndex = on ? 0 : -1;
     }
-    if (calm() || !running) settle();
   };
   radios.forEach((radio, i) => {
     radio.addEventListener("click", () => choose(radio.dataset.mode as Mode));
@@ -251,7 +176,10 @@ export function privacy() {
     });
   });
 
-  new ResizeObserver(settle).observe(map);
+  new ResizeObserver(() => {
+    measure();
+    flow();
+  }).observe(map);
   watch(map, (now) => {
     visible = now;
     if (visible && !running && !calm()) {

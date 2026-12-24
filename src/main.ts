@@ -25,6 +25,22 @@ if (!calm()) {
   big.classList.add("unwritten");
   watch(big, (visible) => visible && big.classList.replace("unwritten", "written"), 0.4);
 }
+// The bar leaves with the headline, and comes back when the reader turns around.
+const top = $(".top");
+let last = scrollY;
+addEventListener(
+  "scroll",
+  () => {
+    const past = scrollY > (top.classList.contains("away") ? 4 : innerHeight);
+    if (Math.abs(scrollY - last) < 6 && past) return;
+    top.classList.toggle("away", past);
+    top.classList.toggle("back", past && scrollY < last);
+    // Only once it's out of sight, or it would be seen leaving.
+    requestAnimationFrame(() => top.classList.toggle("moves", past));
+    last = scrollY;
+  },
+  { passive: true },
+);
 // A section comes in along the logo's slant, whatever its height.
 const lean = new ResizeObserver((entries) => {
   for (const { target } of entries)

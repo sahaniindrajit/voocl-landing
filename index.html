@@ -121,8 +121,8 @@
         <div class="hero-row">
           <div class="pitch">
             <p>
-              Voocl is free, open-source dictation for your desktop. Hold a key, speak, and clean
-              text lands in whatever app you’re using.
+              Voocl is free, open-source dictation for your desktop. Hold a key, speak English, and
+              clean text lands in whatever app you’re using.
             </p>
             <div class="actions">
               <a class="button" id="get" href="#download"
@@ -137,9 +137,10 @@
           </div>
           <div class="try script">
             <p id="try-text">Hold these keys, or press here</p>
-            <button id="hold" type="button" aria-label="Hold to try a dictation">
+            <button id="hold" type="button" aria-label="Ctrl Alt, hold to try a dictation">
               <kbd data-key="ctrl">Ctrl</kbd><kbd data-key="alt">Alt</kbd>
             </button>
+            <p class="sr" id="hold-text" role="status"></p>
           </div>
         </div>
         <div class="voice" aria-hidden="true">
@@ -153,8 +154,12 @@
           <h2 id="clean-title">It keeps the sentence and drops the noise.</h2>
           <div class="clean-grid">
             <p class="plain">Hey Sam, can we move the launch to Thursday? I’ll tell the team.</p>
+            <p class="nojs">
+              That’s Clean, the default. Raw keeps every word as you said it, and Formal rewrites
+              what you said in complete, professional sentences.
+            </p>
             <div id="morph" aria-hidden="true"></div>
-            <div class="styles">
+            <div class="styles script">
               <button type="button" aria-pressed="false" data-style="0">
                 <strong>Raw</strong><span>Every word, exactly as you said it.</span><data></data>
               </button>
@@ -172,40 +177,42 @@
         </div>
       </section>
 
-      <section class="apps" id="apps" aria-labelledby="apps-title">
-        <div class="apps-text">
-          <h2 id="apps-title">Works where <br />you type.</h2>
-          <div class="apps-now">
-            <p class="keys" id="app-keys"></p>
-            <p class="said" id="app-said"></p>
-            <h3 id="app-what">Slack, Gmail, VS Code, Notion, WhatsApp and the rest</h3>
-            <p id="app-why">
-              Send with your voice, give each app its own style, dictate code, change selected text
-              and translate as you speak.
-            </p>
+      <div class="join page">
+        <section class="apps" id="apps" aria-labelledby="apps-title">
+          <div class="apps-text">
+            <h2 id="apps-title">Works where <br />you type.</h2>
+            <div class="apps-now">
+              <p class="keys" id="app-keys"></p>
+              <p class="said" id="app-said"></p>
+              <h3 id="app-what">Slack, Gmail, VS Code, Notion, WhatsApp and the rest</h3>
+              <p id="app-why">
+                Send with your voice, give each app its own style, dictate code, change selected
+                text and translate as you speak.
+              </p>
+            </div>
           </div>
-        </div>
-        <ul class="nojs results">
-          <li><strong>Slack</strong> Running ten minutes late. Start without me.</li>
-          <li><strong>Gmail</strong> Could you please send the final version by Friday?</li>
-          <li><strong>VS Code</strong> git commit -m "Fix the userName check"</li>
-          <li><strong>Notion</strong> We moved the launch from Tuesday to Thursday.</li>
-          <li><strong>WhatsApp</strong> Llego a las siete. ¿Me guardas un sitio?</li>
-        </ul>
-        <div class="stage script">
-          <div class="window" id="window" aria-hidden="true"></div>
-          <div id="app-pill" aria-hidden="true"></div>
-          <p class="sr" id="app-result"></p>
-        </div>
-        <div class="dock script">
-          <div id="dock" role="group" aria-label="Choose an app"></div>
-          <button type="button" id="pause">Pause</button>
-        </div>
-        <p class="fine">
-          Formal, code terms, translation and voice editing need an OpenAI or Claude key. Styles per
-          app don’t work on Wayland.
-        </p>
-      </section>
+          <ul class="nojs results">
+            <li><strong>Slack</strong> Running ten minutes late. Start without me.</li>
+            <li><strong>Gmail</strong> Could you please send the final version by Friday?</li>
+            <li><strong>VS Code</strong> git commit -m "Fix the userName check"</li>
+            <li><strong>Notion</strong> We moved the launch from Tuesday to Thursday.</li>
+            <li><strong>WhatsApp</strong> Llego a las siete. ¿Me guardas un sitio?</li>
+          </ul>
+          <div class="stage script">
+            <div class="window" id="window" aria-hidden="true"></div>
+            <div id="app-pill" aria-hidden="true"></div>
+            <p class="sr" id="app-result"></p>
+          </div>
+          <div class="dock script">
+            <div id="dock" role="group" aria-label="Choose an app"></div>
+            <button type="button" id="pause">Pause</button>
+          </div>
+          <p class="fine">
+            Formal, code terms, translation and voice editing need an OpenAI or Claude key. Styles
+            per app don’t work on Wayland.
+          </p>
+        </section>
+      </div>
 
       <div class="join mint">
         <section class="privacy" id="privacy" aria-labelledby="privacy-title">
@@ -264,6 +271,10 @@
             <div>
               <dt>subscriptions and word limits</dt>
               <dd>0</dd>
+            </div>
+            <div>
+              <dt>to download, for Windows</dt>
+              <dd>18 MB</dd>
             </div>
           </dl>
           <div class="compare" id="compare" style="--at: 62%">
@@ -336,7 +347,7 @@
               </div>
               <p class="hint">
                 Windows will warn you.
-                <a href="#practice" data-guide="windows">See what to press</a>
+                <a href="#warning" data-guide="windows">See what to press</a>
               </p>
             </article>
             <article data-system="macos">
@@ -353,7 +364,7 @@
               </div>
               <p class="hint">
                 macOS blocks it once.
-                <a href="#practice" data-guide="macos">See what to do</a>
+                <a href="#warning" data-guide="macos">See what to do</a>
               </p>
             </article>
             <article data-system="linux">
@@ -392,7 +403,7 @@
 
       <section class="warning" id="warning" aria-labelledby="warning-title">
         <div class="warning-text">
-          <h2 id="warning-title">Your computer will warn you. That’s expected.</h2>
+          <h2 id="warning-title">Your computer <br />will warn you. <br />That’s expected.</h2>
           <p>
             Apple and certificate companies charge every year to vouch for an app. Voocl is free and
             made by one person, so it goes without. Your system can’t tell who made it, and says so.
@@ -423,7 +434,8 @@
                 <a
                   href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
                   >checksums.txt</a
-                >.
+                >. A match means that the file arrived unchanged. To judge the app itself, read the
+                code.
               </p>
             </details>
           </div>
@@ -448,7 +460,7 @@
         </div>
         <div class="practice script" id="practice">
           <div class="practice-head">
-            <h3 tabindex="-1" id="practice-title">Practice here. Nothing gets installed.</h3>
+            <h3 tabindex="-1" id="practice-title">Practice here. Nothing installs.</h3>
             <div class="tabs" role="group" aria-label="Your system">
               <button type="button" data-tab="windows">Windows</button>
               <button type="button" data-tab="macos">macOS</button>
@@ -460,6 +472,7 @@
             <p id="wrong" role="status"></p>
           </div>
           <ol id="steps"></ol>
+          <p class="aside" id="aside"></p>
         </div>
       </section>
     </main>
@@ -473,33 +486,35 @@
       </div>
     </aside>
 
-    <footer>
-      <div class="foot-links">
-        <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">User guide</a>
-        <a href="https://github.com/sahaniindrajit/voocl">Source</a>
-        <a href="https://github.com/sahaniindrajit/voocl/blob/main/ROADMAP.md">Roadmap</a>
-        <a href="https://github.com/sahaniindrajit/voocl/issues">Report a problem</a>
-        <a href="https://github.com/sahaniindrajit/voocl/blob/main/LICENSE">GPL-3.0</a>
-        <span>© Indrajit Sahani</span>
-      </div>
-      <svg class="big" id="big" viewBox="0 -1.33 315.43 73.89" role="img" aria-label="voocl">
-        <g transform="translate(-8.5 -12.5)">
-          <path
-            transform="matrix(-1 0 0 1 96 0)"
-            class="quote"
-            d="M54.5 29A16.5 16.5 0 1 1 87.5 29C87.5 44 78.5 59.5 59.4 83.2A4.8 4.8 0 0 1 51.1 78.6C57.6 67.5 63.4 57 65 45.4A16.5 16.5 0 0 1 54.5 29Z"
-          />
-          <path d="M80 19.5L58.5 78" class="cursor" pathLength="1" />
-        </g>
-        <g transform="translate(103.4 -2.54) scale(0.8088)" class="letters">
-          <path d="M6.5 26L26.3 70L46.1 26" pathLength="1" />
-          <circle cx="87.1" cy="48" r="22" pathLength="1" />
-          <circle cx="153.1" cy="48" r="22" pathLength="1" />
-          <path d="M234.656 32.444A22 22 0 1 0 234.656 63.556" pathLength="1" />
-          <path d="M255.656 8V70" pathLength="1" />
-        </g>
-      </svg>
-      <p class="marks">Other names and logos belong to their owners.</p>
-    </footer>
+    <div class="join page">
+      <footer>
+        <div class="foot-links">
+          <a href="https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md">User guide</a>
+          <a href="https://github.com/sahaniindrajit/voocl">Source</a>
+          <a href="https://github.com/sahaniindrajit/voocl/blob/main/ROADMAP.md">Roadmap</a>
+          <a href="https://github.com/sahaniindrajit/voocl/issues">Report a problem</a>
+          <a href="https://github.com/sahaniindrajit/voocl/blob/main/LICENSE">GPL-3.0</a>
+          <span>© Indrajit Sahani</span>
+        </div>
+        <svg class="big" id="big" viewBox="0 -1.33 315.43 73.89" role="img" aria-label="voocl">
+          <g transform="translate(-8.5 -12.5)">
+            <path
+              transform="matrix(-1 0 0 1 96 0)"
+              class="quote"
+              d="M54.5 29A16.5 16.5 0 1 1 87.5 29C87.5 44 78.5 59.5 59.4 83.2A4.8 4.8 0 0 1 51.1 78.6C57.6 67.5 63.4 57 65 45.4A16.5 16.5 0 0 1 54.5 29Z"
+            />
+            <path d="M80 19.5L58.5 78" class="cursor" pathLength="1" />
+          </g>
+          <g transform="translate(103.4 -2.54) scale(0.8088)" class="letters">
+            <path d="M6.5 26L26.3 70L46.1 26" pathLength="1" />
+            <circle cx="87.1" cy="48" r="22" pathLength="1" />
+            <circle cx="153.1" cy="48" r="22" pathLength="1" />
+            <path d="M234.656 32.444A22 22 0 1 0 234.656 63.556" pathLength="1" />
+            <path d="M255.656 8V70" pathLength="1" />
+          </g>
+        </svg>
+        <p class="marks">Other names and logos belong to their owners.</p>
+      </footer>
+    </div>
   </body>
 </html>

@@ -3,11 +3,11 @@ import { $, $$, calm } from "./util";
 
 /** One dictation in the three styles. Words with the same id stay from one to the next. */
 const spoken =
-  "a:Um, b:hey c:Sam, d:so, e:can f:we | g:move h:the i:launch j:to k:Tuesday, | l:no m:wait, n:Thursday? o:I’ll, p:uh, | q:I’ll r:tell s:the t:team.";
+  "a:Um, b:hey c:Sam, d:so, e:can f:we g:move | h:the i:launch j:to k:Tuesday, l:no m:wait, | n:Thursday? o:I’ll, p:uh, | q:I’ll r:tell s:the t:team.";
 const clean =
-  "b:Hey c:Sam, e:can f:we | g:move h:the i:launch j:to | n:Thursday? | q:I’ll r:tell s:the t:team.";
+  "b:Hey c:Sam, e:can f:we g:move | h:the i:launch j:to n:Thursday? | q:I’ll r:tell s:the t:team.";
 const formal =
-  "b:Hi c:Sam, e:could f:we | g:move h:the i:launch j:to | n:Thursday? u:I\u00a0will | v:inform s:the t:team.";
+  "b:Hi c:Sam, e:could f:we g:move | h:the i:launch j:to n:Thursday? | u:I\u00a0will v:inform s:the t:team.";
 
 const read = (source: string): State => ({
   max: 0.3,
@@ -58,7 +58,7 @@ export function styles() {
     let before = performance.now();
     const step = (now: number) => {
       const far = goal - at;
-      const move = ((now - before) / 1150) * Math.max(1, Math.abs(far) * 1.3);
+      const move = ((now - before) / 950) * Math.max(1, Math.abs(far) * 1.3);
       before = now;
       if (now < wait) {
         requestAnimationFrame(step);
@@ -68,7 +68,7 @@ export function styles() {
       at = Math.abs(far) <= move ? goal : at + Math.sign(far) * move;
       if (was < 1 && at >= 1) {
         if (goal === 2) at = 1;
-        wait = now + 500;
+        wait = now + 250;
       }
       draw();
       if (at !== goal) {
@@ -89,7 +89,7 @@ export function styles() {
     if (!pinned()) return;
     const part = -section.getBoundingClientRect().top / room();
     if (part > 1.4 && at !== 2) at = 2; // it has left, so nobody is watching
-    go(part < 0.12 ? 0 : part < 0.56 ? 1 : 2);
+    go(part < 0.1 ? 0 : part < 0.45 ? 1 : 2);
   };
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onScroll);
@@ -97,7 +97,7 @@ export function styles() {
   buttons.forEach((button, i) => {
     button.addEventListener("click", () => {
       if (pinned()) {
-        const part = [0.02, 0.34, 0.9][i] ?? 0;
+        const part = [0.02, 0.28, 0.75][i] ?? 0;
         scrollTo({ top: section.offsetTop + room() * part, behavior: "smooth" });
       }
       go(i);

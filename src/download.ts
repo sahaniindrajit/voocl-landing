@@ -1,8 +1,15 @@
-import { handheld, system, type System } from "./platform";
-import { $, $$, calm } from "./util";
+import { handheld, system, systems, type System } from "./platform";
+import { $, $$, calm, watch } from "./util";
 
 type Choice = { label: string; go?: boolean; link?: boolean };
-type Dialog = { step: string; title: string; text: string; look?: string; buttons: Choice[] };
+type Dialog = {
+  step: string;
+  title: string;
+  text: string;
+  look?: string;
+  icon?: boolean;
+  buttons: Choice[];
+};
 
 const script = "https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install";
 const shell = `curl -fsSL ${script}.sh | sh`;
@@ -16,14 +23,19 @@ type Guide = {
   where: string;
   line: string;
   read: string;
-  check: string;
+  /** The command for a checksum, before the file's name. */
+  sum: string;
+  /** What to know when a step isn't there. */
+  aside?: string;
+  /** What happens once it runs. */
+  next: string;
 };
 
 const guides: Record<System, Guide> = {
   windows: {
     dialogs: [
       {
-        step: "Your browser may hold the file back. Choose <strong>Keep</strong>. In Edge, it’s behind the three dots.",
+        step: "Your browser may hold the file back. Choose <strong>Keep</strong>. In Edge, open the three dots, then <strong>Keep</strong> and <strong>Keep anyway</strong>.",
         title: "voocl-windows-amd64.exe",
         text: "This file isn’t commonly downloaded. Make sure you trust it before you open it.",
         look: "browser",
@@ -45,16 +57,20 @@ const guides: Record<System, Guide> = {
     brief:
       "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
     title: "Or install it with one command",
-    does: "It downloads and checks Voocl, puts it in the Start menu and keeps it up to date.",
+    does: "Windows usually doesn’t warn about this way. It also puts Voocl in the Start menu and keeps it up to date.",
     where: "Press the Windows key, type PowerShell, press Enter and paste this:",
     line: `irm ${script}.ps1 | iex`,
     read: "install.ps1",
-    check: "Get-FileHash voocl-windows-amd64.exe",
+    sum: "Get-FileHash",
+    aside:
+      "No <strong>Run anyway</strong>? Then Smart App Control is on. It blocks every app it doesn’t know, so Voocl can’t run with it.",
+    next: "Next, test your microphone and pick a mode. Voocl then waits beside the clock, behind the ^.",
   },
   macos: {
     dialogs: [
       {
         step: "Unzip the file and move Voocl to Applications. Open it, and click <strong>Done</strong>.",
+        icon: true,
         title: "“Voocl” Not Opened",
         text: "Apple could not verify “Voocl” is free of malware that may harm your Mac or compromise your privacy.",
         buttons: [{ label: "Move to Trash" }, { label: "Done", go: true }],
@@ -87,18 +103,22 @@ const guides: Record<System, Guide> = {
     where: "Open Terminal, in Applications, Utilities, and paste this:",
     line: shell,
     read: "install.sh",
-    check: "shasum -a 256 voocl-macos.zip",
+    sum: "shasum -a 256",
+    aside:
+      "A Mac forgets the Accessibility switch when Voocl is updated, so you’ll switch it on again then.",
+    next: "Next, test your microphone and pick a mode. Voocl then waits in the menu bar, not in the Dock.",
   },
   linux: {
     dialogs: [
       {
         step: "Open the file with your software center. It may call it unsafe. Click <strong>Install</strong>.",
+        icon: true,
         title: "voocl",
         text: "This package is provided by a third party and may be potentially unsafe.",
         buttons: [{ label: "Cancel" }, { label: "Install", go: true }],
       },
       {
-        step: "Type your password. An AppImage needs none: allow it to run as a program in its properties.",
+        step: "Type your password.",
         title: "Authentication required",
         text: "Authentication is required to install software.",
         buttons: [{ label: "Cancel" }, { label: "Authenticate", go: true }],
@@ -110,8 +130,31 @@ const guides: Record<System, Guide> = {
     where: "Open a terminal and paste this. It picks the right package:",
     line: shell,
     read: "install.sh",
-    check: "sha256sum voocl-linux-amd64.deb",
+    sum: "sha256sum",
+    next: "Next, test your microphone and pick a mode. Voocl then waits in the tray.",
   },
+};
+
+/** An AppImage isn't installed, so it has steps of its own. */
+const appImage: Guide = {
+  ...guides.linux,
+  dialogs: [
+    {
+      step: "Right-click the file, open <strong>Properties</strong> and allow it to run as a program.",
+      title: "voocl-linux-amd64.AppImage",
+      text: "Executable as Program",
+      look: "settings",
+      buttons: [{ label: "Allow", go: true }],
+    },
+    {
+      step: "Double-click it. Nothing gets installed.",
+      title: "voocl-linux-amd64.AppImage",
+      text: "Program, 81 MB",
+      look: "settings",
+      buttons: [{ label: "Open", go: true }],
+    },
+  ],
+  brief: "Right-click it, open <strong>Properties</strong> and allow it to run as a program.",
 };
 
 export function download() {
@@ -129,16 +172,17 @@ export function download() {
   const line = $("#line");
   const copy = $("#copy");
   let now: System = system;
+  let guide = guides[system];
 
   /** A practice run: the buttons that lead on work. */
   function dialog(step: number, focus: boolean) {
-    const d = guides[now].dialogs[step];
+    const d = guide.dialogs[step];
     wrong.textContent = "";
     const box = document.createElement("div");
     desk.replaceChildren(box);
     if (!d) {
       box.className = "ready";
-      box.innerHTML = `<div class="bars">${"<i></i>".repeat(7)}</div><p>Voocl is running</p><button type="button">Practice again</button>`;
+      box.innerHTML = `<img src="./icon.svg" width="96" height="96" alt="Voocl’s icon"><p>Voocl is running</p><small>${guide.next}</small><button type="button">Practice again</button>`;
       const again = $("button", box);
       again.addEventListener("click", () => dialog(0, true));
       if (focus) again.focus({ preventScroll: true });
@@ -150,6 +194,11 @@ export function download() {
       title.textContent = d.title;
       text.textContent = d.text;
       box.append(title, text, row);
+      if (d.icon)
+        title.insertAdjacentHTML(
+          "beforebegin",
+          `<img src="./icon.svg" width="52" height="52" alt="">`,
+        );
       for (const b of d.buttons) {
         const button = document.createElement("button");
         button.type = "button";
@@ -177,9 +226,9 @@ export function download() {
     });
   }
 
-  function choose(next: System) {
+  function choose(next: System, name = systems[next].file) {
     now = next;
-    const guide = guides[now];
+    guide = name.endsWith("AppImage") ? appImage : guides[now];
     desk.dataset.system = now;
     steps.innerHTML = guide.dialogs.map((d) => `<li><span>${d.step}</span></li>`).join("");
     $("#line-text").textContent = guide.where;
@@ -189,7 +238,8 @@ export function download() {
       line.append(part, document.createElement("wbr"));
     $("#line-title").textContent = guide.title;
     $("#line-does").textContent = guide.does;
-    $("#check").textContent = guide.check;
+    $("#check").textContent = `${guide.sum} ${name}`;
+    $("#aside").innerHTML = guide.aside ?? "";
     $<HTMLAnchorElement>("#read").href =
       `https://github.com/sahaniindrajit/voocl/blob/main/scripts/${guide.read}`;
     copy.textContent = "Copy";
@@ -198,12 +248,15 @@ export function download() {
   }
   for (const tab of tabs) tab.addEventListener("click", () => choose(tab.dataset.tab as System));
 
-  for (const link of $$("[data-guide]"))
+  for (const link of $$<HTMLAnchorElement>("[data-guide]")) {
+    link.href = "#practice"; // without the script there's only the text
     link.addEventListener("click", () => choose(link.dataset.guide as System));
+  }
 
   // A download leaves the page as it is, so a note says what comes next.
   const note = $("#note");
   let opener: HTMLElement | undefined;
+  let openedAt = 0;
   const close = () => {
     if (!note.classList.contains("open")) return;
     note.classList.remove("open");
@@ -218,17 +271,30 @@ export function download() {
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
   });
+  // Someone who reads on keeps the way back, without the whole note over the page.
+  addEventListener(
+    "scroll",
+    () => {
+      if (Math.abs(scrollY - openedAt) > 240) note.classList.add("small");
+    },
+    { passive: true },
+  );
+  watch($("#practice"), (seen) => seen && note.classList.remove("open"), 0.3);
   document.addEventListener("click", (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>(
       "[data-start], .systems [data-file]",
     );
     if (!link || handheld) return;
     const from = link.dataset.start ?? link.closest<HTMLElement>("[data-system]")?.dataset.system;
-    choose((from ?? system) as System);
-    $("#note-file").textContent = link.href.split("/").pop() ?? "";
-    $("#note-text").innerHTML = guides[now].brief;
+    const name = link.href.split("/").pop() ?? "";
+    choose((from ?? system) as System, name);
+    $("#note-file").textContent = name;
+    $("#note-text").innerHTML = guide.brief;
     opener = link;
+    note.classList.remove("small");
     note.classList.add("open");
+    openedAt = scrollY;
+    void note.offsetWidth; // it can only take the focus once it's visible
     $("#note-show").focus({ preventScroll: true });
   });
 

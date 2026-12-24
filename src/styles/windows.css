@@ -3,7 +3,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   background: white;
   color: var(--ink);
   box-shadow: 0 30px 70px rgb(6 60 42 / 0.28);
@@ -462,39 +462,26 @@
 .ready {
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 12px;
   color: var(--mint);
   --focus: white;
   animation: pop 0.35s var(--out);
 }
-.bars {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 64px;
-}
-.bars i {
-  width: 7px;
-  height: 100%;
-  border-radius: 4px;
-  background: currentColor;
-  transform: scaleY(0.2);
-  animation: speak 0.45s ease-in-out 5 alternate;
-}
-.bars i:nth-child(2n) {
-  animation-delay: 0.12s;
-}
-.bars i:nth-child(3n) {
-  animation-delay: 0.26s;
-}
-@keyframes speak {
-  to {
-    transform: scaleY(1);
-  }
+.ready img {
+  border-radius: 23%;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.35);
 }
 .ready p {
   font: 640 1.75rem/1 var(--display);
   letter-spacing: -0.02em;
+}
+.ready small {
+  max-width: 24em;
+  padding-inline: 16px;
+  color: white;
+  font-size: 1rem;
+  text-align: center;
+  text-wrap: balance;
 }
 .ready button {
   background: rgb(255 255 255 / 0.14);
@@ -573,7 +560,7 @@
   }
 }
 @media (max-width: 420px) {
-  .msgs p:nth-child(-n + 4):not(:nth-child(3)) {
+  .msgs p:nth-child(-n + 2) {
     display: none;
   }
 }

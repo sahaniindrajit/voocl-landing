@@ -4,11 +4,15 @@ import { handheld, system, systems, file } from "./platform";
 import { $, $$, calm, ignoreStop, sleep, tween, watch } from "./util";
 import { Wave } from "./wave";
 
+/** The words of a state, as they read. */
+const text = (state: State) =>
+  state.words.flatMap((w) => (typeof w === "string" ? [] : [w.text])).join(" ");
+
 const phrases: [State, State][] = [
-  sentence("~So, ~um, / just>Just talk. | ~And, ~like, / it’s>It’s ~uh, typed.", 0.36, 0.62),
-  sentence("~Um, / no>No subscription. | ~And, ~uh, / no>No word limits.", 0.36, 0.5),
-  sentence("~Uh, let’s>Let’s meet on | ~Tuesday, ~no ~wait, / Thursday.", 0.36, 0.5),
-  sentence("~Like, / it’s>It’s all, ~uh, | ~you ~know, / open source.", 0.36, 0.56),
+  sentence("~So, ~um, / just>Just talk. | ~And, ~like, / it’s>It’s ~uh, typed.", 0.42, 0.62),
+  sentence("~Um, / no>No subscription. | ~And, ~uh, / no>No word limits.", 0.42, 0.5),
+  sentence("~Uh, let’s>Let’s meet on | ~Tuesday, ~no ~wait, / Thursday.", 0.42, 0.5),
+  sentence("~Like, / it’s>It’s all, ~uh, | ~you ~know, / open source.", 0.42, 0.56),
 ];
 
 export function hero() {
@@ -57,6 +61,7 @@ export function hero() {
 
   let turn = 0;
   let held = false;
+  let ends: (() => void) | undefined;
   let run = new AbortController();
 
   /** Says a phrase until the keys are let go, then cleans it up. */
@@ -130,17 +135,24 @@ export function hero() {
       requestAnimationFrame(step);
     });
 
-  const start = () => {
+  /** Tells a screen reader how a phrase ended. */
+  const spoken = $("#hold-text");
+  const start = (onButton = false) => {
     if (held) return;
     held = true;
+    spoken.textContent = "";
     turn = (turn % (phrases.length - 1)) + 1;
     button.classList.add("down");
-    hint.textContent = "Listening. Let go when you’re done";
-    dictate(turn, 125).catch(ignoreStop);
+    hint.textContent = "A demo: let go to clean it up";
+    const phrase = phrases[turn];
+    dictate(turn, 190).catch(ignoreStop);
+    if (onButton && phrase) ends = () => (spoken.textContent = `Voocl writes: ${text(phrase[1])}`);
   };
   const stop = () => {
     if (!held) return;
     held = false;
+    ends?.();
+    ends = undefined;
     button.classList.remove("down");
     hint.textContent = atRest;
   };
@@ -148,7 +160,7 @@ export function hero() {
   button.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     button.setPointerCapture(e.pointerId);
-    start();
+    start(true);
   });
   for (const end of ["pointerup", "pointercancel", "lostpointercapture"])
     button.addEventListener(end, stop);
@@ -167,7 +179,7 @@ export function hero() {
     const onButton = document.activeElement === button && (e.key === " " || e.key === "Enter");
     if (onButton) {
       e.preventDefault();
-      if (!e.repeat) start();
+      if (!e.repeat) start(true);
     } else if (e.key !== "Control" && e.key !== "Alt") {
       clearTimeout(chord);
     } else if (e.ctrlKey && e.altKey && !e.repeat) {
