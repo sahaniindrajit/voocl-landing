@@ -22,6 +22,8 @@ export function flow(canvas: HTMLCanvasElement) {
   let right = 0;
   let border = 0;
   let inset = 0;
+  /** Where the row ends, short of the edge of the page. */
+  let last = 0;
   /** Above the middle, where there's a label below. */
   let middle = 0;
   let visible = false;
@@ -35,9 +37,10 @@ export function flow(canvas: HTMLCanvasElement) {
     middle = height * (mode === "local" ? 0.5 : 0.42);
     border = width * parseFloat(style.getPropertyValue("--border"));
     inset = parseFloat(style.getPropertyValue("--inset")) || 0;
+    last = width + parseFloat(getComputedStyle(canvas.parentElement ?? canvas).marginRight);
     pitch = Math.min(6, Math.max(2.4, width / 190));
     thick = new Bars(1, 1, pitch, pitch * 0.6).thick;
-    const wide = Math.floor((Math.min(border - inset, width - border) - 44) / pitch) * pitch;
+    const wide = Math.floor((Math.min(border - inset, last - border) - 24) / pitch) * pitch;
     letters = shape(wide, height, pitch, thick, (ctx) => {
       const tall = height * 0.64;
       const words = set(
@@ -55,8 +58,9 @@ export function flow(canvas: HTMLCanvasElement) {
   };
 
   /** One round's bars: how far they are text, at which place, and how much of them is left. */
-  const row = (time: number, text: number, left: number, there: number) => {
+  const row = (time: number, text: number, left: number, there: number, clear = 1) => {
     const { ctx, height } = surface;
+    ctx.globalAlpha = clear;
     const voice = new Path2D();
     const written = new Path2D();
     const count = letters.filled.length;
@@ -90,31 +94,30 @@ export function flow(canvas: HTMLCanvasElement) {
     ctx.strokeStyle = `rgb(${INK.join(" ")})`;
     ctx.stroke(written);
     // The cursor writes, and stays where the text is typed.
-    const stays = there * ease(0, 0.06, text) * (mode === "local" ? 1 : 1 - ease(0.94, 1, text));
-    if (stays < 0.05) return;
-    const tall = height * 0.32 * stays;
+    const shown = ease(0, 0.05, text) * (mode === "local" ? 1 : 1 - ease(0.94, 1, text));
+    const tall = height * 0.32;
     const lean = tall * SLANT;
-    const at = left + Math.min(Math.max(0, sweep), right + height * 0.32 * SLANT + pitch * 3);
+    const at = left + Math.min(Math.max(lean, sweep), right + lean + pitch * 3);
+    ctx.globalAlpha = clear * shown;
     ctx.lineWidth = pitch * 2.4;
-    ctx.strokeStyle = `rgb(${MINT.join(" ")})`;
     ctx.beginPath();
     ctx.moveTo(at + lean, middle - tall);
     ctx.lineTo(at - lean, middle + tall);
+    ctx.strokeStyle = `rgb(${MINT.join(" ")})`;
     ctx.stroke();
+    ctx.globalAlpha = 1;
   };
 
   const draw = () => {
     surface.clear();
-    const { width } = surface;
     const t = Math.min(ROUND, (performance.now() - since) / 1000);
     const text = mode === "openai" ? 0 : ease(1.4, 2.5, t);
     const go = ease(2.6, 3.9, t);
     const there = ease(0, 0.4, t);
     const beyond = border + 22;
-    if (mode === "local") return row(t, text, inset, there);
-    row(t, text, inset + (beyond - inset) * go, there);
-    // What left before is still there until the next one comes.
-    if (go < 1) row(ROUND + t, mode === "openai" ? 0 : 1, beyond + (width - border) * go * 1.1, 1);
+    // What leaves is a copy. A trace of it stays here.
+    row(t, text, inset, there, mode === "local" ? 1 : 1 - 0.84 * go);
+    if (mode !== "local" && go > 0) row(t, text, inset + (beyond - inset) * go, there);
   };
 
   const frame = () => {

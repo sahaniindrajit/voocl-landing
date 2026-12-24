@@ -26,11 +26,11 @@ export function yours() {
   });
   picture.addEventListener("click", () => {
     board.finish();
-    const edge = 90;
     const { width, height } = canvas.getBoundingClientRect();
-    const scale = 2400 / (width + edge);
-    keep("voocl.png", 2400, (height + edge) * scale, (ctx) => {
-      ctx.setTransform(scale, 0, 0, scale, (edge / 2) * scale, (edge / 2) * scale);
+    // Edges of 130 pixels, and room for the logo below.
+    const scale = (2400 - 260) / width;
+    void keep("voocl.png", 2400, height * scale + 340, (ctx) => {
+      ctx.setTransform(scale, 0, 0, scale, 130, 130);
       board.draw(ctx, false);
     });
   });

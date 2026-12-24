@@ -1,5 +1,5 @@
 import { grain } from "./bars";
-import { $, calm } from "./util";
+import { $, calm, watch } from "./util";
 
 /** The same sentence in every app. It's heard, then it's there, in the style of that app. */
 export function apps() {
@@ -9,7 +9,9 @@ export function apps() {
   wave.className = "wave";
   wave.ariaHidden = "true";
   let timer = 0;
-  let now = 0;
+  const timers: number[] = [];
+  // Mail is where the difference is clearest, so that's what it ends with.
+  let now = 2;
   const choose = (n: number) => {
     if (n === now) return;
     now = n;
@@ -37,7 +39,26 @@ export function apps() {
       frame.classList.remove("talking");
     }, 480);
   };
+  // It's shown once: first as it's said, then as it's sent.
+  let shown = calm();
+  watch(
+    frame,
+    (visible) => {
+      if (!visible || shown) return;
+      shown = true;
+      choose(0);
+      timers.push(window.setTimeout(() => choose(2), 2200));
+    },
+    0.6,
+  );
+  const stop = () => {
+    shown = true;
+    timers.forEach(clearTimeout);
+  };
   tabs.forEach((tab, n) => {
+    tab.addEventListener("pointerdown", stop);
+    tab.addEventListener("pointerenter", stop);
+    tab.addEventListener("focus", stop);
     tab.addEventListener("click", () => choose(n));
     tab.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") choose(n);

@@ -92,6 +92,7 @@ export class Board {
   }
 
   private silent = false;
+  private print: number[] | undefined;
 
   private settle() {
     if (this.letters) this.bars.set(this.letters);
@@ -103,8 +104,15 @@ export class Board {
   listen(volume?: () => number) {
     this.volume = volume;
     this.silent = false;
+    this.print = undefined;
     this.mode = "voice";
     this.wake();
+  }
+
+  /** Shows a whole recording at once, from left to right. */
+  show(loudness: number[]) {
+    this.listen();
+    this.print = loudness;
   }
 
   /** Turns the voice into words, from left to right behind the cursor. */
@@ -210,6 +218,11 @@ export class Board {
           if (rest)
             return (
               g * (0.35 + 0.3 * Math.sin(time * 11 + i * 0.6)) * Math.min(1, pointer.energy * 2)
+            );
+          if (this.print)
+            return (
+              g *
+              (0.04 + 0.96 * (this.print[Math.floor((i / bars.count) * this.print.length)] ?? 0))
             );
           return g * (0.05 + 0.95 * (heard[Math.min(511, Math.round(Math.abs(i - middle)))] ?? 0));
         },

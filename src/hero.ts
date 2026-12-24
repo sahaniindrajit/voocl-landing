@@ -8,9 +8,9 @@ const LINES = [
   ["Just talk", "Hold the keys, speak, let go."],
   ["It’s typed", "Right where your cursor is, in any app."],
   ["No ums", "Fillers, repeats and slips are left out."],
-  ["No cloud", "Local mode needs no internet and no account."],
-  ["No bill", "Free and open source. No subscription."],
-  ["Say hi", "Switch on your mic and say something."],
+  ["No cloud needed", "Local mode works offline, without an account."],
+  ["No monthly bill", "Free and open source. No subscription."],
+  ["Now you try", "Switch on your mic and say something."],
 ] as const;
 
 export function hero() {
@@ -113,34 +113,35 @@ export function hero() {
   let print: number[] = [];
 
   const heard = (loudness: number[]) => {
-    print = loudness;
     said = undefined;
-    board.write("Heard you");
+    const most = Math.max(...loudness, 0.01);
+    print = loudness.map((loud) => (loud / most) ** 0.8);
+    // First what was said, all of it, then that it was heard.
+    if (!calm()) board.show(print);
+    timer = window.setTimeout(() => board.write("Heard you"), calm() ? 0 : 1300);
     const seconds = Math.max(0.1, (loudness.length * TICK) / 1000).toFixed(1);
     status.textContent = `That was you, for ${seconds} seconds. Nobody else heard it.`;
     mine.hidden = false;
   };
   mine.addEventListener("click", () => {
-    keep("my-voice.png", 2400, 1260, (ctx) => {
-      const count = 150;
+    void keep("my-voice.png", 2400, 1260, (ctx) => {
       const pitch = 14;
-      const most = Math.max(...print, 0.01);
+      const count = 144;
       ctx.lineCap = "round";
       ctx.lineWidth = pitch * 0.6;
       ctx.strokeStyle = `rgb(${MINT.join(" ")})`;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const loud = (print[Math.floor((i / count) * print.length)] ?? 0) / most;
-        const long = (0.03 + 0.97 * loud ** 0.8) * grain(i) * 900;
-        ctx.moveTo(110 + i * pitch, 630 - long / 2);
-        ctx.lineTo(110 + i * pitch, 630 + long / 2);
+        const loud = print[Math.floor((i / count) * print.length)] ?? 0;
+        const long = (0.03 + 0.97 * loud) * grain(i) * 880;
+        ctx.moveTo(130 + i * pitch, 570 - long / 2);
+        ctx.lineTo(130 + i * pitch, 570 + long / 2);
       }
       ctx.stroke();
-      ctx.lineWidth = 34;
-      ctx.strokeStyle = "#131312";
+      ctx.lineWidth = 36;
       ctx.beginPath();
-      ctx.moveTo(2300 + 110 * SLANT, 520);
-      ctx.lineTo(2300 - 110 * SLANT, 740);
+      ctx.moveTo(2215 + 120 * SLANT, 450);
+      ctx.lineTo(2215 - 120 * SLANT, 690);
       ctx.stroke();
     });
   });

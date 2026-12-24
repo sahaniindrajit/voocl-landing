@@ -139,7 +139,14 @@
         </div>
         <div class="switch">
           <div role="tablist" aria-orientation="vertical" aria-label="Where it’s typed">
-            <button type="button" role="tab" id="tab-0" aria-controls="as-0" aria-selected="true">
+            <button
+              type="button"
+              role="tab"
+              id="tab-0"
+              aria-controls="as-0"
+              aria-selected="false"
+              tabindex="-1"
+            >
               <span>Slack</span><small>Raw, word for word</small></button
             ><button
               type="button"
@@ -150,14 +157,7 @@
               tabindex="-1"
             >
               <span>WhatsApp</span><small>Clean, without the slips</small></button
-            ><button
-              type="button"
-              role="tab"
-              id="tab-2"
-              aria-controls="as-2"
-              aria-selected="false"
-              tabindex="-1"
-            >
+            ><button type="button" role="tab" id="tab-2" aria-controls="as-2" aria-selected="true">
               <span>Gmail</span><small>Formal, in full sentences</small></button
             ><button
               type="button"
@@ -167,25 +167,38 @@
               aria-selected="false"
               tabindex="-1"
             >
-              <span>In Spanish</span><small>With translation switched on</small>
+              <span>In Spanish</span><small>You speak English, it types Spanish</small>
             </button>
           </div>
           <div class="window">
-            <div role="tabpanel" id="as-0" aria-labelledby="tab-0">
-              <img src="/src/assets/apps/slack.svg" alt="" width="44" height="44" />
+            <div role="tabpanel" id="as-0" class="slack" aria-labelledby="tab-0" inert>
+              <header>
+                <img src="/src/assets/apps/slack.svg" alt="" width="44" height="44" /><span
+                  >Sam</span
+                >
+              </header>
               <p>Thanks Sam, um, can you send the contract by Friday?<i class="caret"></i></p>
             </div>
-            <div role="tabpanel" id="as-1" aria-labelledby="tab-1" inert>
-              <img src="/src/assets/apps/whatsapp.svg" alt="" width="44" height="44" />
+            <div role="tabpanel" id="as-1" class="chat" aria-labelledby="tab-1" inert>
+              <header>
+                <img src="/src/assets/apps/whatsapp.svg" alt="" width="44" height="44" /><span
+                  >Sam</span
+                >
+              </header>
               <p>Thanks Sam, can you send the contract by Friday?<i class="caret"></i></p>
             </div>
-            <div role="tabpanel" id="as-2" aria-labelledby="tab-2" inert>
-              <img src="/src/assets/apps/gmail.svg" alt="" width="44" height="44" />
+            <div role="tabpanel" id="as-2" class="mail" aria-labelledby="tab-2">
+              <header>
+                <img src="/src/assets/apps/gmail.svg" alt="" width="44" height="44" /><span
+                  >To Sam</span
+                ><span>Contract</span>
+              </header>
               <p>
                 Thank you, Sam. Could you please send the contract by Friday?<i class="caret"></i>
               </p>
             </div>
-            <div role="tabpanel" id="as-3" aria-labelledby="tab-3" inert>
+            <div role="tabpanel" id="as-3" class="mail" aria-labelledby="tab-3" inert>
+              <header><span>Para Sam</span><span>Contrato</span></header>
               <p lang="es">
                 Gracias, Sam. ¿Puedes enviar el contrato para el viernes?<i class="caret"></i>
               </p>
@@ -287,7 +300,7 @@
             a
             <a href="https://github.com/sahaniindrajit/voocl/releases/latest/download/checksums.txt"
               >checksum</a
-            >.
+            >. <b>Voocl understands English for now.</b>
           </p>
         </div>
         <ul>
@@ -326,7 +339,7 @@
           <li data-system="linux">
             <canvas data-mark="linux" aria-hidden="true"></canvas>
             <h3>Linux</h3>
-            <p>Ubuntu 24.04, Debian 13, Fedora 40 or newer</p>
+            <p>Ubuntu 24.04, Debian 13, Fedora 40 or newer, on 64-bit Intel or AMD</p>
             <div class="files">
               <a
                 class="button"
@@ -340,13 +353,12 @@
                 >.AppImage</a
               >
             </div>
-            <p class="step">If your software center calls it unsafe, click <b>Install</b>.</p>
+            <p class="step">
+              If your software center calls it unsafe, click <b>Install</b>. Wayland needs
+              GNOME&nbsp;48 or Plasma&nbsp;6.
+            </p>
           </li>
         </ul>
-        <p class="fine">
-          You dictate in English for now. The Linux version needs a 64-bit Intel or AMD processor,
-          and on Wayland GNOME&nbsp;48 or Plasma&nbsp;6.
-        </p>
       </section>
 
       <section class="yours">
