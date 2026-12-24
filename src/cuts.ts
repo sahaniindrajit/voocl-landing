@@ -54,13 +54,8 @@ export function keep(
     const y = from.top + from.size * 0.5 - to.top - (to.height * scale) / 2;
     el.animate(
       [
-        { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0.5 },
-        ...(through
-          ? [
-              { opacity: 0, offset: 0.12 },
-              { opacity: 0, offset: 0.5 },
-            ]
-          : []),
+        { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: through ? 0 : 0.5 },
+        ...(through ? [{ opacity: 0, offset: 0.6 }] : []),
         { transform: "none", opacity: 1 },
       ],
       { duration: 620, delay: i * 40, easing: "cubic-bezier(0.5, 0, 0.1, 1)", fill: "backwards" },

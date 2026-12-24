@@ -5,7 +5,7 @@
   z-index: 10;
   color: white;
   container-type: inline-size;
-  --focus: var(--mint);
+  --focus: white;
 }
 @container (max-width: 23rem) {
   .bar .source {
@@ -33,7 +33,7 @@
 .top.away {
   position: fixed;
   z-index: 15;
-  background: var(--deep);
+  background: var(--black);
   transform: translateY(-101%);
   visibility: hidden;
 }
@@ -92,10 +92,10 @@
   grid-template-rows: 1fr auto auto;
   min-height: max(100svh, 600px);
   padding: calc(88px + 7.4svh) var(--gutter) 0;
-  background: var(--forest);
+  background: var(--night);
   color: white;
   overflow: clip;
-  --focus: var(--mint);
+  --focus: white;
 }
 .headline {
   position: relative;
@@ -113,7 +113,7 @@
 }
 #headline {
   --leading: 0.9;
-  --line: var(--mint);
+  --line: var(--coral);
   position: absolute;
   inset: 0;
 }
@@ -133,7 +133,7 @@
   transition: opacity 0.2s;
 }
 :is(.cuts, .dropped) s {
-  text-decoration: line-through 0.1em var(--mint);
+  text-decoration: line-through 0.085em var(--coral);
   transform-origin: 0 0;
 }
 .hero-row {
@@ -198,10 +198,10 @@
   height: clamp(96px, 16svh, 168px);
   padding: 14px 18px;
   border-radius: 18px;
-  background: #1d6552;
+  background: #2d2d2b;
   box-shadow:
-    inset 0 0 0 1px rgb(134 227 180 / 0.4),
-    0 8px #072b21;
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 8px #0a0a09;
   font-size: 1.375rem;
   transition:
     transform 0.12s,
@@ -209,16 +209,16 @@
     background 0.12s;
 }
 #hold:hover kbd {
-  background: #237561;
+  background: #383836;
 }
 #hold.down kbd,
 #hold kbd.lit {
   transform: translateY(6px);
-  background: var(--mint);
-  color: #06281f;
+  background: var(--light);
+  color: var(--on-light);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.4),
-    0 2px #072b21;
+    0 2px #0a0a09;
 }
 .voice {
   position: relative;
@@ -228,6 +228,11 @@
 .voice canvas {
   width: 100%;
   height: 100%;
+}
+/* Dark on dark, the floating bar has a lighter edge. */
+.hero .pill {
+  background: #2d2d2b;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28);
 }
 /* On the button itself, it takes the place of its label. */
 #hold {
@@ -283,7 +288,7 @@
 }
 /* Here the sentence is the headline, so the title is its caption. */
 .clean h2 {
-  color: var(--leaf);
+  color: var(--accent);
   font-size: max(1.75rem, var(--title));
   line-height: 1.1;
 }
@@ -312,7 +317,7 @@
   white-space: nowrap;
 }
 .dropped span {
-  color: var(--leaf);
+  color: var(--accent);
   font: 640 1.0625rem/1.3 var(--text);
   letter-spacing: 0;
   white-space: nowrap;
@@ -374,8 +379,8 @@
   gap: 28px var(--gap);
   min-height: min(100svh, 1100px);
   padding: var(--top) var(--gutter) clamp(24px, 4vh, 48px);
-  background: var(--mint);
-  color: #06281f;
+  background: var(--mist);
+  color: var(--on-light);
 }
 .apps-text {
   display: flex;
@@ -399,8 +404,8 @@
 .keys kbd {
   padding: 8px 10px;
   border-radius: 6px;
-  background: rgb(6 40 31 / 0.1);
-  box-shadow: 0 2px rgb(6 40 31 / 0.25);
+  background: rgb(0 0 0 / 0.1);
+  box-shadow: 0 2px rgb(0 0 0 / 0.25);
   transition: 0.12s;
 }
 .keys kbd:last-of-type {
@@ -409,8 +414,8 @@
 .keys.down kbd {
   transform: translateY(2px);
   box-shadow: none;
-  background: #06281f;
-  color: var(--mint);
+  background: var(--on-light);
+  color: white;
 }
 .said {
   margin-top: 12px;
@@ -427,14 +432,14 @@
 }
 .said s {
   text-decoration: none;
-  background: linear-gradient(#0e5a46, #0e5a46) 0 58% / 0 0.1em no-repeat;
+  background: linear-gradient(var(--strike), var(--strike)) 0 58% / 0 0.1em no-repeat;
   transition:
     background-size 0.3s var(--out),
     color 0.3s,
     opacity 0.15s;
 }
 .said.cut s {
-  color: rgb(6 40 31 / 0.68);
+  color: var(--pencil);
   background-size: 100% 0.1em;
 }
 .leaving {
@@ -475,7 +480,7 @@
   position: absolute;
   inset: 0;
   border-radius: 18px;
-  background: var(--leaf);
+  background: var(--strike);
   clip-path: polygon(
     calc(var(--at) + 18.2cqh) 0,
     calc(var(--at) + 18.2cqh + 9px) 0,
@@ -561,11 +566,11 @@
   width: 2.9rem;
   height: 2.9rem;
   border-radius: 50%;
-  background: rgb(6 40 31 / 0.1);
+  background: rgb(0 0 0 / 0.1);
   transition: background 0.2s;
 }
 .round:hover {
-  background: rgb(6 40 31 / 0.18);
+  background: rgb(0 0 0 / 0.18);
 }
 .round[hidden] {
   display: none;
@@ -595,17 +600,17 @@
 .join {
   margin-top: -1px;
 }
-.join.mint {
-  background: var(--mint);
+.join.mist {
+  background: var(--mist);
 }
 .join.page {
   background: var(--page);
 }
-.join.forest {
-  background: var(--forest);
+.join.night {
+  background: var(--night);
 }
 .join.deep {
-  background: var(--deep);
+  background: var(--black);
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -649,9 +654,9 @@
   align-content: space-between;
   min-height: min(100svh, 1300px);
   padding: var(--top) var(--gutter) clamp(32px, 6vh, 80px);
-  background: var(--deep);
+  background: var(--black);
   color: white;
-  --focus: var(--mint);
+  --focus: white;
 }
 .privacy-head {
   display: flex;
@@ -687,7 +692,7 @@ html:not(.js) .compare :is(.grip, input) {
   left: 5px;
   width: calc((100% - 10px) / 3);
   border-radius: 9px;
-  background: var(--mint);
+  background: var(--light);
   transform: translateX(calc(100% * var(--chosen, 1)));
   transition: transform 0.4s var(--out);
 }
@@ -703,7 +708,7 @@ html:not(.js) .compare :is(.grip, input) {
   z-index: 1;
   overflow: clip;
   pointer-events: none;
-  color: #06281f;
+  color: var(--on-light);
   font: 540 1em/1 var(--text);
 }
 .modes > i b {
@@ -736,7 +741,7 @@ html:not(.js) .compare :is(.grip, input) {
   height: var(--high);
   border-radius: 24px;
   overflow: clip;
-  background: #020e0a;
+  background: #050505;
   transition: --at 0.9s var(--out);
 }
 .map[data-mode="openai"] {
@@ -749,7 +754,7 @@ html:not(.js) .compare :is(.grip, input) {
 .home {
   position: absolute;
   inset: 0;
-  background: var(--forest);
+  background: #262624;
   clip-path: polygon(
     0 0,
     calc(var(--at) + var(--lean)) 0,
@@ -763,7 +768,7 @@ html:not(.js) .compare :is(.grip, input) {
   top: -5%;
   width: 7px;
   height: 110%;
-  background: var(--mint);
+  background: var(--coral);
   transform: translateX(-50%) rotate(20deg);
   /* Open where the words pass, or it would strike them out. */
   mask: linear-gradient(
@@ -822,7 +827,7 @@ html:not(.js) .compare :is(.grip, input) {
   height: 16px;
   margin-top: -8px;
   fill: none;
-  stroke: var(--mint);
+  stroke: rgb(255 255 255 / 0.6);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -856,7 +861,7 @@ html:not(.js) .compare :is(.grip, input) {
 .voice-lane i {
   width: 6px;
   border-radius: 3px;
-  background: var(--mint);
+  background: var(--coral);
 }
 .heard {
   left: calc(var(--speech) + var(--tile) / 2);
@@ -875,7 +880,7 @@ html:not(.js) .compare :is(.grip, input) {
   top: 0.54em;
   height: 0.09em;
   border-radius: 1em;
-  background: var(--mint);
+  background: var(--coral);
   transform: scaleX(var(--struck, 0));
   transform-origin: 0 0;
 }
@@ -912,7 +917,7 @@ html:not(.js) .compare :is(.grip, input) {
   place-items: center;
   height: 100%;
   border-radius: 18px;
-  background: #16614f;
+  background: #41413e;
   font-size: 1.625rem;
   transition: background 0.3s;
 }
@@ -950,7 +955,7 @@ html:not(.js) .compare :is(.grip, input) {
 .node.out > i,
 .node[data-node="app"] > i {
   background: white;
-  color: var(--leaf);
+  color: var(--accent);
 }
 .node img {
   width: 38px;
@@ -1011,7 +1016,7 @@ html:not(.js) .compare :is(.grip, input) {
   text-wrap: balance;
 }
 #mode-price {
-  color: var(--mint);
+  color: white;
 }
 #mode-need {
   margin-top: 6px;
@@ -1072,7 +1077,7 @@ html:not(.js) .compare :is(.grip, input) {
   font: 640 clamp(3rem, 5.4vw, 5.5rem) / 1 var(--display);
   letter-spacing: -0.03em;
   white-space: nowrap;
-  color: var(--leaf);
+  color: var(--accent);
 }
 @media (min-width: 73.75em) {
   .app-pin,
@@ -1090,7 +1095,9 @@ html:not(.js) .compare :is(.grip, input) {
   height: min(69vw, 68svh);
   border-radius: 18px;
   overflow: clip;
-  box-shadow: 0 30px 80px rgb(12 59 47 / 0.28);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 30px 80px rgb(0 0 0 / 0.2);
 }
 .tray {
   display: none;
@@ -1099,7 +1106,7 @@ html:not(.js) .compare :is(.grip, input) {
   height: 48px;
   padding: 0 16px;
   border-radius: 14px;
-  background: #e3eae5;
+  background: #ecebe9;
   color: var(--pencil);
 }
 .tray svg {
@@ -1118,11 +1125,11 @@ html:not(.js) .compare :is(.grip, input) {
 }
 /* One color, as in a real tray. */
 .tray .quote {
-  fill: #1e1f24;
+  fill: #1f1f1e;
   stroke: none;
 }
 .tray .cursor {
-  stroke: #1e1f24;
+  stroke: #1f1f1e;
   stroke-width: 13;
 }
 .tray span {
@@ -1228,7 +1235,7 @@ html:not(.js) .compare :is(.grip, input) {
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--forest);
+    background: var(--night);
     pointer-events: none;
     animation: darken linear both;
     animation-timeline: --app;
@@ -1441,7 +1448,8 @@ html:not(.js) .compare :is(.grip, input) {
 /* Where the window is wider than its picture, it still ends the way the app does. */
 .compare .foot {
   display: none;
-  inset: auto 0 0;
+  inset: auto auto 0 0;
+  width: 20%;
   height: auto;
 }
 @container (min-aspect-ratio: 1.445) {
@@ -1460,7 +1468,7 @@ html:not(.js) .compare :is(.grip, input) {
 .slash {
   position: absolute;
   inset: 0;
-  background: var(--mint);
+  background: var(--coral);
   clip-path: polygon(
     calc(var(--at) + 18.2cqh - 3px) 0,
     calc(var(--at) + 18.2cqh + 3px) 0,
@@ -1475,10 +1483,10 @@ html:not(.js) .compare :is(.grip, input) {
   left: calc(var(--at) - 5.5cqh - 24px);
   width: 48px;
   height: 48px;
-  border: 2px solid var(--forest);
+  border: 2px solid var(--night);
   border-radius: 50%;
   background: white
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c3b2f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 7l-5 5 5 5M15.5 7l5 5-5 5'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23272725' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 7l-5 5 5 5M15.5 7l5 5-5 5'/%3E%3C/svg%3E")
     center / 24px no-repeat;
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
   transition: scale 0.2s var(--out);
@@ -1504,16 +1512,16 @@ html:not(.js) .compare :is(.grip, input) {
   cursor: ew-resize;
 }
 .compare:has(input:focus-visible) {
-  outline: 3px solid var(--leaf);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
 /* All three systems, side by side. */
 .download {
   padding: var(--top) var(--gutter) var(--gutter);
-  background: var(--forest);
+  background: var(--night);
   color: white;
-  --focus: var(--mint);
+  --focus: white;
 }
 .download-head {
   display: flex;
@@ -1557,14 +1565,14 @@ html:not(.js) .compare :is(.grip, input) {
   align-items: start;
   padding: clamp(22px, 2vw, 34px);
   border-radius: 24px;
-  background: #175244;
+  background: #252524;
 }
 .systems article > .icon {
   width: auto;
   height: clamp(56px, 5vw, 88px);
   aspect-ratio: 1.1;
   margin-bottom: 28px;
-  color: var(--mint);
+  color: var(--light);
   transform-origin: 40% 50%;
   transition: transform 0.35s var(--out);
 }
@@ -1572,7 +1580,7 @@ html:not(.js) .compare :is(.grip, input) {
   transition: background 0.2s;
 }
 .systems article:not(.own):hover {
-  background: #1b5e4e;
+  background: #2d2d2b;
 }
 .systems article:hover > .icon {
   transform: rotate(-6deg) scale(1.06);
@@ -1643,11 +1651,11 @@ html:not(.js) .compare :is(.grip, input) {
   background: rgb(255 255 255 / 0.26);
 }
 .files .main {
-  background: var(--mint);
-  color: #06281f;
+  background: var(--light);
+  color: var(--on-light);
 }
 .files .main:hover {
-  background: #a2ecc7;
+  background: white;
 }
 .files small {
   font-size: 1rem;
@@ -1663,13 +1671,13 @@ html:not(.js) .compare :is(.grip, input) {
   background: rgb(255 255 255 / 0.12);
 }
 .systems .own .rest .button {
-  box-shadow: inset 0 0 0 2px #06281f;
+  box-shadow: inset 0 0 0 2px var(--on-light);
 }
 .files.script .button {
   white-space: normal;
   text-align: left;
 }
-/* The visitor's own system comes first, in the brand's bright color. */
+/* The visitor's own system comes first, in the brightest color. */
 @property --fill {
   syntax: "<percentage>";
   inherits: true;
@@ -1681,12 +1689,12 @@ html:not(.js) .compare :is(.grip, input) {
 }
 .systems .own {
   overflow: clip;
-  background: linear-gradient(110deg, var(--mint) var(--fill), #175244 var(--fill));
+  background: linear-gradient(110deg, var(--light) var(--fill), #252524 var(--fill));
   transition:
     --fill 0.7s var(--out) 0.1s,
     color 0.15s 0.12s;
-  color: #06281f;
-  --focus: #06281f;
+  color: var(--on-light);
+  --focus: var(--on-light);
 }
 .systems .own::before {
   content: "Your system";
@@ -1699,7 +1707,7 @@ html:not(.js) .compare :is(.grip, input) {
   height: clamp(72px, min(8vw, 12vh), 150px);
 }
 .systems:not(.waiting) .own > .icon {
-  color: #06281f;
+  color: var(--on-light);
   transition:
     transform 0.35s var(--out),
     color 0.15s 0.12s;
@@ -1721,7 +1729,7 @@ html:not(.js) .compare :is(.grip, input) {
   vertical-align: -0.07em;
 }
 .systems.waiting .own > .icon {
-  color: var(--mint);
+  color: var(--light);
 }
 /* One bright button is enough. The others wait for the pointer. */
 .systems:has(.own) article:not(.own) .main {
@@ -1729,22 +1737,22 @@ html:not(.js) .compare :is(.grip, input) {
   color: white;
 }
 .systems:has(.own) article:not(.own) .main:hover {
-  background: var(--mint);
-  color: #06281f;
+  background: var(--light);
+  color: var(--on-light);
 }
 .systems .own .button {
-  background: rgb(6 40 31 / 0.12);
-  color: #06281f;
+  background: rgb(0 0 0 / 0.12);
+  color: var(--on-light);
 }
 .systems .own .rest .button:hover {
-  background: rgb(6 40 31 / 0.2);
+  background: rgb(0 0 0 / 0.2);
 }
 .systems .own .main {
-  background: #06281f;
+  background: var(--on-light);
   color: white;
 }
 .systems .own .main:hover {
-  background: #0e5a46;
+  background: #3a3a38;
 }
 
 @media (min-width: 56.3125em) and (max-width: 62.5em) {
@@ -1825,7 +1833,7 @@ html:not(.js) .compare :is(.grip, input) {
   padding: 24px;
   border-radius: 24px;
   background: white;
-  box-shadow: 0 20px 70px rgb(4 26 20 / 0.45);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 0.4);
   visibility: hidden;
   transform: translateY(24px);
   opacity: 0;
@@ -1965,13 +1973,13 @@ details code {
 }
 .command code {
   border-radius: 14px 0 0 14px;
-  background: var(--forest);
+  background: var(--night);
   color: white;
   flex: 1;
   min-width: 0;
   padding: 18px 20px;
   overflow-wrap: break-word;
-  --focus: var(--mint);
+  --focus: white;
   outline-offset: -5px;
   font:
     0.875rem/1.55 ui-monospace,
@@ -1984,9 +1992,9 @@ details code {
   min-width: 88px;
   border-radius: 0 14px 14px 0;
   outline-offset: -5px;
-  --focus: #06281f;
-  background: var(--mint);
-  color: #06281f;
+  --focus: var(--on-light);
+  background: #dcdbd8;
+  color: var(--on-light);
   font-weight: 640;
 }
 .practice h3:focus {
@@ -2004,7 +2012,7 @@ details p + p {
 #wrong {
   position: absolute;
   inset: auto 16px 14px;
-  color: #06281f;
+  color: var(--ink);
   font-weight: 540;
   text-align: center;
 }
@@ -2019,7 +2027,7 @@ details p + p {
   flex-wrap: wrap;
   padding: 5px;
   border-radius: 14px;
-  background: #e3eae5;
+  background: #ecebe9;
 }
 .tabs button {
   min-height: 44px;
@@ -2028,10 +2036,10 @@ details p + p {
   font-weight: 540;
 }
 .tabs button:hover {
-  background: #d3ddd6;
+  background: #dcdbd8;
 }
 .tabs button[aria-pressed="true"] {
-  background: var(--leaf);
+  background: var(--accent);
   color: white;
 }
 .practice-head {
@@ -2061,7 +2069,7 @@ details p + p {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #dfe7e1;
+  background: #e7e6e3;
   color: var(--ink);
   font: 640 0.875rem/28px var(--text);
   text-align: center;
@@ -2071,7 +2079,7 @@ details p + p {
   color: var(--ink);
 }
 .practice .current::before {
-  background: var(--leaf);
+  background: var(--accent);
   color: white;
 }
 .practice li span {
@@ -2080,7 +2088,7 @@ details p + p {
 }
 .aside {
   padding-top: 14px;
-  border-top: 1px solid rgb(17 24 21 / 0.14);
+  border-top: 1px solid rgb(0 0 0 / 0.14);
   color: var(--pencil);
 }
 .aside code {
@@ -2094,18 +2102,18 @@ details p + p {
 }
 .practice .done::before {
   content: "✓";
-  background: var(--mint);
-  color: #06281f;
+  background: #dcdbd8;
+  color: var(--on-light);
 }
 
 footer {
-  background: var(--forest);
+  background: var(--night);
   display: grid;
   gap: clamp(40px, 8vh, 96px);
   padding: clamp(32px, 6vh, 64px) var(--gutter) 24px;
   color: white;
   overflow: clip;
-  --focus: var(--mint);
+  --focus: white;
 }
 .foot-links {
   display: flex;
@@ -2241,7 +2249,7 @@ footer {
     gap: 4px;
     padding: 5px 5px 4.4rem;
     border-radius: 18px;
-    background: #e8eee9;
+    background: #f0efed;
     position: relative;
   }
   .styles button {
@@ -2257,7 +2265,7 @@ footer {
     display: none;
   }
   .styles button[aria-pressed="true"] {
-    background: var(--leaf);
+    background: var(--accent);
     color: white;
   }
   .styles strong {
@@ -2473,7 +2481,7 @@ footer {
     --at: 200%;
   }
   .map {
-    background: var(--forest);
+    background: #262624;
   }
   .home,
   .edge,
@@ -2487,18 +2495,18 @@ footer {
     right: 0;
     top: var(--row);
     height: var(--row);
-    background: #020e0a;
-    border-top: 4px solid var(--mint);
+    background: #050505;
+    border-top: 4px solid var(--coral);
     clip-path: polygon(115% 0, 116% 0, 116% 100%, 104% 100%);
     transition: clip-path 0.7s var(--out);
   }
   .band + .band {
     top: calc(var(--row) * 2);
     border-top-color: transparent;
-    border-bottom: 4px solid var(--mint);
+    border-bottom: 4px solid var(--coral);
   }
   .map[data-mode="claude"] .band + .band {
-    border-top-color: var(--mint);
+    border-top-color: var(--coral);
   }
   .map[data-mode="openai"] .band,
   .map[data-mode="claude"] .band + .band {

@@ -115,7 +115,9 @@ export class Wave {
       heights[i] = height;
       const half = Math.max(0.01, (height * (h - width * 2)) / 2);
       const alpha = 0.28 + Math.min(0.72, height * 2.4);
-      context.strokeStyle = `rgb(134 227 180 / ${alpha})`;
+      // Quiet dots are gray, and the voice gives them its color.
+      const live = Math.min(1, Math.max(0, height - 0.09) * 9);
+      context.strokeStyle = `rgb(255 ${255 - 130 * live} ${255 - 168 * live} / ${alpha})`;
       context.beginPath();
       context.moveTo(x, h / 2 - half);
       context.lineTo(x, h / 2 + half);

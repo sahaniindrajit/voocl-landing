@@ -6,7 +6,7 @@
   border-radius: 18px;
   background: white;
   color: var(--ink);
-  box-shadow: 0 30px 70px rgb(6 60 42 / 0.28);
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.18);
   font-size: 1.1875rem;
   line-height: 1.45;
 }
@@ -51,7 +51,7 @@
 }
 @keyframes land {
   from {
-    background: #9be8c0;
+    background: #ffc9b6;
   }
 }
 .window.after [data-out]:not(:empty)::after {
@@ -67,7 +67,7 @@
   animation: blink 1.1s steps(1) 1s 3;
 }
 .selected {
-  background: #bfe8d2;
+  background: #cfe3f8;
 }
 .who {
   flex: none;
@@ -141,8 +141,8 @@
 @keyframes mark {
   from,
   40% {
-    background: #bfe8d2;
-    box-shadow: 0 0 0 8px #bfe8d2;
+    background: #ffdccf;
+    box-shadow: 0 0 0 8px #ffdccf;
   }
 }
 @keyframes rise {
@@ -161,12 +161,12 @@
   margin-left: auto;
   padding: 7px 10px;
   border-radius: 7px;
-  background: #e8ede9;
+  background: #ecebe9;
   color: var(--pencil);
   transition: background 0.1s;
 }
 .sending .field kbd {
-  background: var(--leaf);
+  background: var(--accent);
   color: white;
 }
 .field {
@@ -175,7 +175,7 @@
   flex: none;
   margin: 0 24px 34px;
   padding: 16px 18px;
-  border: 1px solid #b9c3bc;
+  border: 1px solid #c6c5c1;
   border-radius: 12px;
   color: var(--pencil);
 }
@@ -237,7 +237,7 @@
   gap: 8px;
   margin: auto 28px 40px 80px;
   padding: 16px 20px;
-  border: 1px solid #b9c3bc;
+  border: 1px solid #c6c5c1;
   border-radius: 18px;
 }
 .reply .to {
@@ -326,7 +326,7 @@
 }
 @keyframes land-dark {
   from {
-    background: #24795a;
+    background: #7d3a26;
   }
 }
 
@@ -374,7 +374,7 @@
   content: "";
   width: 20px;
   height: 20px;
-  border: 2px solid #7f8b85;
+  border: 2px solid #8d8c88;
   border-radius: 5px;
 }
 .note .tick {
@@ -421,7 +421,7 @@
 .talk .me {
   justify-self: end;
   border-radius: 16px 4px 16px 16px;
-  background: #d9fdd3;
+  background: #dedad3;
 }
 .talk .field {
   margin: 0 20px 34px;
@@ -436,7 +436,7 @@
   margin: -10px -8px -10px auto;
   padding: 11px;
   border-radius: 50%;
-  background: #00a884;
+  background: #272725;
   color: white;
 }
 
@@ -449,7 +449,7 @@
   min-height: clamp(320px, 42vh, 460px);
   padding: 52px 24px;
   border-radius: 24px;
-  background: var(--mint);
+  background: var(--mist);
   overflow: clip;
 }
 .dialog {
@@ -459,7 +459,7 @@
   padding: 26px;
   border-radius: 14px;
   background: white;
-  box-shadow: 0 20px 50px rgb(6 40 31 / 0.3);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.28);
   animation: pop 0.35s var(--out);
 }
 @keyframes pop {
@@ -498,18 +498,18 @@
   min-height: 44px;
   padding: 0 20px;
   border-radius: 8px;
-  background: #e4e9e5;
+  background: #e7e6e3;
 }
 .dialog .go,
 .desk[data-system="windows"] .browser .go {
-  background: var(--leaf);
+  background: var(--accent);
   color: white;
   font-weight: 640;
   animation: here 1.4s ease-in-out infinite;
 }
 @keyframes here {
   50% {
-    box-shadow: 0 0 0 6px rgb(127 160 147 / 0.35);
+    box-shadow: 0 0 0 6px rgb(140 139 136 / 0.35);
   }
 }
 .dialog .link {
@@ -551,15 +551,15 @@
   color: white;
 }
 .desk[data-system="linux"] .dialog .go {
-  background: var(--leaf);
+  background: var(--accent);
   color: white;
 }
 .ready {
   display: grid;
   justify-items: center;
   gap: 12px;
-  color: #06281f;
-  --focus: #06281f;
+  color: var(--on-light);
+  --focus: var(--on-light);
   animation: pop 0.35s var(--out);
 }
 .ready img {
@@ -578,7 +578,7 @@
   text-wrap: balance;
 }
 .ready button {
-  background: rgb(6 40 31 / 0.12);
+  background: rgb(0 0 0 / 0.08);
 }
 .ready > :not(.bars) {
   position: relative;
@@ -619,11 +619,11 @@
   border-radius: 14px;
   background: white;
   color: var(--ink);
-  --focus: var(--leaf);
+  --focus: var(--accent);
 }
 .desk[data-system="windows"] .browser button {
   border-radius: 8px;
-  background: #e4e9e5;
+  background: #e7e6e3;
 }
 .desk[data-system="macos"] .settings {
   width: min(100%, max(440px, 60cqw));

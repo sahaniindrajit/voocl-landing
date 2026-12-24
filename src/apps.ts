@@ -54,7 +54,7 @@ const scenes: Scene[] = [
           ${message("Priya", "#7a4fb5", "9:41", "The new build is up. It’s so much faster now.")}
           ${message("Tom", "#c2622d", "9:44", "Nice! I’ll test it on my old laptop after lunch.")}
           ${message("Priya", "#7a4fb5", "9:58", "Standup in two minutes. Is everyone here?")}
-          ${message("Sam", "#0e5a46", "9:59", `<q data-sent></q>`, "new")}
+          ${message("Sam", "#3f6fa3", "9:59", `<q data-sent></q>`, "new")}
         </div>
         <div class="field"><q data-out></q><span>Message #launch</span><kbd>Enter</kbd></div></div></div>`,
     out: "Running ten minutes late. Start without me.",
