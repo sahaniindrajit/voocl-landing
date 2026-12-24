@@ -12,6 +12,7 @@ type Scene = {
   logo: string;
   /** The shortcut that starts it. */
   keys: string[];
+  /** What's said. Words that cleanup takes out start with "~". */
   said: string;
   what: string;
   why: string;
@@ -24,25 +25,29 @@ const mac = system === "macos";
 const dictate = mac ? ["Control", "Option"] : ["Ctrl", "Alt"];
 const edit = mac ? ["Option", "Shift", "E"] : ["Alt", "Shift", "E"];
 
-const line = (width: number) => `<i class="ln" style="width:${width}%"></i>`;
 const person = (name: string, hue: string) =>
   `<b class="who" style="background:${hue}">${name[0] ?? ""}</b>`;
+const message = (name: string, hue: string, time: string, text: string, extra = "") =>
+  `<p class="${extra}">${person(name, hue)}<span><strong>${name} <small>${time}</small></strong>${text}</span></p>`;
 
 const scenes: Scene[] = [
   {
     name: "Slack",
     logo: slack,
     keys: dictate,
-    said: "Um, running ten minutes late, start without me. Press enter.",
+    said: "~Um, running ten minutes late, start without me. ~Press ~enter.",
     what: "Say “press enter” and it’s sent",
-    why: "Hands off the keyboard, from the thought to the message.",
+    why: "Switch on the voice command and your hands never touch the keyboard.",
     view: `<div class="chat">
-      <aside><p># general</p><p class="on"># launch</p><p># design</p><p># random</p></aside>
+      <aside><h5>Northside</h5><p>general</p><p class="on">launch</p><p>design</p><p>support</p><p>random</p></aside>
       <div><header># launch</header>
         <div class="msgs">
-          <p>${person("Priya", "#7a4fb5")}<span><strong>Priya</strong> Standup in five. Is everyone here?</span></p>
-          <p>${person("Tom", "#c2622d")}<span><strong>Tom</strong> On my way.</span></p>
-          <p class="new">${person("Sam", "#0e5a46")}<span><strong>Sam</strong> <q data-out></q></span></p>
+          <p class="day"><small>Today</small></p>
+          ${message("Tom", "#c2622d", "9:32", "Good morning! What’s left for the launch?")}
+          ${message("Priya", "#7a4fb5", "9:41", "The new build is up. It’s so much faster now.")}
+          ${message("Tom", "#c2622d", "9:44", "Nice! I’ll test it on my old laptop after lunch.")}
+          ${message("Priya", "#7a4fb5", "9:58", "Standup in two minutes. Is everyone here?")}
+          ${message("Sam", "#0e5a46", "9:59", `<q data-out></q>`, "new")}
         </div>
         <div class="field">Message #launch</div></div></div>`,
     out: "Running ten minutes late. Start without me.",
@@ -51,26 +56,35 @@ const scenes: Scene[] = [
     name: "Gmail",
     logo: gmail,
     keys: dictate,
-    said: "Yeah, so, the numbers work, can you, uh, send the final thing by Friday?",
+    said: "~Yeah, ~so, the numbers work, can you, ~uh, send the final thing by Friday?",
     what: "Formal here, casual there",
-    why: "Each app can have a style of its own, so email reads like email.",
-    view: `<div class="mail"><header>New message</header>
-      <p class="row"><span>To</span><em>Priya</em></p><p class="row"><span>Subject</span>Proposal</p>
-      <div class="body"><q data-out></q></div><footer><b>Send</b></footer></div>`,
+    why: "Every app can have a style of its own, so email reads like email.",
+    view: `<div class="mail"><header>Proposal</header>
+      <div class="letter">${person("Priya", "#7a4fb5")}<div><strong>Priya <small>to me, 2:10 PM</small></strong>
+        <p>Hi Sam,</p><p>Here’s the proposal with the new numbers. Does this work for you?</p><p>Priya</p></div></div>
+      <div class="reply"><p class="to">Reply to Priya</p><p><q data-out></q></p><b>Send</b></div></div>`,
     out: "The numbers work for us. Could you please send the final version by Friday?",
   },
   {
     name: "VS Code",
     logo: code,
     keys: dictate,
-    said: "Git commit dash m, fix the, um, camel case user name check.",
+    said: "Git commit dash m, fix the, ~um, camel case user name check.",
     what: "It knows code when it hears it",
-    why: "“Camel case user name” becomes userName, and commands come out as commands.",
-    view: `<div class="code"><aside><p>src</p><p class="on">login.ts</p><p>index.ts</p></aside><div>
-      <pre><span>1</span><u>export function</u> login(userName: <s>string</s>) {
-<span>2</span>  <u>if</u> (!userName) <u>return</u> <s>false</s>;
-<span>3</span>  <u>return</u> check(userName);
-<span>4</span>}</pre>
+    why: "Switch on programming terms, and “camel case user name” becomes userName.",
+    view: `<div class="code"><aside><h5>src</h5><p>api.ts</p><p>index.ts</p><p class="on">login.ts</p><p>session.ts</p></aside><div>
+      <pre><u>import</u> { check } <u>from</u> <s>"./api"</s>;
+<u>import</u> { start } <u>from</u> <s>"./session"</s>;
+
+<u>export async function</u> login(userName: <s>string</s>) {
+  <u>if</u> (!userName) <u>return</u> <s>false</s>;
+  <u>const</u> user = <u>await</u> check(userName);
+  <u>return</u> start(user);
+}
+
+<u>export function</u> logout(userName: <s>string</s>) {
+  sessions.delete(userName);
+}</pre>
       <div class="term"><p>Terminal</p><p>$ <q data-out></q></p></div></div></div>`,
     out: `git commit -m "Fix the userName check"`,
   },
@@ -79,20 +93,22 @@ const scenes: Scene[] = [
     logo: notion,
     keys: edit,
     said: "Make this shorter.",
-    what: "Select text and tell it what to change",
-    why: "“Turn this into a list.” “Translate it into French.” The new text replaces the old.",
-    view: `<div class="note"><h4>Launch notes</h4><p><q data-out data-before="We had originally been planning to launch on Tuesday, but after talking it over with the team we decided that it would be better to wait until Thursday."></q></p>${line(82)}${line(64)}</div>`,
+    what: "Select text and say what to change",
+    why: "“Turn this into a list.” “Translate it into French.” The new text takes its place.",
+    view: `<div class="note"><h4>Launch notes</h4><p class="lead"><q data-out data-before="We had originally been planning to launch on Tuesday, but after talking it over with the team we decided that it would be better to wait until Thursday."></q></p>
+      <ul><li class="tick">Final build</li><li class="tick">Release notes</li><li>Tell the beta testers</li><li>Post the video</li><li>Thank everyone who helped</li></ul></div>`,
     out: "We moved the launch from Tuesday to Thursday.",
   },
   {
     name: "WhatsApp",
     logo: whatsapp,
     keys: dictate,
-    said: "I’ll be there at six, no, seven. Can you save me a seat?",
+    said: "I’ll be there ~at ~six, ~no, at seven. Can you save me a seat?",
     what: "Speak English, send Spanish",
-    why: "Switch on translation and every dictation is written in the language you picked.",
+    why: "Switch on translation, and every dictation arrives in the language you picked.",
     view: `<div class="talk"><header>${person("Lucía", "#b5486b")}<strong>Lucía</strong></header><div>
-      <p>¿Vienes esta noche?</p><p class="me new"><q data-out></q></p></div></div>`,
+      <p>¡Hola! ¿Qué tal el viaje?</p><p class="me">Muy bien, ya estoy en casa.</p>
+      <p class="me">¡Feliz cumpleaños! 🎉</p><p>¡Gracias! Cenamos en casa de Marta.</p><p>¿Vienes esta noche?</p><p class="me new"><q data-out></q></p></div></div>`,
     out: "Llego a las siete. ¿Me guardas un sitio?",
   },
 ];
@@ -102,6 +118,7 @@ export function apps() {
   const pill = new Pill($("#app-pill"));
   const dock = $("#dock");
   const pause = $("#pause");
+  const now = $(".apps-now");
   const keys = $("#app-keys");
   const said = $("#app-said");
   let index = 0;
@@ -121,9 +138,20 @@ export function apps() {
     return button;
   });
 
-  const say = (words: string[], count: number) => {
+  const words = (scene: Scene) => scene.said.split(" ");
+  const say = (count: number) =>
     [...said.children].forEach((el, i) => el.classList.toggle("on", i < count));
-    return words.length;
+
+  /** The result, word by word, with the logo's cursor behind it. */
+  const write = (out: HTMLElement, text: string) => {
+    out.innerHTML = "";
+    const parts = text.split(/(?<= )/).map((word) => {
+      const span = document.createElement("span");
+      span.textContent = word;
+      return span;
+    });
+    out.append(...parts);
+    return parts;
   };
 
   /** Shows an app, as it is after the dictation. */
@@ -132,72 +160,109 @@ export function apps() {
     const scene = scenes[i];
     if (!scene) return;
     buttons.forEach((b, n) => b.setAttribute("aria-pressed", String(n === i)));
-    view.dataset.app = scene.name;
     view.innerHTML = scene.view;
     keys.innerHTML = `Hold ${scene.keys.map((k) => `<kbd>${k}</kbd>`).join("")} and say`;
-    said.innerHTML = scene.said
-      .split(" ")
-      .map((w) => `<span class="on">${w} </span>`)
+    said.innerHTML = words(scene)
+      .map((w) =>
+        w.startsWith("~") ? `<s class="on">${w.slice(1)}</s> ` : `<span class="on">${w}</span> `,
+      )
       .join("");
+    said.classList.add("cut");
     $("#app-what").textContent = scene.what;
     $("#app-why").textContent = scene.why;
-    const out = $("[data-out]", view);
-    out.textContent = scene.out;
+    $("#app-result").textContent = `In ${scene.name}, Voocl writes: ${scene.out}`;
+    $("[data-out]", view).textContent = scene.out;
   }
 
   async function play(signal: AbortSignal) {
     const scene = scenes[index];
     if (!scene) return;
-    const words = scene.said.split(" ");
+    const count = words(scene).length;
     const out = $("[data-out]", view);
+    const speaking = Math.max(1300, count * 200);
     view.classList.add("before");
+    said.classList.remove("cut");
     out.textContent = out.dataset.before ?? "";
     out.classList.toggle("selected", !!out.dataset.before);
-    say(words, 0);
-    await sleep(500, signal);
+    say(0);
+    dock.style.setProperty("--time", `${speaking + 5600}ms`);
+    buttons[index]?.classList.add("running");
+    await sleep(450, signal);
     keys.classList.add("down");
     pill.show("listening");
-    await tween(words.length * 210, (t) => say(words, Math.ceil(t * words.length)), signal);
-    await sleep(200, signal);
+    await tween(speaking, (t) => say(Math.ceil(t * count)), signal);
     keys.classList.remove("down");
     pill.show("processing");
-    await sleep(520, signal);
+    await sleep(150, signal);
+    said.classList.add("cut");
+    await sleep(600, signal);
     pill.show("done");
-    out.textContent = scene.out;
     out.classList.remove("selected");
+    const parts = write(out, scene.out);
     view.classList.remove("before");
     view.classList.add("after");
-    await sleep(700, signal);
+    await tween(
+      parts.length * 45,
+      (t) => parts.forEach((p, i) => p.classList.toggle("in", i <= t * parts.length)),
+      signal,
+    );
+    await sleep(800, signal);
     pill.show("idle");
-    await sleep(3200, signal);
+    await sleep(2900, signal);
   }
 
+  const rest = () => {
+    keys.classList.remove("down");
+    view.classList.remove("before", "after");
+    for (const b of buttons) b.classList.remove("running");
+    pill.show("idle");
+  };
+
   async function loop(signal: AbortSignal) {
-    do {
+    for (;;) {
       await play(signal);
-      if (playing) set((index + 1) % scenes.length);
-    } while (playing);
+      if (!playing) return;
+      await swap((index + 1) % scenes.length, signal);
+    }
+  }
+
+  /** The windows change places. */
+  async function swap(i: number, signal: AbortSignal) {
+    for (const el of [view, now]) el.classList.add("leaving");
+    await sleep(200, signal);
+    rest();
+    set(i);
+    view.classList.add("before");
+    for (const el of [view, now]) el.classList.remove("leaving");
   }
 
   function open(i: number) {
     run.abort();
     run = new AbortController();
-    keys.classList.remove("down");
-    view.classList.remove("before", "after");
-    pill.show("idle");
-    set(i);
-    if (visible && !calm()) loop(run.signal).catch(ignoreStop);
+    const { signal } = run;
+    for (const el of [view, now]) el.classList.remove("leaving");
+    if (!visible || calm()) {
+      rest();
+      set(i);
+      return;
+    }
+    (i === index ? Promise.resolve(rest()) : swap(i, signal))
+      .then(() => loop(signal))
+      .catch(ignoreStop);
   }
 
   function setPlaying(on: boolean) {
     playing = on;
     pause.textContent = on ? "Pause" : "Play all";
-    pause.setAttribute("aria-pressed", String(!on));
-    dock.classList.toggle("playing", on);
   }
   pause.addEventListener("click", () => {
     setPlaying(!playing);
-    open(index);
+    if (playing) open(index);
+    else {
+      run.abort();
+      rest();
+      set(index);
+    }
   });
   pause.hidden = calm();
 
@@ -205,10 +270,10 @@ export function apps() {
   set(0);
   watch(
     $(".stage"),
-    (now) => {
-      if (now === visible) return;
-      visible = now;
-      open(index);
+    (seen) => {
+      if (seen === visible) return;
+      visible = seen;
+      if (playing || !seen) open(index);
     },
     0.35,
   );

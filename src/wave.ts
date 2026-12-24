@@ -9,12 +9,14 @@ const width = 5;
  * the pointer.
  */
 export class Wave {
-  /** How loud the voice is, 0 to 1. */
-  level = 0;
+  private loud = 0;
   private heights: number[] = [];
   private pointer = -1000;
+  private visible = false;
   private shown = 0;
   private running = false;
+  /** When it was last used. Left alone, the wave comes to rest. */
+  private stirred = performance.now();
   private readonly context: CanvasRenderingContext2D;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -34,17 +36,34 @@ export class Wave {
       const box = canvas.getBoundingClientRect();
       const near = Math.abs(e.clientY - (box.top + box.height / 2)) < box.height * 1.6;
       this.pointer = near ? e.clientX - box.left : -1000;
+      if (near) this.wake();
     });
     watch(canvas, (visible) => {
-      if (visible && !this.running && !calm()) {
-        this.running = true;
-        requestAnimationFrame(this.tick);
-      }
-      if (!visible) this.running = false;
+      this.visible = visible;
+      if (visible) this.wake();
+      else this.running = false;
     });
   }
 
+  wake() {
+    this.stirred = performance.now();
+    if (this.running || calm() || !this.visible) return;
+    this.running = true;
+    requestAnimationFrame(this.tick);
+  }
+
+  /** How loud the voice is, 0 to 1. */
+  get level() {
+    return this.loud;
+  }
+  set level(level: number) {
+    this.loud = level;
+    if (level > 0) this.wake();
+  }
+
   private readonly tick = (now: number) => {
+    if (this.level > 0) this.stirred = now;
+    if (now - this.stirred > 4500) this.running = false;
     if (!this.running) return;
     this.draw(now);
     requestAnimationFrame(this.tick);

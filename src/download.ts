@@ -1,86 +1,120 @@
-import { file, system, type System } from "./platform";
-import { $, $$ } from "./util";
+import { file, handheld, system, type System } from "./platform";
+import { $, $$, calm } from "./util";
 
-type Dialog = {
-  title: string;
-  text: string;
-  buttons: { label: string; go?: boolean; link?: boolean }[];
-};
+type Choice = { label: string; go?: boolean; link?: boolean };
+type Dialog = { step: string; title: string; text: string; look?: string; buttons: Choice[] };
 
 const script = "https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install";
 const shell = `curl -fsSL ${script}.sh | sh`;
 
-const systems: Record<
-  System,
-  { steps: string[]; dialogs: Dialog[]; end: string; where: string; line: string }
-> = {
+type Guide = {
+  dialogs: Dialog[];
+  /** What to do, in one line, for the note after a download starts. */
+  brief: string;
+  where: string;
+  line: string;
+  read: string;
+  check: string;
+};
+
+const guides: Record<System, Guide> = {
   windows: {
-    steps: [
-      "Open the file. Windows says it protected your PC.",
-      "Click <strong>More info</strong>.",
-      "Click <strong>Run anyway</strong>. It’s only this once.",
-    ],
     dialogs: [
       {
+        step: "Your browser may hold the file back. Choose <strong>Keep</strong>.",
+        title: "voocl-windows-amd64.exe",
+        text: "This file isn’t commonly downloaded. Make sure you trust it before you open it.",
+        look: "browser",
+        buttons: [{ label: "Delete" }, { label: "Keep", go: true }],
+      },
+      {
+        step: "Open the file. Windows says it protected your PC. Click <strong>More info</strong>.",
         title: "Windows protected your PC",
         text: "Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
         buttons: [{ label: "More info", go: true, link: true }, { label: "Don’t run" }],
       },
       {
+        step: "Click <strong>Run anyway</strong>.",
         title: "Windows protected your PC",
         text: "App: voocl-windows-amd64.exe\nPublisher: Unknown publisher",
         buttons: [{ label: "Run anyway", go: true }, { label: "Don’t run" }],
       },
     ],
-    end: "Voocl is running",
-    where: "Skip the warning: paste this into PowerShell instead. It checks the file for you.",
+    brief:
+      "Windows will say it protected your PC. Click <strong>More info</strong>, then <strong>Run anyway</strong>.",
+    where: "Press the Windows key, type PowerShell, press Enter and paste this:",
     line: `irm ${script}.ps1 | iex`,
+    read: "install.ps1",
+    check: "Get-FileHash voocl-windows-amd64.exe",
   },
   macos: {
-    steps: [
-      "Unzip it, move Voocl to Applications and open it. Click <strong>Done</strong>.",
-      "Go to System Settings, <strong>Privacy &amp; Security</strong>, and scroll down.",
-      "Click <strong>Open Anyway</strong>. It’s only this once.",
-    ],
     dialogs: [
       {
+        step: "Unzip the file and move Voocl to Applications. Open it, and click <strong>Done</strong>.",
         title: "“Voocl” Not Opened",
         text: "Apple could not verify “Voocl” is free of malware that may harm your Mac or compromise your privacy.",
         buttons: [{ label: "Move to Trash" }, { label: "Done", go: true }],
       },
       {
+        step: "In System Settings, open <strong>Privacy &amp; Security</strong> and scroll down. Click <strong>Open Anyway</strong>.",
         title: "Privacy & Security",
         text: "“Voocl” was blocked to protect your Mac.",
+        look: "settings",
         buttons: [{ label: "Open Anyway", go: true }],
       },
+      {
+        step: "Your Mac asks once more. Confirm with your password.",
+        title: "Open “Voocl”?",
+        text: "Apple is not able to verify that it is free from malware.",
+        buttons: [{ label: "Open Anyway", go: true }, { label: "Done" }],
+      },
+      {
+        step: "Allow <strong>Accessibility</strong>, so Voocl can notice your shortcut and paste.",
+        title: "Accessibility",
+        text: "Allow the applications below to control your computer.",
+        look: "settings",
+        buttons: [{ label: "Switch on Voocl", go: true }],
+      },
     ],
-    end: "Voocl is running",
-    where: "Skip the warning: paste this into Terminal instead. It checks the file for you.",
+    brief:
+      "macOS will block it once. Go to System Settings, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.",
+    where: "Open Terminal, in Applications, Utilities, and paste this:",
     line: shell,
+    read: "install.sh",
+    check: "shasum -a 256 voocl-macos.zip",
   },
   linux: {
-    steps: [
-      "Open the .deb or .rpm with your software center. It may call the file potentially unsafe.",
-      "Click <strong>Install</strong> and type your password.",
-      "For the AppImage, allow it to run as a program in the file’s properties.",
-    ],
     dialogs: [
       {
+        step: "Open the file with your software center. It may call it unsafe. Click <strong>Install</strong>.",
         title: "voocl",
         text: "This package is provided by a third party and may be potentially unsafe.",
         buttons: [{ label: "Cancel" }, { label: "Install", go: true }],
       },
+      {
+        step: "Type your password. An AppImage needs none: allow it to run as a program in its properties.",
+        title: "Authentication required",
+        text: "Authentication is required to install software.",
+        buttons: [{ label: "Cancel" }, { label: "Authenticate", go: true }],
+      },
     ],
-    end: "Voocl is running",
-    where: "Or paste this into a terminal. It picks the right package and checks it for you.",
+    brief: "Your software center may call it potentially unsafe. Click <strong>Install</strong>.",
+    where: "Open a terminal and paste this. It picks the right package:",
     line: shell,
+    read: "install.sh",
+    check: "sha256sum voocl-linux-amd64.deb",
   },
 };
 
 export function download() {
   for (const link of $$<HTMLAnchorElement>("[data-file]"))
     link.href = file(link.dataset.file ?? "");
-  document.documentElement.dataset.system = system;
+  if (!handheld) {
+    document.documentElement.dataset.system = system;
+    const own = $(`.systems [data-system="${system}"]`);
+    own.classList.add("own");
+    own.parentElement?.prepend(own);
+  }
 
   const desk = $("#desk");
   const steps = $("#steps");
@@ -91,18 +125,17 @@ export function download() {
 
   /** A practice run: the buttons that lead on work. */
   function dialog(step: number, focus: boolean) {
-    const { dialogs, end } = systems[now];
-    const d = dialogs[step];
+    const d = guides[now].dialogs[step];
     const box = document.createElement("div");
     desk.replaceChildren(box);
     if (!d) {
       box.className = "ready";
-      box.innerHTML = `<svg class="icon" viewBox="0 0 256 256"><use href="#wave"/></svg><p>${end}</p><button type="button">Practice again</button>`;
+      box.innerHTML = `<div class="bars">${"<i></i>".repeat(7)}</div><p>Voocl is running</p><button type="button">Practice again</button>`;
       const again = $("button", box);
       again.addEventListener("click", () => dialog(0, true));
       if (focus) again.focus({ preventScroll: true });
     } else {
-      box.className = "dialog";
+      box.className = `dialog ${d.look ?? ""}`;
       const title = document.createElement("h3");
       const text = document.createElement("p");
       const row = document.createElement("div");
@@ -127,26 +160,54 @@ export function download() {
         row.append(button);
       }
     }
-    [...steps.children].forEach((li, i) => li.classList.toggle("done", i <= step && step > 0));
+    [...steps.children].forEach((li, i) => {
+      li.className = i < step ? "done" : i === step ? "current" : "";
+      if (i === step) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
   }
 
   function choose(next: System) {
     now = next;
-    const s = systems[now];
+    const guide = guides[now];
     desk.dataset.system = now;
-    steps.innerHTML = s.steps.map((step) => `<li>${step}</li>`).join("");
-    $("#line-text").textContent = s.where;
-    line.textContent = s.line;
+    steps.innerHTML = guide.dialogs.map((d) => `<li><span>${d.step}</span></li>`).join("");
+    $("#line-text").textContent = guide.where;
+    line.textContent = guide.line;
+    $("#check").textContent = guide.check;
+    $<HTMLAnchorElement>("#read").href =
+      `https://github.com/sahaniindrajit/voocl/blob/main/scripts/${guide.read}`;
     copy.textContent = "Copy";
     for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.tab === now));
     dialog(0, false);
   }
   for (const tab of tabs) tab.addEventListener("click", () => choose(tab.dataset.tab as System));
-  for (const link of $$(".systems [data-file]")) {
-    link.addEventListener("click", () => {
-      choose((link.closest<HTMLElement>("[data-system]")?.dataset.system ?? now) as System);
-    });
-  }
+
+  for (const link of $$("[data-guide]"))
+    link.addEventListener("click", () => choose(link.dataset.guide as System));
+
+  // A download leaves the page as it is, so a note says what comes next.
+  const note = $("#note");
+  const close = () => note.classList.remove("open");
+  $("#note-close").addEventListener("click", close);
+  $("#note-show").addEventListener("click", () => {
+    close();
+    $("#warning").scrollIntoView({ behavior: calm() ? "auto" : "smooth" });
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+  });
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>(
+      "[data-start], .systems [data-file]",
+    );
+    if (!link || handheld) return;
+    const from = link.dataset.start ?? link.closest<HTMLElement>("[data-system]")?.dataset.system;
+    choose((from ?? system) as System);
+    $("#note-file").textContent = link.href.split("/").pop() ?? "";
+    $("#note-text").innerHTML = guides[now].brief;
+    note.classList.add("open");
+  });
 
   copy.addEventListener("click", () => {
     navigator.clipboard.writeText(line.textContent ?? "").then(

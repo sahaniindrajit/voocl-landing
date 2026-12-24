@@ -1,7 +1,7 @@
-import { Kinetic, sentence, type State } from "./kinetic";
+import { cutAt, Kinetic, sentence, type State } from "./kinetic";
 import { Pill } from "./pill";
 import { handheld, system, systems, file } from "./platform";
-import { $, $$, calm, ignoreStop, sleep, tween } from "./util";
+import { $, $$, calm, ignoreStop, sleep, tween, watch } from "./util";
 import { Wave } from "./wave";
 
 const phrases: [State, State][] = [
@@ -27,46 +27,72 @@ export function hero() {
   hint.textContent = atRest;
 
   const get = $<HTMLAnchorElement>("#get");
-  if (!handheld) {
+  const others = $("#others");
+  if (handheld) {
+    // There's nothing to run here, so the page can go to a computer instead.
+    $("span", get).textContent = "Send to my computer";
+    $("use", get).setAttribute("href", "#send");
+    others.textContent = "See all downloads";
+    $("#why").textContent = "Voocl runs on Windows, macOS and Linux.";
+    get.addEventListener("click", (e) => {
+      e.preventDefault();
+      const url = location.href.split("#")[0] ?? "";
+      const copy = () =>
+        navigator.clipboard.writeText(url).then(
+          () => ($("span", get).textContent = "Link copied"),
+          () => ($("#why").textContent = url),
+        );
+      if (navigator.share) navigator.share({ title: "Voocl", url }).catch(() => undefined);
+      else void copy();
+    });
+  } else {
+    const { name, warns } = systems[system];
     get.href = file(systems[system].file);
-    $("span", get).textContent = `Download for ${systems[system].name}`;
+    get.dataset.start = system;
+    $("span", get).textContent = `Download for ${name}`;
     const rest = Object.entries(systems).filter(([id]) => id !== system);
-    $("#others").textContent = `Also for ${rest.map(([, s]) => s.name).join(" and ")}`;
+    others.textContent = `Also for ${rest.map(([, s]) => s.name).join(" and ")}`;
+    $("#why span").textContent = warns;
   }
 
   let turn = 0;
   let held = false;
-  let release: (() => void) | undefined;
   let run = new AbortController();
 
-  /** Says a phrase, waits until the keys are let go, and cleans it up. */
-  async function dictate(index: number, until: () => Promise<void>, pace: number) {
+  /** Says a phrase until the keys are let go, then cleans it up. */
+  async function dictate(index: number, pace: number) {
     run.abort();
     run = new AbortController();
     const { signal } = run;
     const phrase = phrases[index] ?? phrases[0];
     if (!phrase) return;
+    stage.style.opacity = "1";
     kinetic.load(phrase);
     if (calm()) {
       kinetic.morph(0, 1, 1);
       return;
     }
+    kinetic.busy(true);
     kinetic.say(0, 0);
     pill.show("listening");
     wave.level = 1;
     const words = kinetic.count(0);
-    await Promise.all([
-      tween(words * pace, (t) => kinetic.say(0, t * words), signal).then(() => {
-        wave.level = 0.25;
-      }),
-      until(),
-    ]);
+    await talk(words, pace, index > 0, signal);
     wave.level = 0;
     pill.show("processing");
-    await sleep(240, signal);
-    pill.show("done");
-    await tween(1700, (t) => kinetic.morph(0, 1, t), signal);
-    await sleep(500, signal);
+    let shown = false;
+    await tween(
+      2000,
+      (t) => {
+        kinetic.morph(0, 1, t);
+        if (shown || t < cutAt) return;
+        shown = true;
+        pill.show("done");
+      },
+      signal,
+    );
+    kinetic.busy(false);
+    await sleep(700, signal);
     pill.show("idle");
     if (index === 0) return;
     await sleep(6000, signal);
@@ -76,22 +102,40 @@ export function hero() {
     await tween(260, (t) => (stage.style.opacity = String(t)), signal);
   }
 
+  /** Words arrive at the pace of speech. Letting go brings the rest at once. */
+  const talk = (words: number, pace: number, untilLetGo: boolean, signal: AbortSignal) =>
+    new Promise<void>((resolve, reject) => {
+      let said = 0;
+      let before = performance.now();
+      const step = (now: number) => {
+        if (signal.aborted) {
+          reject(new DOMException("stopped", "AbortError"));
+          return;
+        }
+        const letGo = untilLetGo && !held;
+        said = Math.min(words, said + (now - before) / (letGo ? 18 : pace));
+        before = now;
+        kinetic.say(0, said);
+        wave.level = letGo ? 0 : said < words ? 1 : 0.25;
+        if (said >= words && (letGo || !untilLetGo)) resolve();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+
   const start = () => {
     if (held) return;
     held = true;
-    stage.style.opacity = "1";
     turn = (turn % (phrases.length - 1)) + 1;
     button.classList.add("down");
     hint.textContent = "Listening. Let go when you’re done";
-    const letGo = new Promise<void>((resolve) => (release = resolve));
-    dictate(turn, () => letGo, 125).catch(ignoreStop);
+    dictate(turn, 125).catch(ignoreStop);
   };
   const stop = () => {
     if (!held) return;
     held = false;
     button.classList.remove("down");
     hint.textContent = atRest;
-    release?.();
   };
 
   button.addEventListener("pointerdown", (e) => {
@@ -106,7 +150,10 @@ export function hero() {
   // The same shortcut as in the app. Space and Enter work on the button.
   const lit = (key: string, on: boolean) =>
     $$(`[data-key="${key}"]`).forEach((k) => k.classList.toggle("lit", on));
+  let inView = true;
+  watch($(".hero"), (now) => (inView = now), 0.3);
   addEventListener("keydown", (e) => {
+    if (!inView) return;
     lit("ctrl", e.ctrlKey);
     lit("alt", e.altKey);
     const onButton = document.activeElement === button && (e.key === " " || e.key === "Enter");
@@ -127,5 +174,5 @@ export function hero() {
     stop();
   });
 
-  dictate(0, () => Promise.resolve(), 115).catch(ignoreStop);
+  dictate(0, 115).catch(ignoreStop);
 }

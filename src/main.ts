@@ -9,6 +9,7 @@ import { compare } from "./compare";
 import { download } from "./download";
 import { hero } from "./hero";
 import { privacy } from "./privacy";
+import { $, calm, watch } from "./util";
 
 declare global {
   interface Window {
@@ -18,6 +19,12 @@ declare global {
 
 download();
 compare();
+// The logo at the end is written, once, when it comes into view.
+const big = $("#big");
+if (!calm()) {
+  big.classList.add("unwritten");
+  watch(big, (visible) => visible && big.classList.replace("unwritten", "written"), 0.4);
+}
 // The moving text is measured, so it needs its font.
 void document.fonts.load('640 100px "Funnel Display Variable"').finally(() => {
   window.vooclReady = true;

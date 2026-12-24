@@ -5,22 +5,28 @@ import { $, $$, calm, watch } from "./util";
 type Mode = "openai" | "claude" | "local";
 type Point = { x: number; y: number };
 
-const modes: Record<Mode, { what: string; need: string; out: [boolean, boolean]; alt: string }> = {
+const modes: Record<
+  Mode,
+  { what: string; price: string; need: string; out: [boolean, boolean]; alt: string }
+> = {
   openai: {
     what: "OpenAI writes it down and cleans it up.",
-    need: "Needs your OpenAI key. You pay OpenAI directly, typically under $1 a month.",
+    price: "Under $1 a month",
+    need: "Typical use, paid straight to OpenAI. You need an API key: a password for apps that you create on OpenAI’s site.",
     out: [true, true],
     alt: "Your audio goes to OpenAI, and clean text comes back.",
   },
   claude: {
     what: "Your voice stays here. Claude only sees the text.",
-    need: "Needs your Anthropic key, typically under $1 a month, and a 670 MB speech model, once.",
+    price: "Under $1 a month",
+    need: "Typical use, paid straight to Anthropic, with an API key from their site. Downloads a 670 MB speech model once.",
     out: [false, true],
     alt: "Audio becomes text on your computer. The text goes to Claude, and clean text comes back.",
   },
   local: {
-    what: "Nothing leaves. It even works offline.",
-    need: "Free, with no key and a 670 MB speech model, once. Cleanup follows fixed rules instead of AI.",
+    what: "Your words never leave. It even works offline.",
+    price: "Free",
+    need: "No key. Downloads a 670 MB speech model once. Cleanup follows fixed rules instead of AI, so no rewriting.",
     out: [false, false],
     alt: "Audio becomes clean text on your computer, and nothing leaves it.",
   },
@@ -68,10 +74,10 @@ export function privacy() {
     const inside = narrow ? 0.45 : 0.42;
     const outside = narrow ? 0.85 : 0.84;
     return {
-      mic: { x: w * start, y: h * 0.3 },
-      write: { x: w * (write ? outside : inside), y: h * 0.3 },
-      tidy: { x: w * (tidy ? outside : inside), y: h * 0.72 },
-      app: { x: w * start, y: h * 0.72 },
+      mic: { x: w * start, y: h * 0.4 },
+      write: { x: w * (write ? outside : inside), y: h * 0.4 },
+      tidy: { x: w * (tidy ? outside : inside), y: h * 0.78 },
+      app: { x: w * start, y: h * 0.78 },
     };
   };
 
@@ -105,6 +111,8 @@ export function privacy() {
     });
   };
 
+  const pause = $("#still");
+  let paused = calm();
   let visible = false;
   let running = false;
   let before = 0;
@@ -115,7 +123,7 @@ export function privacy() {
     }
     const step = Math.min(50, now - before);
     before = now;
-    offset = (offset + (step * 0.085) / Math.max(length, 1)) % 1;
+    if (!paused) offset = (offset + (step * 0.11) / Math.max(length, 1)) % 1;
     const goal = spots();
     let moved = false;
     for (const name of Object.keys(at) as (keyof typeof at)[]) {
@@ -136,13 +144,21 @@ export function privacy() {
     flow();
   };
 
+  pause.hidden = calm();
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.textContent = paused ? "Play" : "Pause";
+  });
+
   const radios = $$("[data-mode]");
+  const selector = $(".modes");
   const choose = (next: Mode) => {
     mode = next;
-    const { what, need, alt, out } = modes[mode];
+    const { what, price, need, alt, out } = modes[mode];
     map.dataset.mode = mode;
     map.setAttribute("aria-label", alt);
     $("#mode-what").textContent = what;
+    $("#mode-price").textContent = price;
     $("#mode-need").textContent = need;
     $("i", nodes.write).innerHTML = out[0] ? logo(openai) : icon("wave");
     $("i", nodes.tidy).innerHTML = out[1]
@@ -150,6 +166,10 @@ export function privacy() {
       : icon("sparkle");
     nodes.write.classList.toggle("out", out[0]);
     nodes.tidy.classList.toggle("out", out[1]);
+    selector.style.setProperty(
+      "--chosen",
+      String(radios.findIndex((r) => r.dataset.mode === mode)),
+    );
     for (const radio of radios) {
       const on = radio.dataset.mode === mode;
       radio.setAttribute("aria-checked", String(on));
