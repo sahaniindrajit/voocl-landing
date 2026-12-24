@@ -19,15 +19,11 @@ SITE=https://example.com npm run build
 
 ## Where things are
 
-| Part                               | File                                            |
-| ---------------------------------- | ----------------------------------------------- |
-| Text and structure                 | `index.html`                                    |
-| The sentence that cleans itself up | `src/kinetic.ts`, `src/hero.ts`, `src/clean.ts` |
-| App demos                          | `src/apps.ts`                                   |
-| The map of who hears you           | `src/privacy.ts`                                |
-| The app window and the tray        | `src/compare.ts`                                |
-| Downloads and the warning dialogs  | `src/platform.ts`, `src/download.ts`            |
-| Colors and type                    | `src/styles/base.css`                           |
+| Part                                       | File            |
+| ------------------------------------------ | --------------- |
+| Text, drawings and download links          | `index.html`    |
+| Colors, type and layout                    | `src/style.css` |
+| The first button, for the visitor's system | `src/main.ts`   |
 
 ## Downloads
 
@@ -35,4 +31,4 @@ The buttons link to the newest published release of `sahaniindrajit/voocl`. They
 
 `voocl-windows-amd64.exe`, `voocl-macos.zip`, `voocl-linux-amd64.deb`, `voocl-linux-amd64.rpm`, `voocl-linux-amd64.AppImage`, `checksums.txt`
 
-If a file name or size changes, update `index.html` and `src/platform.ts`.
+If a file name changes, update `index.html`.
