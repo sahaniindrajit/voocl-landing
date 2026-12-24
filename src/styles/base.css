@@ -1,0 +1,319 @@
+/* The colors and type of the app itself: docs/DESIGN.md in the voocl repository. */
+:root {
+  color-scheme: light;
+  --forest: #0c3b2f;
+  --deep: #07211a;
+  --leaf: #0e5a46;
+  --mint: #86e3b4;
+  --strike: #1fa36f;
+  --page: #f6f8f5;
+  --ink: #111815;
+  --pencil: #475349;
+  --rule: #d5ddd7;
+  --live: #f04b3e;
+  --gutter: clamp(20px, 3.6vw, 64px);
+  --display: "Funnel Display Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --text: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--forest);
+  color: var(--ink);
+  font: 430 1.0625rem/1.5 var(--text);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+h2 {
+  font-size: clamp(2.5rem, 5.6vw, 6rem);
+}
+strong {
+  font-weight: 640;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+svg[hidden] {
+  display: none;
+}
+:focus-visible {
+  outline: 3px solid var(--focus, var(--leaf));
+  outline-offset: 3px;
+}
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  fill: currentColor;
+  flex: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: white;
+  transform: translateY(-80px);
+}
+.skip:focus {
+  transform: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 56px;
+  padding: 0 1.5em;
+  border-radius: 16px;
+  background: var(--mint);
+  color: #06281f;
+  font-weight: 640;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.3s var(--out);
+}
+.button:hover {
+  background: #a2ecc7;
+}
+.button:active {
+  transform: scale(0.97);
+}
+.button .icon {
+  transition: transform 0.3s var(--out);
+}
+.button:hover .icon {
+  transform: translateY(3px);
+}
+.quiet {
+  padding-block: 12px;
+}
+
+/* The logo: the quote, the slanted cursor and the drawn name. */
+.quote {
+  fill: white;
+}
+.cursor {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.letters {
+  fill: none;
+  stroke: white;
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Moving text. */
+.kinetic {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.ghost {
+  visibility: hidden;
+  position: absolute;
+  inset: 0 0 auto;
+}
+.word,
+.caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+.word {
+  font-size: var(--base);
+  white-space: pre;
+}
+.word::after {
+  content: "";
+  position: absolute;
+  left: -0.03em;
+  right: -0.03em;
+  top: 0.54em;
+  height: 0.075em;
+  border-radius: 1em;
+  background: var(--strike);
+  transform: scaleX(var(--struck, 0));
+  transform-origin: 0 0;
+}
+.caret {
+  width: 0;
+  height: 0;
+}
+.caret::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 12px;
+  width: 11px;
+  height: 78px;
+  border-radius: 6px;
+  background: var(--caret, var(--mint));
+  transform: rotate(20deg);
+  animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink {
+  55% {
+    opacity: 0;
+  }
+}
+
+kbd {
+  font: 540 0.82em/1 var(--text);
+}
+
+/* The floating bar, with the sizes and colors that Voocl draws it in. */
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 84px;
+  height: 32px;
+  border-radius: 16px;
+  background: rgb(21 27 23 / 0.95);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 4px 14px rgb(0 0 0 / 0.25);
+  transition:
+    width 0.18s var(--out),
+    opacity 0.16s,
+    transform 0.3s var(--out);
+}
+.pill > * {
+  display: none;
+}
+.pill[data-phase="idle"] {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.pill[data-phase="processing"] {
+  width: 56px;
+}
+.pill[data-phase="done"] {
+  width: 32px;
+}
+.pill[data-phase="listening"] > b {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--live);
+}
+.pill[data-phase="listening"] > span {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+.pill > span > i {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #f1f5ee;
+}
+.pill[data-phase="processing"] > em {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f1f5ee;
+  box-shadow:
+    -10px 0 #f1f5ee,
+    10px 0 #f1f5ee;
+  animation: think 0.5s ease-in-out infinite alternate;
+}
+@keyframes think {
+  from {
+    opacity: 0.35;
+  }
+}
+.pill[data-phase="done"] > svg {
+  display: block;
+  flex: none;
+  width: 16px;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

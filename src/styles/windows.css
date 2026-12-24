@@ -1,0 +1,409 @@
+/* The apps that Voocl types into: enough of each to know it. */
+.window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 30px 70px rgb(6 60 42 / 0.28);
+  font-size: 1.0625rem;
+}
+.window > div {
+  height: 100%;
+}
+.window header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 640;
+}
+.window aside {
+  padding: 18px 12px;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.window aside p {
+  padding: 7px 12px;
+  border-radius: 8px;
+}
+.window q {
+  quotes: none;
+}
+.window.after q {
+  animation: land 0.5s var(--out);
+}
+@keyframes land {
+  from {
+    background: #bff0d6;
+    box-shadow: 0 0 0 4px #bff0d6;
+  }
+}
+.selected {
+  background: #bfe8d2;
+}
+.who {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: white;
+}
+.ln {
+  display: block;
+  height: 12px;
+  margin-top: 16px;
+  border-radius: 6px;
+  background: #edf1ee;
+}
+
+.chat,
+.code {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+}
+.chat aside {
+  background: #3f1a45;
+  color: #e6d6e8;
+}
+.chat aside .on {
+  background: #7a4080;
+  color: white;
+}
+.chat > div,
+.code > div {
+  display: flex;
+  flex-direction: column;
+}
+.msgs {
+  flex: 1;
+  display: grid;
+  align-content: end;
+  gap: 20px;
+  padding: 24px;
+}
+.msgs p {
+  display: flex;
+  gap: 14px;
+}
+.msgs strong {
+  display: block;
+}
+.before .new {
+  visibility: hidden;
+}
+.after .new {
+  animation: rise 0.4s var(--out);
+}
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+.field {
+  margin: 0 24px 24px;
+  padding: 16px 18px;
+  border: 1px solid #b9c3bc;
+  border-radius: 12px;
+  color: var(--pencil);
+}
+
+.mail {
+  display: flex;
+  flex-direction: column;
+}
+.mail header {
+  background: #eef3f8;
+}
+.mail .row {
+  display: flex;
+  gap: 14px;
+  padding: 13px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.mail .row span {
+  color: var(--pencil);
+}
+.mail em {
+  font-style: normal;
+  padding: 0 12px;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px #b9c3bc;
+}
+.mail .body {
+  flex: 1;
+  padding: 24px;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.mail footer {
+  display: block;
+  padding: 24px;
+}
+.mail footer b {
+  display: inline-block;
+  padding: 11px 26px;
+  border-radius: 24px;
+  background: #0b57d0;
+  color: white;
+}
+
+.code {
+  background: #1b1f23;
+  color: #d9e0e6;
+}
+.code aside {
+  background: #14171a;
+  color: #a9b4bd;
+}
+.code aside .on {
+  background: #2a3138;
+  color: white;
+}
+.code pre {
+  flex: 1;
+  padding: 24px;
+  overflow: hidden;
+  font:
+    1rem/1.9 ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    monospace;
+}
+.code pre span {
+  display: inline-block;
+  width: 2.2em;
+  color: #7d8993;
+}
+.code u {
+  color: #86b9f0;
+  text-decoration: none;
+}
+.code s {
+  color: #f0b886;
+  text-decoration: none;
+}
+.term {
+  padding: 16px 24px 84px;
+  border-top: 1px solid #333b43;
+  font:
+    1.0625rem/1.8 ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    monospace;
+}
+.term p:first-child {
+  font: 0.9375rem var(--text);
+  color: #a9b4bd;
+}
+.code q {
+  color: white;
+}
+.window.after .code q {
+  animation-name: land-dark;
+}
+@keyframes land-dark {
+  from {
+    background: #24654c;
+    box-shadow: 0 0 0 4px #24654c;
+  }
+}
+
+.note {
+  padding: clamp(28px, 6vw, 88px) clamp(24px, 6vw, 96px);
+}
+.note h4 {
+  margin-bottom: 20px;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.note p {
+  min-height: 7.6em;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+.note q {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.talk {
+  display: flex;
+  flex-direction: column;
+  background: #efeae2;
+}
+.talk header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: white;
+}
+.talk .who {
+  border-radius: 50%;
+}
+.talk > div {
+  flex: 1;
+  display: grid;
+  align-content: end;
+  gap: 12px;
+  padding: 24px 24px 84px;
+}
+.talk p {
+  justify-self: start;
+  max-width: 80%;
+  padding: 12px 18px;
+  border-radius: 4px 16px 16px;
+  background: white;
+  font-size: 1.1875rem;
+}
+.talk .me {
+  justify-self: end;
+  border-radius: 16px 4px 16px 16px;
+  background: #d9fdd3;
+}
+
+/* The practice desk. Each system has its own kind of dialog. */
+.desk {
+  display: grid;
+  place-items: center;
+  min-height: 340px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--mint);
+}
+.dialog {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 440px);
+  padding: 26px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 20px 50px rgb(6 40 31 / 0.3);
+  animation: pop 0.35s var(--out);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+.dialog.no {
+  animation: shake 0.35s;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+.dialog h3 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.dialog p {
+  white-space: pre-line;
+}
+.dialog div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+  margin-top: 10px;
+}
+.dialog button,
+.ready button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: #e4e9e5;
+}
+.dialog .go {
+  box-shadow: 0 0 0 3px var(--mint);
+  font-weight: 640;
+  animation: here 1.4s ease-in-out infinite;
+}
+@keyframes here {
+  50% {
+    box-shadow: 0 0 0 7px rgb(134 227 180 / 0.45);
+  }
+}
+.dialog .link {
+  margin-right: auto;
+  text-decoration: underline;
+}
+.desk[data-system="windows"] .dialog {
+  border-radius: 4px;
+  background: #0a5fa8;
+  color: white;
+  --focus: white;
+}
+.desk[data-system="windows"] .dialog button {
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.16);
+}
+.desk[data-system="windows"] .dialog .link {
+  background: none;
+}
+.desk[data-system="macos"] .dialog {
+  width: min(100%, 320px);
+  border-radius: 22px;
+  background: #f4f4f5;
+}
+.desk[data-system="macos"] .dialog button {
+  flex: 1;
+  border-radius: 12px;
+  background: #dcdcdf;
+}
+.desk[data-system="macos"] .dialog .go {
+  background: #0a6ae0;
+  color: white;
+}
+.desk[data-system="linux"] .dialog .go {
+  background: var(--leaf);
+  color: white;
+}
+.ready {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: #06281f;
+  animation: pop 0.35s var(--out);
+}
+.ready .icon {
+  width: 72px;
+  height: 72px;
+}
+.ready p {
+  font: 640 1.75rem/1 var(--display);
+  letter-spacing: -0.02em;
+}
+.ready button {
+  background: rgb(6 40 31 / 0.12);
+}
+
+@media (max-width: 900px) {
+  .chat,
+  .code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .window aside {
+    display: none;
+  }
+  .window {
+    font-size: 1rem;
+  }
+  .code pre {
+    font-size: 0.8125rem;
+    padding: 18px 14px;
+  }
+  .term {
+    padding-inline: 14px;
+    font-size: 0.875rem;
+  }
+}
