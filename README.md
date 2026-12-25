@@ -71,7 +71,7 @@ SITE=https://example.com npm run build
 
 ## Downloads
 
-The buttons link to the newest published release of the app. They don't work until its first release is published, because drafts don't count. The release needs these files:
+The buttons link to the newest published release of the app (drafts and pre-releases don't count). Every release needs these files:
 
 - `voocl-windows-amd64.exe`
 - `voocl-macos.zip`
