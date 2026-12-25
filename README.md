@@ -79,3 +79,9 @@ The buttons link to the newest published release of the app (drafts and pre-rele
 - `checksums.txt`
 
 If a file name changes, update `index.html`.
+
+## License
+
+[GPL-3.0](LICENSE) © Indrajit Sahani
+
+The typeface is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License. Names and logos of other apps and systems belong to their owners.
