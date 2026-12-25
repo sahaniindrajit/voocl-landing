@@ -1,17 +1,54 @@
+<div align="center">
+
+<img src="public/icon.svg" width="72" alt="">
+
 # Voocl landing page
 
-The website of [Voocl](https://github.com/sahaniindrajit/voocl), voice dictation for Windows, macOS and Linux.
+**The website of [Voocl](https://github.com/sahaniindrajit/voocl), open-source voice dictation for Windows, macOS and Linux.**
 
-It's a static page: Vite, TypeScript and CSS, with no runtime dependencies.
+[The app](https://github.com/sahaniindrajit/voocl) · [User guide](https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md) · [Report a problem](https://github.com/sahaniindrajit/voocl/issues)
+
+<img src=".github/page.webp" width="820" alt="The first screen of the page: “Just talk” in large letters made of upright bars, with a mint cursor behind them">
+
+</div>
+
+## The idea
+
+Everything big on the page is made of upright bars. Centered, they're a voice. Cut into pieces, they're letters. Voice is mint, text is black, and the slash of the logo is the cursor that writes.
+
+- **Hold the keys**, on the page or on the keyboard, and the headline becomes a sound wave. Let go and it writes the next line.
+- **Switch on the microphone**, say something, and keep a picture of your own voice.
+- **Scroll**, and the slips leave the sentence.
+- **Type your own words** at the end and keep them as a picture.
+
+The microphone is only used after a click. The page measures how loud it is, and records and sends nothing.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # into dist/, ready for any static host
-npm run preview    # serves dist/
+npm run dev
 ```
 
-Shared links show a picture (`public/og.png`) if the build knows the address of the page:
+The page is then at http://localhost:5173.
+
+| Command                | What it does                                   |
+| ---------------------- | ---------------------------------------------- |
+| `npm run dev`          | Runs the page and reloads it when files change |
+| `npm run build`        | Checks the types and builds into `dist/`       |
+| `npm run preview`      | Serves the built page                          |
+| `npm run format`       | Formats all files                              |
+| `npm run format:check` | Checks the formatting                          |
+
+It's built with Vite, TypeScript and CSS, without a framework or any runtime dependencies.
+
+## Put it online
+
+`dist/` is a static site with relative paths, so it works on any static host and in any folder.
+
+Give the build the address of the page, so that shared links show the picture in `public/og.png`:
 
 ```bash
 SITE=https://example.com npm run build
@@ -19,12 +56,11 @@ SITE=https://example.com npm run build
 
 ## Where things are
 
-Everything big on the page is made of upright bars: centered they're a voice, cut in pieces they're letters. Voice is mint, text is black.
-
 | Part                                                       | File                             |
 | ---------------------------------------------------------- | -------------------------------- |
 | Text, structure and download links                         | `index.html`                     |
 | Colors, type and layout                                    | `src/style.css`                  |
+| What starts when, and the visitor's system                 | `src/main.ts`                    |
 | The bars: cutting shapes into them, their springs          | `src/bars.ts`                    |
 | A canvas that listens, writes and gives way to the pointer | `src/board.ts`                   |
 | The first screen, its lines and the microphone             | `src/hero.ts`                    |
@@ -33,12 +69,13 @@ Everything big on the page is made of upright bars: centered they're a voice, cu
 | Where a voice goes in each mode                            | `src/flow.ts`                    |
 | The visitor's own words, and pictures to keep              | `src/yours.ts`, `src/picture.ts` |
 
-The microphone is only used after a click, only measured for its loudness, and nothing is recorded or sent.
-
 ## Downloads
 
-The buttons link to the newest published release of `sahaniindrajit/voocl`. They work once that repository is public and has a published (not draft) release with these files:
+The buttons link to the newest published release of the app. They don't work until its first release is published, because drafts don't count. The release needs these files:
 
-`voocl-windows-amd64.exe`, `voocl-macos.zip`, `voocl-linux-amd64.deb`, `voocl-linux-amd64.rpm`, `voocl-linux-amd64.AppImage`, `checksums.txt`
+- `voocl-windows-amd64.exe`
+- `voocl-macos.zip`
+- `voocl-linux-amd64.deb`, `voocl-linux-amd64.rpm` and `voocl-linux-amd64.AppImage`
+- `checksums.txt`
 
 If a file name changes, update `index.html`.
