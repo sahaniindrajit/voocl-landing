@@ -62,7 +62,8 @@
     </svg>
     <header class="site">
       <nav class="sections" aria-label="On this page">
-        <a href="#cleanup">Clean-up</a><a href="#styles">Styles</a><a href="#history">History</a>
+        <a href="#cleanup">Clean-up</a><a href="#styles">Styles</a><a href="#history">History</a
+        ><a href="#privacy">Privacy</a>
       </nav>
       <a class="logo" href="#top" aria-label="Voocl, back to the top"
         ><svg aria-hidden="true"><use href="#lockup" /></svg
@@ -226,6 +227,71 @@
               alt="The same window in dark mode"
             />
           </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="pale">
+        <div class="wrap">
+          <div class="head">
+            <h2>You decide <br /><em>who’s listening.</em></h2>
+            <p class="lead">Pick one of three ways, on your computer or with your own key.</p>
+          </div>
+          <table role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Way</th>
+                <th role="columnheader" scope="col">Who else gets it</th>
+                <th role="columnheader" scope="col">What it costs</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row">
+                  <h3>Local</h3>
+                  <p>Nothing you say leaves. It even works on a plane.</p>
+                </th>
+                <td role="cell" data-label="Who else gets it">
+                  <span class="who"><span class="nobody">Nobody</span></span>
+                </td>
+                <td role="cell" data-label="What it costs">Free, no account</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">
+                  <h3>Claude</h3>
+                  <p>Your computer listens. Claude tidies the text.</p>
+                </th>
+                <td role="cell" data-label="Who else gets it">
+                  <span class="who"
+                    ><img src="/src/assets/apps/claude.svg" alt="" width="28" height="28" />Claude
+                    reads it</span
+                  >
+                </td>
+                <td role="cell" data-label="What it costs">
+                  Your own key, typically under $1&nbsp;a&nbsp;month
+                </td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">
+                  <h3>OpenAI</h3>
+                  <p>OpenAI listens and tidies. No model to download.</p>
+                </th>
+                <td role="cell" data-label="Who else gets it">
+                  <span class="who"
+                    ><img src="/src/assets/apps/openai.svg" alt="" width="28" height="28" />OpenAI
+                    hears it</span
+                  >
+                </td>
+                <td role="cell" data-label="What it costs">
+                  Your own key, typically under $1&nbsp;a&nbsp;month
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="fine">
+            Recordings are never saved to disk. Local and Claude download a 670&nbsp;MB speech model
+            once. Voocl looks for updates and counts its installs, never with your words, and you
+            can switch the count off.
+          </p>
         </div>
       </section>
 
