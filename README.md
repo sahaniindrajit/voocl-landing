@@ -6,7 +6,7 @@
 
 **The website of [Voocl](https://github.com/sahaniindrajit/voocl), open-source voice dictation for Windows, macOS and Linux.**
 
-[The app](https://github.com/sahaniindrajit/voocl) · [User guide](https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md) · [Report a problem](https://github.com/sahaniindrajit/voocl/issues)
+[Open the page](https://sahaniindrajit.github.io/voocl-landing/) · [The app](https://github.com/sahaniindrajit/voocl) · [User guide](https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md) · [Report a problem](https://github.com/sahaniindrajit/voocl/issues)
 
 <img src=".github/page.webp" width="820" alt="The first screen of the page: “Just talk” in large letters made of upright bars, with a mint cursor behind them">
 
@@ -46,9 +46,9 @@ It's built with Vite, TypeScript and CSS, without a framework or any runtime dep
 
 ## Put it online
 
-`dist/` is a static site with relative paths, so it works on any static host and in any folder.
+Every push to `main` publishes the page to GitHub Pages, at https://sahaniindrajit.github.io/voocl-landing/. The repository needs **GitHub Actions** as the source under **Settings → Pages**.
 
-Give the build the address of the page, so that shared links show the picture in `public/og.png`:
+`dist/` is a static site with relative paths, so it also works on any other host and in any folder. Give the build the address of the page, so that shared links show the picture in `public/og.png`:
 
 ```bash
 SITE=https://example.com npm run build
