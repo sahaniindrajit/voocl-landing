@@ -1,0 +1,220 @@
+/* Indrajit design system — generated from tokens.json */
+:root, [data-theme="press"] {
+  --ground: #ffffff;
+  --ground-alt: #f4f4f4;
+  --ink: #111214;
+  --ink-muted: #55565a;
+  --ink-quiet: #868a94;
+  --accent: #375ec7;
+  --line: #e2e3e6;
+  --line-control: #868a94;
+  --node: #375ec7;
+  --field: #375ec7;
+  --on-field: #ffffff;
+  --on-field-muted: #dbe7ff;
+  --line-on-field: #6f8cd8;
+  --tint: #c8dcff;
+  --on-tint: #111214;
+  --on-tint-muted: #3f4960;
+  --relief: #f7e5a7;
+  --on-relief: #111214;
+  --action: #375ec7;
+  --on-action: #ffffff;
+  --action-quiet: #e1ecfe;
+  --on-action-quiet: #2f54b8;
+  --focus: #111214;
+  --done-ground: #e1e7d9;
+  --on-done: #36542b;
+  --active-ground: #fee8d0;
+  --on-active: #8a3a06;
+  --blocked-ground: #efe1f2;
+  --on-blocked: #6b2f7a;
+  --cobalt: #375ec7;
+  --cobalt-deep: #00369a;
+  --cobalt-bright: #0536b7;
+  --sky: #c8dcff;
+  --butter: #f7e5a7;
+  --paper: #fcf4e9;
+  --sand: #fae6ce;
+  --vermilion: #f34a0f;
+  --char: #1c0b04;
+  --ice: #a6dcfe;
+  --peach: #f7d3bc;
+  --swatch-paper: #f3f0e9;
+  --night: #05080f;
+  --frost: #ecf6f8;
+  --ink-black: #1a1a19;
+  --ink-blue: #2d55d2;
+  --ink-green: #1f8a5b;
+  --ink-red: #e5522b;
+  --ink-amber: #d98a0b;
+  --ink-azure: #2f8fd8;
+  --ink-forest: #146b42;
+  --grad-slushie-1: #dee3eb;
+  --grad-slushie-2: #3a72ef;
+  --grad-slushie-3: #f02e84;
+  --grad-slushie-4: #6a2f8f;
+  --grad-slushie-5: #2d1c98;
+  --grad-limeade-1: #e9f0bc;
+  --grad-limeade-2: #b0e12a;
+  --grad-limeade-3: #ed7ca4;
+  --grad-limeade-4: #77a225;
+  --grad-limeade-5: #133119;
+  --grad-afterglow-1: #f0a876;
+  --grad-afterglow-2: #ea4a39;
+  --grad-afterglow-3: #b93845;
+  --grad-afterglow-4: #62254d;
+  --grad-afterglow-5: #050610;
+  --grad-origami-1: #fabe98;
+  --grad-origami-2: #e84829;
+  --grad-origami-3: #c02140;
+  --grad-origami-4: #7e8026;
+  --grad-origami-5: #020209;
+  --grad-signal-1: #ecf6f8;
+  --grad-signal-2: #22c2f2;
+  --grad-signal-3: #0a5fca;
+  --grad-signal-4: #ea3270;
+  --grad-signal-5: #05080f;
+  --grad-meadow-1: #d7bba0;
+  --grad-meadow-2: #e8a0b4;
+  --grad-meadow-3: #d9702f;
+  --grad-meadow-4: #8a9a55;
+  --grad-meadow-5: #2f5a2c;
+  --grad-dawn-1: #b6d6fc;
+  --grad-dawn-2: #e1e0f0;
+  --grad-dawn-3: #fdd2d9;
+  --grad-dawn-4: #fee2df;
+  --grad-dawn-5: #ff9a78;
+  --grad-flare-1: #8a231e;
+  --grad-flare-2: #ec732a;
+  --grad-flare-3: #ede0ce;
+  --grad-flare-4: #183dd2;
+  --grad-flare-5: #06070e;
+}
+[data-theme="ember"] {
+  --ground: #1c0b04;
+  --ground-alt: #2a130a;
+  --ink: #fffbf8;
+  --ink-muted: #c9b3a9;
+  --ink-quiet: #98796c;
+  --accent: #ff5a21;
+  --line: #43291e;
+  --line-control: #98796c;
+  --node: #f34a0f;
+  --field: #f34a0f;
+  --on-field: #1c0b04;
+  --on-field-muted: #2f1006;
+  --line-on-field: #b8340a;
+  --tint: #fffbf8;
+  --on-tint: #1c0b04;
+  --on-tint-muted: #6b5248;
+  --relief: #a6dcfe;
+  --on-relief: #1c0b04;
+  --action: #f34a0f;
+  --on-action: #1c0b04;
+  --action-quiet: #fffbf8;
+  --on-action-quiet: #1c0b04;
+  --focus: #a6dcfe;
+}
+[data-theme="grid"] {
+  --ground: #ffffff;
+  --ground-alt: #fcfbf9;
+  --ink: #0f1420;
+  --ink-muted: #565a5d;
+  --ink-quiet: #7b7c85;
+  --accent: #b4480f;
+  --line: #e6e5e2;
+  --line-control: #85868c;
+  --node: #a9a9a6;
+  --field: #1b1714;
+  --on-field: #ffffff;
+  --on-field-muted: #c4bdb6;
+  --line-on-field: #3b3531;
+  --tint: #f7f4ed;
+  --on-tint: #0f1420;
+  --on-tint-muted: #565a5d;
+  --relief: #fee8d0;
+  --on-relief: #0f1420;
+  --action: #3b3736;
+  --on-action: #ffffff;
+  --action-quiet: #ffffff;
+  --on-action-quiet: #0f1420;
+  --focus: #0f1420;
+}
+[data-theme="signal"] {
+  --ground: #fcfbf9;
+  --ground-alt: #f3f1ed;
+  --ink: #0a0a0a;
+  --ink-muted: #565553;
+  --ink-quiet: #898886;
+  --accent: #6a6967;
+  --line: #e4e2df;
+  --line-control: #898886;
+  --node: #0a0a0a;
+  --field: #000000;
+  --on-field: #ffffff;
+  --on-field-muted: #b9b7b4;
+  --line-on-field: #333333;
+  --tint: #bcd7fd;
+  --on-tint: #0a0a0a;
+  --on-tint-muted: #3f4a5a;
+  --relief: #f8d2da;
+  --on-relief: #0a0a0a;
+  --action: #0a0a0a;
+  --on-action: #ffffff;
+  --action-quiet: #ffffff;
+  --on-action-quiet: #0a0a0a;
+  --focus: #0a0a0a;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 56px;
+  --space-9: 80px;
+  --space-10: 112px;
+  --radius-none: 0px;
+  --radius-control: 8px;
+  --radius-bar: 12px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --page-max: 1440px;
+  --measure: 440px;
+  --rule: 1px;
+  --node-size: 7px;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-grotesk: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-soft: "Instrument Sans", system-ui, sans-serif;
+  --font-accent: "Instrument Serif", Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-hand: "Reenie Beanie", cursive;
+}
+.press-hero { font-family: var(--font-serif); font-size: 72px; line-height: 74px; letter-spacing: -0.03em; font-weight: 400; }
+.press-title { font-family: var(--font-serif); font-size: 52px; line-height: 54px; letter-spacing: -0.03em; font-weight: 400; }
+.press-card { font-family: var(--font-serif); font-size: 30px; line-height: 34px; letter-spacing: -0.02em; font-weight: 400; }
+.ember-hero { font-family: var(--font-grotesk); font-size: 96px; line-height: 97px; letter-spacing: -0.035em; font-weight: 400; }
+.ember-title { font-family: var(--font-grotesk); font-size: 66px; line-height: 68px; letter-spacing: -0.03em; font-weight: 400; }
+.ember-card { font-family: var(--font-grotesk); font-size: 28px; line-height: 34px; letter-spacing: -0.02em; font-weight: 500; }
+.grid-hero { font-family: var(--font-sans); font-size: 74px; line-height: 80px; letter-spacing: -0.04em; font-weight: 300; }
+.grid-title { font-family: var(--font-sans); font-size: 58px; line-height: 66px; letter-spacing: -0.04em; font-weight: 300; }
+.grid-accent { font-family: var(--font-accent); font-size: 1.12em; line-height: 1; letter-spacing: -0.03em; font-weight: 400; font-style: italic; }
+.grid-card { font-family: var(--font-sans); font-size: 24px; line-height: 30px; letter-spacing: -0.02em; font-weight: 400; }
+.signal-hero { font-family: var(--font-soft); font-size: 66px; line-height: 70px; letter-spacing: -0.035em; font-weight: 500; }
+.signal-title { font-family: var(--font-soft); font-size: 54px; line-height: 62px; letter-spacing: -0.03em; font-weight: 500; }
+.signal-card { font-family: var(--font-soft); font-size: 25px; line-height: 32px; letter-spacing: -0.02em; font-weight: 500; }
+.lead { font-family: var(--font-sans); font-size: 19px; line-height: 29px; letter-spacing: -0.005em; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 25px; letter-spacing: 0; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; letter-spacing: 0; font-weight: 400; }
+.button { font-family: var(--font-sans); font-size: 16px; line-height: 20px; letter-spacing: -0.005em; font-weight: 500; }
+.label { font-family: var(--font-mono); font-size: 13px; line-height: 18px; letter-spacing: 0.04em; font-weight: 400; }
+.spec { font-family: var(--font-mono); font-size: 13px; line-height: 20px; letter-spacing: 0; font-weight: 400; }
+.datum { font-family: var(--font-mono); font-size: 18px; line-height: 24px; letter-spacing: 0.14em; font-weight: 500; }
+.hand { font-family: var(--font-hand); font-size: 28px; line-height: 28px; letter-spacing: 0.02em; font-weight: 400; }
+@font-face { font-family: "Newsreader"; src: url("fonts/Newsreader-Variable.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
