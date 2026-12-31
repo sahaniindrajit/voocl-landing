@@ -10,7 +10,8 @@ const sharing: Plugin = {
       "og:image": "og.png",
       "og:image:width": "1200",
       "og:image:height": "630",
-      "og:image:alt": "Just talk. It’s typed. Under it, the Voocl window on mint",
+      "og:image:alt":
+        "Just talk. It’s typed. A microphone reaches for two keys, printed in green dots",
     })
       .filter(() => site)
       .map(([property, value]) => ({

@@ -8,18 +8,20 @@
 
 [Open the page](https://sahaniindrajit.github.io/voocl-landing/) · [The app](https://github.com/sahaniindrajit/voocl) · [User guide](https://github.com/sahaniindrajit/voocl/blob/main/docs/GUIDE.md) · [Report a problem](https://github.com/sahaniindrajit/voocl/issues)
 
-<img src=".github/page.webp" width="820" alt="The first screen of the page: “Just talk. It’s typed.” in a large serif, with the last word marked in mint, above the Voocl window">
+<img src=".github/page.webp" width="820" alt="The first screen of the page: “Just talk. It’s typed.” in a large serif, between a microphone and two keys printed in green dots">
 
 </div>
 
 ## The idea
 
-The page is a proofread sentence. A red line strikes out what you said by mistake, and mint marks what's typed. Everything else stays quiet: a serif for the headlines, a sans for the rest, and the app's real window.
+The page follows our [design system](https://github.com/sahaniindrajit/design-guide), in its **Press** direction: one ink, flat blocks of colour, large serif headlines and pictures printed in dots. The ink is the pine of the logo.
+
+A microphone reaches for two keys. At the end of the page it gets there.
 
 - **The first button** downloads the file for the visitor's own system, and that system comes first in the list below. On a phone it sends the page to a computer instead.
-- **Scroll** to the sentence, and its slips are struck out.
+- **Light and Dark** above the window show it in either look.
 
-Nothing moves for visitors who ask for less motion, and the page also works without JavaScript.
+The page is still, and it also works without JavaScript.
 
 ## Run it
 
@@ -37,6 +39,7 @@ The page is then at http://localhost:5173.
 | `npm run dev`          | Runs the page and reloads it when files change |
 | `npm run build`        | Checks the types and builds into `dist/`       |
 | `npm run preview`      | Serves the built page                          |
+| `npm run print`        | Draws the dotted pictures again                |
 | `npm run format`       | Formats all files                              |
 | `npm run format:check` | Checks the formatting                          |
 
@@ -54,12 +57,14 @@ SITE=https://example.com npm run build
 
 ## Where things are
 
-| Part                                           | File            |
-| ---------------------------------------------- | --------------- |
-| Text, structure and download links             | `index.html`    |
-| Colors, type and layout                        | `src/style.css` |
-| The visitor's system, and when the slips go    | `src/main.ts`   |
-| Screenshots of the app and logos of other apps | `src/assets/`   |
+| Part                                           | File                 |
+| ---------------------------------------------- | -------------------- |
+| Text, structure and download links             | `index.html`         |
+| What's only true for Voocl: its ink and layout | `src/style.css`      |
+| Copies of the design system's styles and fonts | `src/design-system/` |
+| The visitor's system, the tabs and the menu    | `src/main.ts`        |
+| The dotted pictures, as code                   | `scripts/print.mjs`  |
+| Pictures, screenshots and logos of other apps  | `src/assets/`        |
 
 ## Downloads
 
@@ -76,4 +81,4 @@ If a file name changes, update `index.html`.
 
 [GPL-3.0](LICENSE) © Indrajit Sahani
 
-The typefaces are [Newsreader](https://github.com/productiontype/Newsreader) and [Instrument Sans](https://github.com/Instrument/instrument-sans), under the SIL Open Font License. Names and logos of other apps and systems belong to their owners.
+The typefaces are Newsreader, Geist and Geist Mono, under the SIL Open Font License. The icons are from [Lucide](https://lucide.dev), under the ISC License. Names and logos of other apps and systems belong to their owners.
